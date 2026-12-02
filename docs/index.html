@@ -61,7 +61,7 @@
       </div>
 
       <div class="tde-header-status">
-        <a href="roadmap.html">Stage 2 Active &bull; Target: 4.14-K1.0</a>
+        <a href="roadmap.html">Stage 3 Active &bull; Target: 4.14-K1.0</a>
       </div>
     </header>
 
@@ -120,13 +120,25 @@
 
         <article class="news-entry">
           <div class="news-title-row">
-            <h3>Stage 2 Underway: Core Platform Porting</h3>
+            <h3>Stage 3 Underway: KDE Runtime Installed &amp; KWin Built</h3>
             <span class="news-tag">Current Focus</span>
           </div>
           <p>
-            With the isolated Kqt 4.8.7 toolkit and build environment complete, development is now focused on porting
-            <code>kdelibs</code> 4.14.38 and <code>kactivities</code> 4.13.3 to Kqt and modern CMake. This stage also introduces
-            the user-facing Kuaternity identity across core platform metadata while keeping full legacy KDE 4 C++ API compatibility.
+            With <code>kde-runtime</code> 17.08.3-1 packaged and installed (including <code>kded4</code> and 84 KIO/KCM plugins),
+            development is now wrapping up the final 10% of <code>kde-workspace</code> 4.11.22. The <code>kwin</code> X11 compositor
+            already builds and links cleanly, with Plasma Desktop and <code>kde-baseapps</code> 16.08.3 next in line before Xephyr boot testing.
+          </p>
+        </article>
+
+        <article class="news-entry">
+          <div class="news-title-row">
+            <h3>Stage 2 Complete: Core Platform &amp; libplasma</h3>
+            <span class="news-tag">Milestone Reached</span>
+          </div>
+          <p>
+            <code>kdelibs</code> 4.14.38-7 (with <code>libplasma</code> enabled) and <code>kactivities</code> 4.13.3-1 are built,
+            verified with zero un-prefixed Qt symbol leaks, and installed in <code>/opt/kuaternity</code>. This milestone also brings
+            user-facing Kuaternity branding ("About Kuaternity") while preserving full legacy KDE 4 C++ API compatibility.
           </p>
         </article>
 
