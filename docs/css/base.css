@@ -570,6 +570,8 @@ code {
   height: 64px;
   object-fit: contain;
   display: block;
+  border: none;
+  background: transparent;
   filter: drop-shadow(0 2px 6px rgba(4, 24, 48, 0.48));
   user-select: none;
 }

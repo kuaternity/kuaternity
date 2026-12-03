@@ -1,207 +1,126 @@
-<!DOCTYPE html>
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <title>Kuaternity Desktop Environment</title>
   <link rel="icon" type="image/png" href="images/Kuadrinity.png">
-  <link rel="stylesheet" href="css/base.css">
-  <style>
-    .news-entry {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .news-entry:last-of-type {
-      border-bottom: none;
-    }
-
-    .news-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 5px;
-    }
-
-    .news-title-row h3 {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #135494;
-    }
-
-    .news-tag {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #486480;
-      background: rgba(29, 138, 227, 0.1);
-      padding: 1px 8px;
-      border-radius: 4px;
-    }
-  </style>
+  <link rel="stylesheet" type="text/css" href="css/style.css">
 </head>
 <body>
-  <div class="top-utility-bar">
-    <div class="utility-inner">
-      <span class="utility-left">Kuaternity Desktop Environment</span>
-      <span class="utility-right">KDE SC 4.14 Preservation &bull; Arch Linux (x86-64-v2) &bull; Native X11</span>
-    </div>
+
+  <div id="banner">
+    <table id="banner-table" cellpadding="0" cellspacing="0">
+      <tr>
+        <td id="banner-logo-cell">
+          <a href="index.html"><img src="images/Kuadrinity.png" alt="Kuaternity"></a>
+        </td>
+        <td id="banner-title-cell">
+          <h1>Kuaternity Desktop Environment</h1>
+          <p>Classic KDE SC 4.14 &amp; Plasma 4.11 Preserved for Modern Linux</p>
+        </td>
+        <td id="banner-status-cell">
+          <a href="roadmap.html">Series 4.14-K0 (Beta) &bull; Prefix: /opt/kuaternity</a>
+        </td>
+      </tr>
+    </table>
   </div>
 
-  <div class="page-wrapper">
-    <header class="tde-header">
-      <div class="tde-logo-slot">
-        <img src="images/Kuadrinity.png" alt="Kuaternity Logo">
-      </div>
-
-      <div class="tde-header-titles">
-        <h1>Kuaternity Desktop</h1>
-        <p class="tde-subtitle">Classic KDE SC 4.14 &amp; Plasma 4.11 Preserved for Modern Linux</p>
-      </div>
-
-      <div class="tde-header-status">
-        <a href="roadmap.html">Stage 3 Active &bull; Target: 4.14-K1.0</a>
-      </div>
-    </header>
-
-    <nav class="vista-navbar" aria-label="Site Navigation">
-      <ul class="vista-nav-list">
-        <li>
-          <a href="index.html" class="active">Home</a>
-          <ul class="vista-dropdown">
-            <li><a href="index.html">News</a></li>
-            <li><a href="index.html#install">Arch Repository</a></li>
+  <table id="layout-table" cellpadding="0" cellspacing="0">
+    <tr>
+      <td id="sidebar-cell">
+        <div class="nav-group">
+          <a href="index.html" class="nav-heading active">Home</a>
+          <ul class="nav-links">
+            <li><a href="index.html#news">News</a></li>
+            <li><a href="index.html#install">Arch Packages</a></li>
           </ul>
-        </li>
-        <li>
-          <a href="about.html">About</a>
-          <ul class="vista-dropdown">
+        </div>
+
+        <div class="nav-group">
+          <a href="about.html" class="nav-heading">About</a>
+          <ul class="nav-links">
             <li><a href="about.html#goals">Project Goals</a></li>
             <li><a href="about.html#features">Features</a></li>
             <li><a href="about.html#preview">Screenshots</a></li>
-            <li><a href="about.html#architecture">Kqt Toolkit</a></li>
-          </ul>
-        </li>
-        <li>
-          <a href="index.html#install">Get Kuaternity</a>
-          <ul class="vista-dropdown">
-            <li><a href="index.html#install">Arch Packages</a></li>
+            <li><a href="about.html#architecture">Kqt 4.8.7 Toolkit</a></li>
             <li><a href="about.html#stack">Desktop Stack</a></li>
           </ul>
-        </li>
-        <li>
-          <a href="roadmap.html">Development</a>
-          <ul class="vista-dropdown">
-            <li><a href="roadmap.html">Roadmap</a></li>
+        </div>
+
+        <div class="nav-group">
+          <a href="roadmap.html" class="nav-heading">Roadmap</a>
+          <ul class="nav-links">
             <li><a href="roadmap.html#pre-release">Bring-Up Stages</a></li>
-            <li><a href="roadmap.html#release-series">4.14-K1 Series</a></li>
+            <li><a href="roadmap.html#future-ideas">Future Ideas</a></li>
           </ul>
-        </li>
-      </ul>
+        </div>
 
-      <div class="vista-nav-meta">
-        <strong>Series:</strong> 4.14-K1.0 &bull; <strong>Prefix:</strong> /opt/kuaternity
-      </div>
-    </nav>
+        <div class="sidebar-meta">
+          <strong>Target:</strong> x86-64-v2<br>
+          <strong>Display:</strong> Native X11<br>
+          <strong>License:</strong> GPLv2 / LGPLv2.1
+        </div>
+      </td>
 
-    <div class="tde-frame">
-      <main class="tde-main">
-        <h2>Welcome to Kuaternity</h2>
-        <p>
-          The <strong>Kuaternity Desktop Environment</strong> is a complete, daily-drivable X11 desktop built on the final
-          <strong>KDE Software Compilation 4.14</strong> and <strong>Plasma 4.11</strong> releases. Built on an isolated
-          Qt 4.8.7 fork (<strong>Kqt</strong>), it installs cleanly alongside modern Plasma and Qt 6 while keeping authentic
-          Oxygen styling and KWin OpenGL 3.1 compositing intact.
-          <a href="about.html" class="tde-inline-link">Learn more about Kuaternity &raquo;</a>
-        </p>
-
-        <h2>Latest News</h2>
-
-        <article class="news-entry">
-          <div class="news-title-row">
-            <h3>Stage 3 Underway: KDE Runtime Installed &amp; KWin Built</h3>
-            <span class="news-tag">Current Focus</span>
-          </div>
+      <td id="content-cell">
+        <div id="content-inner">
+          <h2 class="first">Traditional. Responsive. Familiar.</h2>
           <p>
-            With <code>kde-runtime</code> 17.08.3-1 packaged and installed (including <code>kded4</code> and 84 KIO/KCM plugins),
-            development is now wrapping up the final 10% of <code>kde-workspace</code> 4.11.22. The <code>kwin</code> X11 compositor
-            already builds and links cleanly, with Plasma Desktop and <code>kde-baseapps</code> 16.08.3 next in line before Xephyr boot testing.
+            The <strong>Kuaternity Desktop Environment</strong> is a complete X11 desktop built directly from the final
+            <strong>KDE Software Compilation 4.14</strong> and <strong>Plasma 4.11</strong> releases. Built on an isolated
+            Qt 4.8.7 fork (<strong>Kqt</strong>), it installs into <code>/opt/kuaternity</code> alongside modern Plasma 6
+            and Qt 6 without library or configuration conflicts, keeping the native C++ Oxygen style and KWin window manager intact.
+            <a href="about.html">Read more about Kuaternity &raquo;</a>
           </p>
-        </article>
 
-        <article class="news-entry">
-          <div class="news-title-row">
-            <h3>Stage 2 Complete: Core Platform &amp; libplasma</h3>
-            <span class="news-tag">Milestone Reached</span>
+          <div class="shot-box">
+            <a href="about.html#preview"><img src="images/screenshot-preview.png" alt="Kuaternity Plasma 4.11 Desktop"></a>
+            <div class="shot-caption"><a href="about.html#preview">Desktop Preview &mdash; Plasma 4.11 &amp; Oxygen on Native X11</a></div>
           </div>
-          <p>
-            <code>kdelibs</code> 4.14.38-7 (with <code>libplasma</code> enabled) and <code>kactivities</code> 4.13.3-1 are built,
-            verified with zero un-prefixed Qt symbol leaks, and installed in <code>/opt/kuaternity</code>. This milestone also brings
-            user-facing Kuaternity branding ("About Kuaternity") while preserving full legacy KDE 4 C++ API compatibility.
-          </p>
-        </article>
 
-        <article class="news-entry">
-          <div class="news-title-row">
-            <h3>Stage 1 Complete: Kqt 4.8.7 &amp; Toolchain Isolation</h3>
-            <span class="news-tag">Milestone Reached</span>
+          <h2 id="news">Latest News</h2>
+
+          <div class="news-item">
+            <p><span class="news-date">2026.12.03: Plasma 4.11 Desktop Booted &amp; QML1 Panel Restored</span> <span class="news-badge">Active</span></p>
+            <p>
+              All 8 core packages (<code>kqt</code>, <code>automoc4</code>, <code>phonon</code>, <code>kdelibs</code>,
+              <code>kactivities</code>, <code>kde-runtime</code>, <code>kde-workspace</code>, and <code>kde-baseapps</code>)
+              now boot cleanly into Plasma Desktop with working QML1 applets, Oxygen theming, and isolated D-Bus/XDG autostart handling.
+            </p>
           </div>
-          <p>
-            The foundational toolchain is working inside an isolated <code>x86-64-v2</code> Arch Linux build container
-            powered by <code>mold</code> and <code>ccache</code>. Kqt 4.8.7 renames public Qt classes and tools
-            (<code>Q</code> to <code>KQ</code>, <code>kqmake</code>, <code>kmoc</code>), includes patches for GCC 16 and OpenSSL 4.1,
-            and wires <code>automoc4</code> and Phonon 4.9.1 directly into <code>/opt/kuaternity</code>.
-          </p>
-        </article>
 
-        <article class="news-entry">
-          <div class="news-title-row">
-            <h3>4.14-K1 Release Series Plan</h3>
-            <span class="news-tag">Announcement</span>
+          <div class="news-item">
+            <p><span class="news-date">2026.12.02: Core Platform &amp; libplasma Verified</span> <span class="news-badge">Done</span></p>
+            <p>
+              <code>kdelibs</code> 4.14.38-7 and <code>kactivities</code> 4.13.3-2 are built with zero un-prefixed <code>Q*</code>
+              symbol leaks and full KDE 4 C++ API compatibility.
+            </p>
           </div>
-          <p>
-            Once Stage 3 (desktop shell and core apps) wraps up, Kuaternity will ship <code>4.14-K1.0</code> as a prebuilt
-            Arch Linux repository. Follow-up point releases will replace remaining QML 1 applets with pure C++ widgets,
-            add native 4K/HiDPI scaling, integrate a rootless Wayland app bridge, and introduce an experimental Vulkan compositor.
-            <a href="roadmap.html" class="tde-inline-link">View full roadmap &raquo;</a>
-          </p>
-        </article>
 
-        <h2 id="install">Arch Linux Repository</h2>
-        <p>Once <code>4.14-K1.0</code> is published, add the repository to <code>/etc/pacman.conf</code> and install the desktop meta-package:</p>
-        <pre class="terminal-box"><code>[kuaternity]
+          <div class="news-item">
+            <p><span class="news-date">2026.12.01: Kqt 4.8.7 Symbol &amp; Toolchain Isolation</span> <span class="news-badge">Done</span></p>
+            <p>
+              Kqt 4.8.7 renames public Qt classes and build tools (<code>Q</code> &rarr; <code>KQ</code>, <code>kqmake</code>,
+              <code>kmoc</code>) and ports networking/containers to GCC 16 and OpenSSL 4.1 inside an <code>x86-64-v2</code> Arch container.
+            </p>
+          </div>
+
+          <h2 id="install">Arch Linux Installation</h2>
+          <p>Currently in <strong>4.14-K0 Beta</strong>. Once the <code>4.14-K1.0</code> binary repository is published, add it to <code>/etc/pacman.conf</code>:</p>
+          <pre class="code-block"><code>[kuaternity]
 SigLevel = Optional TrustAll
 Server = https://github.com/&lt;your-user&gt;/kuaternity/releases/download/repo
 
-# Install the desktop environment
+# Install the desktop packages
 sudo pacman -Syu kuaternity-desktop</code></pre>
-      </main>
-    </div>
+        </div>
+      </td>
+    </tr>
+  </table>
 
-    <footer class="site-footer">
-      <div class="footer-cols">
-        <div>
-          <strong>Kuaternity Project</strong>
-          <p>Independent preservation of KDE SC 4.14 for modern Linux.</p>
-        </div>
-        <div>
-          <strong>Pages</strong>
-          <p>
-            <a href="index.html" style="color:#1469b8;text-decoration:none;">Home</a> &bull;
-            <a href="about.html" style="color:#1469b8;text-decoration:none;">About</a> &bull;
-            <a href="roadmap.html" style="color:#1469b8;text-decoration:none;">Roadmap</a>
-          </p>
-        </div>
-        <div>
-          <strong>License</strong>
-          <p>GPLv2 / LGPLv2.1 &bull; Solo maintained.</p>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        &copy; 2026 Kuaternity Project &bull; Inspired by the 2013 KDE 4 Air Era
-      </div>
-    </footer>
+  <div id="footer">
+    &copy; 2026 Kuaternity Project &bull; Independent preservation of KDE SC 4.14 for modern Linux &bull; Solo maintained (GPLv2 / LGPLv2.1)
   </div>
+
 </body>
 </html>
