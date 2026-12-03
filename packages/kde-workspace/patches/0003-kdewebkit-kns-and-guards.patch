@@ -1,0 +1,1971 @@
+--- a/kcheckpass/CMakeLists.txt
++++ b/kcheckpass/CMakeLists.txt
+@@ -29,3 +29,13 @@
+ ")
+ 
+ #EXTRA_DIST = README
++
++# Kuaternity: CMake 4 needs explicit Check module includes.
++include(CheckFunctionExists)
++include(CheckSymbolExists)
++include(CheckStructMember)
++include(CheckLibraryExists)
++include(CheckIncludeFiles)
++include(CheckCSourceRuns)
++include(CheckTypeSize)
++include(CheckCXXSourceCompiles)
+--- a/kcontrol/CMakeLists.txt
++++ b/kcontrol/CMakeLists.txt
+@@ -11,7 +11,10 @@
+ 
+ 
+ if( X11_Xrandr_FOUND )
+-   add_subdirectory( randr )
++   message(STATUS "Kuaternity: kcontrol/randr gutted (XRandr 1.2 backend)")
++if( X11_Xrandr_FOUND )
++   install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/randr/krandrstartup DESTINATION ${BIN_INSTALL_DIR})
++endif( X11_Xrandr_FOUND )
+ endif(X11_Xrandr_FOUND )
+ 
+ if(X11_Xkb_FOUND)
+--- a/kcontrol/colors/colorscm.cpp
++++ b/kcontrol/colors/colorscm.cpp
+@@ -43,8 +43,12 @@
+ #include <KPluginFactory>
+ #include <KStandardDirs>
+ #include <kio/netaccess.h>
++#ifndef KUATERNITY_NO_KNEWSTUFF3
+ #include <knewstuff3/downloaddialog.h>
++#endif
++#ifndef KUATERNITY_NO_KNEWSTUFF3
+ #include <knewstuff3/uploaddialog.h>
++#endif
+ 
+ K_PLUGIN_FACTORY( KolorFactory, registerPlugin<KColorCm>(); )
+ K_EXPORT_PLUGIN( KolorFactory("kcmcolors") )
+@@ -397,16 +401,13 @@
+ 
+ void KColorCm::on_schemeKnsButton_clicked()
+ {
+-    KNS3::DownloadDialog dialog("colorschemes.knsrc", this);
+-    dialog.exec();
+-    if ( ! dialog.changedEntries().isEmpty() )
+-    {
+-        populateSchemeList();
+-    }
++    // Kuaternity: knewstuff3/libattica unavailable; nothing to download.
+ }
+ 
+ void KColorCm::on_schemeKnsUploadButton_clicked()
+ {
++    // Kuaternity: knewstuff3/libattica unavailable; nothing to upload.
++#ifndef KUATERNITY_NO_KNEWSTUFF3
+     if (schemeList->currentItem() != NULL)
+     {
+         // check if the currently loaded scheme has unsaved changes
+@@ -432,6 +433,7 @@
+         dialog.setUploadFile(KUrl(path) );
+         dialog.exec();
+     }
++#endif
+ }
+ 
+ void KColorCm::on_schemeSaveButton_clicked()
+--- a/kcontrol/colors/previewwidget.cpp
++++ b/kcontrol/colors/previewwidget.cpp
+@@ -23,7 +23,7 @@
+ #include <KGlobalSettings>
+ #include <KColorScheme>
+ 
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ 
+ PreviewWidget::PreviewWidget(KQWidget *parent) : KQFrame(parent)
+ {
+--- a/kcontrol/desktoptheme/kcmdesktoptheme.cpp
++++ b/kcontrol/desktoptheme/kcmdesktoptheme.cpp
+@@ -33,7 +33,9 @@
+ #include <kaboutdata.h>
+ #include <kautostart.h>
+ #include <KStandardDirs>
++#ifndef KUATERNITY_NO_KNEWSTUFF3
+ #include <knewstuff3/downloaddialog.h>
++#endif
+ 
+ #include <Plasma/Theme>
+ 
+@@ -148,13 +150,7 @@
+ 
+ void KCMDesktopTheme::getNewThemes()
+ {
+-    KNS3::DownloadDialog dialog("plasma-themes.knsrc", this);
+-    dialog.exec();
+-    KNS3::Entry::List entries = dialog.changedEntries();
+-
+-    if (entries.size() > 0) {
+-        loadDesktopTheme();
+-    }
++    // Kuaternity: knewstuff3/libattica unavailable; nothing to download.
+ }
+ 
+ void KCMDesktopTheme::loadDesktopTheme()
+--- a/kcontrol/fonts/fonts.cpp
++++ b/kcontrol/fonts/fonts.cpp
+@@ -18,7 +18,6 @@
+ #include <KQLabel>
+ #include <KQPushButton>
+ #include <KQSpinBox>
+-#include <qplatformdefs.h>
+ 
+ //Added by qt3to4:
+ #include <KQPixmap>
+--- a/kcontrol/hardware/joystick/joydevice.h
++++ b/kcontrol/hardware/joystick/joydevice.h
+@@ -26,9 +26,7 @@
+ #include <sys/types.h>
+ 
+ #ifdef KQ_OS_LINUX
+-#undef __STRICT_ANSI__
+ #include <linux/joystick.h>
+-#define __STRICT_ANSI__
+ #endif
+ 
+ #ifdef KQ_OS_FREEBSD
+--- a/kcontrol/input/xcursor/themepage.cpp
++++ b/kcontrol/input/xcursor/themepage.cpp
+@@ -29,7 +29,9 @@
+ #include <KIO/Job>
+ #include <KIO/DeleteJob>
+ #include <KIO/NetAccess>
++#ifndef KUATERNITY_NO_KNEWSTUFF3
+ #include <knewstuff3/downloaddialog.h>
++#endif
+ 
+ 
+ #include <KTar>
+@@ -430,12 +432,7 @@
+ 
+ void ThemePage::getNewClicked()
+ {
+-    KNS3::DownloadDialog dialog("xcursor.knsrc", this);
+-    if (dialog.exec()) {
+-        KNS3::Entry::List list = dialog.changedEntries();
+-        if (list.count() > 0)
+-            model->refreshList();
+-    }
++    // Kuaternity: knewstuff3/libattica unavailable; nothing to download.
+ }
+ 
+ void ThemePage::installClicked()
+--- a/kcontrol/kfontinst/CMakeLists.txt
++++ b/kcontrol/kfontinst/CMakeLists.txt
+@@ -1,5 +1,5 @@
+ if (KFI_BUILD_STANDALONE)
+-    cmake_minimum_required(VERSION 2.6.4)
++    cmake_minimum_required(VERSION 3.10)
+     find_package(KDE4 "4.6.0" REQUIRED)
+     find_package(KQt4 REQUIRED)
+     find_package(Freetype REQUIRED)
+@@ -40,7 +40,7 @@
+     add_subdirectory( lib ) 
+     add_subdirectory( dbus )
+     add_subdirectory( kcmfontinst ) 
+-    add_subdirectory( strigi-analyzer )
++    message(STATUS "Kuaternity: Strigi gutted; skipping kfontinst strigi-analyzer")
+     add_subdirectory( apps )
+     add_subdirectory( kio ) 
+     add_subdirectory( thumbnail )
+@@ -49,3 +49,13 @@
+     kde4_install_icons( ${ICON_INSTALL_DIR} )
+ 
+ endif (X11_Xft_FOUND)
++
++# Kuaternity: CMake 4 needs explicit Check module includes.
++include(CheckFunctionExists)
++include(CheckSymbolExists)
++include(CheckStructMember)
++include(CheckLibraryExists)
++include(CheckIncludeFiles)
++include(CheckCSourceRuns)
++include(CheckTypeSize)
++include(CheckCXXSourceCompiles)
+--- a/kcontrol/kfontinst/dbus/org.kde.fontinst.xml
++++ b/kcontrol/kfontinst/dbus/org.kde.fontinst.xml
+@@ -4,8 +4,8 @@
+     <signal name="fontList">
+       <arg name="pid" type="i" direction="out"/>
+       <arg name="families" type="a(ba(sa(utba(ssi))))" direction="out"/>
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out1" value="const KQList&lt;KFI::Families&gt; &amp;"/>
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In1" value="const KQList&lt;KFI::Families&gt; &amp;"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.Out1" value="const KQList&lt;KFI::Families&gt; &amp;"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.In1" value="const KQList&lt;KFI::Families&gt; &amp;"/>
+     </signal>
+     <signal name="status">
+       <arg name="pid" type="i" direction="out"/>
+@@ -14,29 +14,29 @@
+     <signal name="fontStat">
+       <arg name="pid" type="i" direction="out"/>
+       <arg name="family" type="(sa(utba(ssi)))" direction="out"/>
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out1" value="const KFI::Family &amp;"/>
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In1" value="const KFI::Family &amp;"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.Out1" value="const KFI::Family &amp;"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.In1" value="const KFI::Family &amp;"/>
+     </signal>
+     <signal name="fontsAdded">
+       <arg name="families" type="(ba(sa(utba(ssi))))" direction="out"/>
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="const KFI::Families &amp;"/>
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="const KFI::Families &amp;"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="const KFI::Families &amp;"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="const KFI::Families &amp;"/>
+     </signal>
+     <signal name="fontsRemoved">
+       <arg name="families" type="(ba(sa(utba(ssi))))" direction="out"/>
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="const KFI::Families &amp;"/>
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="const KFI::Families &amp;"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="const KFI::Families &amp;"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="const KFI::Families &amp;"/>
+     </signal>
+     <method name="list">
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="KQList&lt;KFI::Families&gt;"/>
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="KQList&lt;KFI::Families&gt;"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="KQList&lt;KFI::Families&gt;"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="KQList&lt;KFI::Families&gt;"/>
+       <arg name="folders" type="i" direction="in"/>
+       <arg name="pid" type="i" direction="in"/>
+       <annotation name="org.freedesktop.DBus.Method.NoReply" value="true"/>
+     </method>
+     <method name="stat">
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="KFI::Family"/>
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="KFI::Family"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="KFI::Family"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="KFI::Family"/>
+       <arg name="name" type="s" direction="in"/>
+       <arg name="folders" type="i" direction="in"/>
+       <arg name="pid" type="i" direction="in"/>
+--- a/kcontrol/kfontinst/kcmfontinst/KCmFontInst.cpp
++++ b/kcontrol/kfontinst/kcmfontinst/KCmFontInst.cpp
+@@ -68,7 +68,6 @@
+ #include <KDE/KPluginLoader>
+ #include <KDE/KStandardAction>
+ #include <KDE/KZip>
+-#include <KDE/KNS3/DownloadDialog>
+ 
+ #define CFG_GROUP                  "Main Settings"
+ #define CFG_PREVIEW_SPLITTER_SIZES "PreviewSplitterSizes"
+@@ -853,27 +852,7 @@
+ 
+ void CKCmFontInst::downloadFonts()
+ {
+-    KNS3::DownloadDialog *newStuff = new KNS3::DownloadDialog("kfontinst.knsrc", this);
+-    newStuff->exec();
+-
+-    if(newStuff->changedEntries().count())  // We have new fonts, so need to reconfigure fontconfig...
+-    {
+-        // Ask dbus helper for the current fonts folder name...
+-        // We then sym-link our knewstuff3 download folder into the fonts folder...
+-        KQString destFolder=CJobRunner::folderName(false);
+-                
+-        if(!destFolder.isEmpty())
+-        {
+-            destFolder+="kfontinst";
+-    
+-            if(!KQFile::exists(destFolder))
+-                KQFile::link(KStandardDirs::locateLocal("data", "kfontinst"), destFolder);
+-        }
+-
+-        doCmd(CJobRunner::CMD_UPDATE, CJobRunner::ItemList());
+-    }
+-    
+-    delete newStuff;
++    // Kuaternity: knewstuff3/libattica unavailable; nothing to download.
+ }
+ 
+ void CKCmFontInst::print()
+--- a/kcontrol/kfontinst/lib/Fc.h
++++ b/kcontrol/kfontinst/lib/Fc.h
+@@ -26,6 +26,7 @@
+ 
+ #include <KDE/KUrl>
+ #include <fontconfig/fontconfig.h>
++#include <fontconfig/fcfreetype.h>
+ #include "kfontinst_export.h"
+ #include "KfiConstants.h"
+ #include "Misc.h"
+--- a/kcontrol/screensaver/CMakeLists.txt
++++ b/kcontrol/screensaver/CMakeLists.txt
+@@ -41,3 +41,12 @@
+ 
+ install( FILES screensaver.desktop  DESTINATION  ${SERVICES_INSTALL_DIR} )
+ 
++# Kuaternity: CMake 4 needs explicit Check module includes.
++include(CheckFunctionExists)
++include(CheckSymbolExists)
++include(CheckStructMember)
++include(CheckLibraryExists)
++include(CheckIncludeFiles)
++include(CheckCSourceRuns)
++include(CheckTypeSize)
++include(CheckCXXSourceCompiles)
+--- a/kcontrol/style/kcmstyle.cpp
++++ b/kcontrol/style/kcmstyle.cpp
+@@ -46,7 +46,9 @@
+ #include <KLibrary>
+ #include <KColorScheme>
+ #include <KStandardDirs>
++#ifndef KUATERNITY_NO_KNEWSTUFF3
+ #include <knewstuff3/downloaddialog.h>
++#endif
+ #ifdef KQ_WS_X11
+ #include <kdecoration.h>
+ #endif
+--- a/khotkeys/libkhotkeysprivate/windows_helper/window_selection_rules.cpp
++++ b/khotkeys/libkhotkeysprivate/windows_helper/window_selection_rules.cpp
+@@ -91,7 +91,7 @@
+         case NOT_IMPORTANT :
+           return true;
+         case CONTAINS :
+-          return str1_P.contains( str2_P ) > 0;
++          return str1_P.contains( str2_P );
+         case IS :
+           return str1_P == str2_P;
+         case REGEXP :
+--- a/kinfocenter/Modules/base/CMakeLists.txt
++++ b/kinfocenter/Modules/base/CMakeLists.txt
+@@ -4,3 +4,13 @@
+ check_include_files(devinfo.h HAVE_DEVINFO_H)       # info_fbsd.cpp
+ 
+ configure_file (../base/config-infocenter.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-infocenter.h )
++
++# Kuaternity: CMake 4 needs explicit Check module includes.
++include(CheckFunctionExists)
++include(CheckSymbolExists)
++include(CheckStructMember)
++include(CheckLibraryExists)
++include(CheckIncludeFiles)
++include(CheckCSourceRuns)
++include(CheckTypeSize)
++include(CheckCXXSourceCompiles)
+--- a/kinfocenter/Modules/nics/CMakeLists.txt
++++ b/kinfocenter/Modules/nics/CMakeLists.txt
+@@ -27,3 +27,11 @@
+ 
+ install( FILES nic.desktop  DESTINATION  ${SERVICES_INSTALL_DIR} )
+ 
++# Kuaternity: CMake 4 needs explicit Check module includes.
++include(CheckFunctionExists)
++include(CheckSymbolExists)
++include(CheckLibraryExists)
++include(CheckIncludeFiles)
++include(CheckCSourceRuns)
++include(CheckTypeSize)
++include(CheckCXXSourceCompiles)
+--- a/klipper/CMakeLists.txt
++++ b/klipper/CMakeLists.txt
+@@ -16,7 +16,7 @@
+     clipcommandprocess.cpp
+ )
+ 
+-macro_optional_find_package(Prison KQUIET CONFIG)
++macro_optional_find_package(Prison QUIET CONFIG)
+ set_package_properties(Prison PROPERTIES DESCRIPTION "Prison library"
+                        URL "http://projects.kde.org/prison"
+                        TYPE OPTIONAL
+--- a/ksmserver/autostart-shims/baloo_file.desktop
++++ b/ksmserver/autostart-shims/baloo_file.desktop
+@@ -0,0 +1,14 @@
++# Kuaternity / kde-workspace: shadow entry for the host Plasma 6
++# autostart file of the same name in /etc/xdg/autostart.
++#
++# startkde exports XDG_CONFIG_DIRS with /opt/kuaternity/etc/xdg in
++# front, and KStandardDirs::findAllResources(..., NoDuplicates) keeps
++# the first file name it finds, so this entry wins and the host entry is
++# never enumerated by klauncher's autostart phase.  Hidden=true is the
++# XDG "do not run this" flag, so nothing is executed, and the host file
++# is left completely alone.
++[Desktop Entry]
++Type=Application
++Name=Disabled by Kuaternity (Host Plasma 6 Baloo file indexer)
++NoDisplay=true
++Hidden=true
+--- a/ksmserver/autostart-shims/gmenudbusmenuproxy.desktop
++++ b/ksmserver/autostart-shims/gmenudbusmenuproxy.desktop
+@@ -0,0 +1,14 @@
++# Kuaternity / kde-workspace: shadow entry for the host Plasma 6
++# autostart file of the same name in /etc/xdg/autostart.
++#
++# startkde exports XDG_CONFIG_DIRS with /opt/kuaternity/etc/xdg in
++# front, and KStandardDirs::findAllResources(..., NoDuplicates) keeps
++# the first file name it finds, so this entry wins and the host entry is
++# never enumerated by klauncher's autostart phase.  Hidden=true is the
++# XDG "do not run this" flag, so nothing is executed, and the host file
++# is left completely alone.
++[Desktop Entry]
++Type=Application
++Name=Disabled by Kuaternity (Host gmenudbusmenuproxy)
++NoDisplay=true
++Hidden=true
+--- a/ksmserver/autostart-shims/kaccess.desktop
++++ b/ksmserver/autostart-shims/kaccess.desktop
+@@ -0,0 +1,14 @@
++# Kuaternity / kde-workspace: shadow entry for the host Plasma 6
++# autostart file of the same name in /etc/xdg/autostart.
++#
++# startkde exports XDG_CONFIG_DIRS with /opt/kuaternity/etc/xdg in
++# front, and KStandardDirs::findAllResources(..., NoDuplicates) keeps
++# the first file name it finds, so this entry wins and the host entry is
++# never enumerated by klauncher's autostart phase.  Hidden=true is the
++# XDG "do not run this" flag, so nothing is executed, and the host file
++# is left completely alone.
++[Desktop Entry]
++Type=Application
++Name=Disabled by Kuaternity (Host Plasma 6 kaccess)
++NoDisplay=true
++Hidden=true
+--- a/ksmserver/autostart-shims/org.kde.discover.notifier.desktop
++++ b/ksmserver/autostart-shims/org.kde.discover.notifier.desktop
+@@ -0,0 +1,14 @@
++# Kuaternity / kde-workspace: shadow entry for the host Plasma 6
++# autostart file of the same name in /etc/xdg/autostart.
++#
++# startkde exports XDG_CONFIG_DIRS with /opt/kuaternity/etc/xdg in
++# front, and KStandardDirs::findAllResources(..., NoDuplicates) keeps
++# the first file name it finds, so this entry wins and the host entry is
++# never enumerated by klauncher's autostart phase.  Hidden=true is the
++# XDG "do not run this" flag, so nothing is executed, and the host file
++# is left completely alone.
++[Desktop Entry]
++Type=Application
++Name=Disabled by Kuaternity (Host Plasma 6 Discover notifier)
++NoDisplay=true
++Hidden=true
+--- a/ksmserver/autostart-shims/org.kde.plasma-fallback-session-restore.desktop
++++ b/ksmserver/autostart-shims/org.kde.plasma-fallback-session-restore.desktop
+@@ -0,0 +1,14 @@
++# Kuaternity / kde-workspace: shadow entry for the host Plasma 6
++# autostart file of the same name in /etc/xdg/autostart.
++#
++# startkde exports XDG_CONFIG_DIRS with /opt/kuaternity/etc/xdg in
++# front, and KStandardDirs::findAllResources(..., NoDuplicates) keeps
++# the first file name it finds, so this entry wins and the host entry is
++# never enumerated by klauncher's autostart phase.  Hidden=true is the
++# XDG "do not run this" flag, so nothing is executed, and the host file
++# is left completely alone.
++[Desktop Entry]
++Type=Application
++Name=Disabled by Kuaternity (Host Plasma 6 fallback session restore)
++NoDisplay=true
++Hidden=true
+--- a/ksmserver/autostart-shims/org.kde.plasmashell.desktop
++++ b/ksmserver/autostart-shims/org.kde.plasmashell.desktop
+@@ -0,0 +1,14 @@
++# Kuaternity / kde-workspace: shadow entry for the host Plasma 6
++# autostart file of the same name in /etc/xdg/autostart.
++#
++# startkde exports XDG_CONFIG_DIRS with /opt/kuaternity/etc/xdg in
++# front, and KStandardDirs::findAllResources(..., NoDuplicates) keeps
++# the first file name it finds, so this entry wins and the host entry is
++# never enumerated by klauncher's autostart phase.  Hidden=true is the
++# XDG "do not run this" flag, so nothing is executed, and the host file
++# is left completely alone.
++[Desktop Entry]
++Type=Application
++Name=Disabled by Kuaternity (org.kde.plasmashell)
++NoDisplay=true
++Hidden=true
+--- a/ksmserver/autostart-shims/org.kde.powerdevil.desktop
++++ b/ksmserver/autostart-shims/org.kde.powerdevil.desktop
+@@ -0,0 +1,14 @@
++# Kuaternity / kde-workspace: shadow entry for the host Plasma 6
++# autostart file of the same name in /etc/xdg/autostart.
++#
++# startkde exports XDG_CONFIG_DIRS with /opt/kuaternity/etc/xdg in
++# front, and KStandardDirs::findAllResources(..., NoDuplicates) keeps
++# the first file name it finds, so this entry wins and the host entry is
++# never enumerated by klauncher's autostart phase.  Hidden=true is the
++# XDG "do not run this" flag, so nothing is executed, and the host file
++# is left completely alone.
++[Desktop Entry]
++Type=Application
++Name=Disabled by Kuaternity (Host Plasma 6 org.kde.powerdevil)
++NoDisplay=true
++Hidden=true
+--- a/ksmserver/autostart-shims/polkit-kde-authentication-agent-1.desktop
++++ b/ksmserver/autostart-shims/polkit-kde-authentication-agent-1.desktop
+@@ -0,0 +1,14 @@
++# Kuaternity / kde-workspace: shadow entry for the host Plasma 6
++# autostart file of the same name in /etc/xdg/autostart.
++#
++# startkde exports XDG_CONFIG_DIRS with /opt/kuaternity/etc/xdg in
++# front, and KStandardDirs::findAllResources(..., NoDuplicates) keeps
++# the first file name it finds, so this entry wins and the host entry is
++# never enumerated by klauncher's autostart phase.  Hidden=true is the
++# XDG "do not run this" flag, so nothing is executed, and the host file
++# is left completely alone.
++[Desktop Entry]
++Type=Application
++Name=Disabled by Kuaternity (Host Plasma 6 polkit authentication agent)
++NoDisplay=true
++Hidden=true
+--- a/ksmserver/autostart-shims/powerdevil.desktop
++++ b/ksmserver/autostart-shims/powerdevil.desktop
+@@ -0,0 +1,14 @@
++# Kuaternity / kde-workspace: shadow entry for the host Plasma 6
++# autostart file of the same name in /etc/xdg/autostart.
++#
++# startkde exports XDG_CONFIG_DIRS with /opt/kuaternity/etc/xdg in
++# front, and KStandardDirs::findAllResources(..., NoDuplicates) keeps
++# the first file name it finds, so this entry wins and the host entry is
++# never enumerated by klauncher's autostart phase.  Hidden=true is the
++# XDG "do not run this" flag, so nothing is executed, and the host file
++# is left completely alone.
++[Desktop Entry]
++Type=Application
++Name=Disabled by Kuaternity (org_kde_powerdevil)
++NoDisplay=true
++Hidden=true
+--- a/ksmserver/autostart-shims/xdg-user-dirs.desktop
++++ b/ksmserver/autostart-shims/xdg-user-dirs.desktop
+@@ -0,0 +1,14 @@
++# Kuaternity / kde-workspace: shadow entry for the host Plasma 6
++# autostart file of the same name in /etc/xdg/autostart.
++#
++# startkde exports XDG_CONFIG_DIRS with /opt/kuaternity/etc/xdg in
++# front, and KStandardDirs::findAllResources(..., NoDuplicates) keeps
++# the first file name it finds, so this entry wins and the host entry is
++# never enumerated by klauncher's autostart phase.  Hidden=true is the
++# XDG "do not run this" flag, so nothing is executed, and the host file
++# is left completely alone.
++[Desktop Entry]
++Type=Application
++Name=Disabled by Kuaternity (Host xdg-user-dirs update)
++NoDisplay=true
++Hidden=true
+--- a/ksmserver/autostart-shims/xembedsniproxy.desktop
++++ b/ksmserver/autostart-shims/xembedsniproxy.desktop
+@@ -0,0 +1,14 @@
++# Kuaternity / kde-workspace: shadow entry for the host Plasma 6
++# autostart file of the same name in /etc/xdg/autostart.
++#
++# startkde exports XDG_CONFIG_DIRS with /opt/kuaternity/etc/xdg in
++# front, and KStandardDirs::findAllResources(..., NoDuplicates) keeps
++# the first file name it finds, so this entry wins and the host entry is
++# never enumerated by klauncher's autostart phase.  Hidden=true is the
++# XDG "do not run this" flag, so nothing is executed, and the host file
++# is left completely alone.
++[Desktop Entry]
++Type=Application
++Name=Disabled by Kuaternity (Host Plasma 6 xembedsniproxy)
++NoDisplay=true
++Hidden=true
+--- a/ksmserver/curtaineffect.cpp
++++ b/ksmserver/curtaineffect.cpp
+@@ -31,7 +31,6 @@
+ #include <KQTimer>
+ #include "config-workspace.h"
+ 
+-#include <qimageblitz.h>
+ 
+ CurtainEffect::CurtainEffect(KQWidget *parent, KQPixmap *pixmap)
+     : LogoutEffect(parent, pixmap)
+@@ -49,8 +48,6 @@
+ {
+     KQImage image = KQPixmap::grabWindow(KQApplication::desktop()->winId(), 0, currentY,
+                                        parent->width(), 10 ).toImage();
+-    Blitz::intensity(image, -0.4);
+-    Blitz::grayscale(image);
+ 
+     KQPainter painter(pixmap);
+     painter.drawImage(0, currentY, image);
+--- a/ksplash/kcm/installer.cpp
++++ b/ksplash/kcm/installer.cpp
+@@ -38,7 +38,9 @@
+ #include <ktar.h>
+ #include <kservicetypetrader.h>
+ #include <kio/netaccess.h>
++#ifndef KUATERNITY_NO_KNEWSTUFF3
+ #include <knewstuff3/downloaddialog.h>
++#endif
+ 
+ ThemeListBox::ThemeListBox(KQWidget *parent)
+   : KListWidget(parent)
+@@ -481,10 +483,7 @@
+ //-----------------------------------------------------------------------------
+ void SplashInstaller::slotNew()
+ {
+-  KNS3::DownloadDialog dialog("ksplash.knsrc", this);
+-  dialog.exec();
+-  if (!dialog.changedEntries().isEmpty())
+-    readThemesList();
++  // Kuaternity: knewstuff3/libattica unavailable; nothing to download.
+ }
+ 
+ //-----------------------------------------------------------------------------
+--- a/ksplash/ksplashx/qcolor_p.cpp
++++ b/ksplash/ksplashx/qcolor_p.cpp
+@@ -49,7 +49,6 @@
+ #include "qglobal.h"
+ #if defined(KQ_CC_BOR)
+ // needed for qsort() because of a std namespace problem on Borland
+-#include "qplatformdefs.h"
+ #endif
+ 
+ #include "qcolor.h"
+--- a/ksysguard/gui/Workspace.cpp
++++ b/ksysguard/gui/Workspace.cpp
+@@ -31,7 +31,9 @@
+ #include <kacceleratormanager.h>
+ #include <kactioncollection.h>
+ #include <kmenu.h>
++#ifndef KUATERNITY_NO_KNEWSTUFF3
+ #include <knewstuff3/downloaddialog.h>
++#endif
+ 
+ #include "WorkSheet.h"
+ #include "WorkSheetSettings.h"
+@@ -302,17 +304,7 @@
+ }
+ void Workspace::getHotNewWorksheet()
+ {
+-    KNS3::DownloadDialog dialog("ksysguard.knsrc");
+-    if( dialog.exec() == KQDialog::Rejected )
+-        return;
+-
+-    KNS3::Entry::List entries = dialog.installedEntries();
+-    foreach(KNS3::Entry entry, entries) {
+-        if(!entry.installedFiles().isEmpty()) {
+-            KQString filename = entry.installedFiles().first();
+-            restoreWorkSheet(filename, true);
+-        }
+-    }
++    // Kuaternity: knewstuff3/libattica unavailable; nothing to download.
+ }
+ 
+ bool Workspace::restoreWorkSheet( const KQString &fileName, bool switchToTab)
+--- a/ksysguard/gui/tests/ksysguarddtest.cpp
++++ b/ksysguard/gui/tests/ksysguarddtest.cpp
+@@ -1,5 +1,5 @@
+ #include "ksysguarddtest.h"
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include <KQt>
+ 
+ KSGRD::SensorAgent *agent;
+--- a/ksysguard/gui/tests/ksysguarddtest.h
++++ b/ksysguard/gui/tests/ksysguarddtest.h
+@@ -1,5 +1,5 @@
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include <KQt>
+ 
+ #include <KQObject>
+--- a/ksysguard/ksysguardd/CMakeLists.txt
++++ b/ksysguard/ksysguardd/CMakeLists.txt
+@@ -1,5 +1,5 @@
+ if(${CMAKE_SOURCE_DIR} STREQUAL ${CMAKE_CURRENT_SOURCE_DIR})
+-  cmake_minimum_required(VERSION 2.6.2)
++  cmake_minimum_required(VERSION 3.10)
+ endif()
+ 
+ include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/CContLib/ )
+@@ -70,3 +70,13 @@
+ endif( ${CMAKE_SYSTEM_NAME} MATCHES "SunOS" )
+ 
+ install(TARGETS ksysguardd ${INSTALL_TARGETS_DEFAULT_ARGS})
++
++# Kuaternity: CMake 4 needs explicit Check module includes.
++include(CheckFunctionExists)
++include(CheckSymbolExists)
++include(CheckStructMember)
++include(CheckLibraryExists)
++include(CheckIncludeFiles)
++include(CheckCSourceRuns)
++include(CheckTypeSize)
++include(CheckCXXSourceCompiles)
+--- a/kwin/activities.cpp
++++ b/kwin/activities.cpp
+@@ -27,7 +27,7 @@
+ #include <KDE/KGlobal>
+ #include <KActivities/Controller>
+ // Qt
+-#include <KQtConcurrentRun>
++#include <KQtCore/KQtConcurrentRun>
+ #include <KQDBusInterface>
+ #include <KQDBusPendingCall>
+ #include <KQFutureWatcher>
+--- a/kwin/client_machine.cpp
++++ b/kwin/client_machine.cpp
+@@ -24,7 +24,7 @@
+ // KDE
+ #include <KDE/KDebug>
+ // Qt
+-#include <KQtConcurrentRun>
++#include <KQtCore/KQtConcurrentRun>
+ #include <KQFutureWatcher>
+ // system
+ #include <unistd.h>
+--- a/kwin/clients/CMakeLists.txt
++++ b/kwin/clients/CMakeLists.txt
+@@ -1,4 +1,8 @@
++if(KWIN_BUILD_AURORAE)
+ add_subdirectory( aurorae )
++else(KWIN_BUILD_AURORAE)
++message(STATUS "Kuaternity: Aurorae QML decoration gutted; using Oxygen")
++endif(KWIN_BUILD_AURORAE)
+ if(KWIN_BUILD_OXYGEN)
+     add_subdirectory( oxygen )
+ endif()
+--- a/kwin/composite.cpp
++++ b/kwin/composite.cpp
+@@ -40,7 +40,7 @@
+ 
+ #include <stdio.h>
+ 
+-#include <KQtConcurrentRun>
++#include <KQtCore/KQtConcurrentRun>
+ #include <KQFutureWatcher>
+ #include <KQMenu>
+ #include <KQTimerEvent>
+--- a/kwin/compositingprefs.cpp
++++ b/kwin/compositingprefs.cpp
+@@ -150,7 +150,13 @@
+         // Direct rendering is preferred, since not all OpenGL extensions are
+         // available with indirect rendering.
+         const KQString opengl_test = KStandardDirs::findExe("kwin_opengl_test");
+-        if (KQProcess::execute(opengl_test) != 0) {
++        if (opengl_test.isEmpty()) {
++            // Kuaternity: the helper (kwin/opengltest) is a runtime probe,
++            // not a unit test; if it is missing we must NOT fall back to
++            // indirect rendering - modern Mesa rejects indirect context
++            // creation with GLX_BAD_VALUE and compositing would die.
++            mEnableDirectRendering = true;
++        } else if (KQProcess::execute(opengl_test) != 0) {
+             mEnableDirectRendering = false;
+             setenv("LIBGL_ALWAYS_INDIRECT", "1", true);
+         } else {
+--- a/kwin/effects/cube/cube.cpp
++++ b/kwin/effects/cube/cube.cpp
+@@ -36,7 +36,7 @@
+ #include <KQEvent>
+ #include <KQFutureWatcher>
+ #include <KQKeyEvent>
+-#include <KQtConcurrentRun>
++#include <KQtCore/KQtConcurrentRun>
+ #include <KQVector2D>
+ #include <KQVector3D>
+ 
+--- a/kwin/effects/magiclamp/magiclamp.cpp
++++ b/kwin/effects/magiclamp/magiclamp.cpp
+@@ -27,7 +27,7 @@
+ #include <kwinconfig.h>
+ #include <kconfiggroup.h>
+ #include <KQTimeLine>
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ 
+ namespace KWin
+ {
+--- a/kwin/effects.cpp
++++ b/kwin/effects.cpp
+@@ -50,7 +50,7 @@
+ 
+ #include <KQFile>
+ #include <KQFutureWatcher>
+-#include <KQtConcurrentRun>
++#include <KQtCore/KQtConcurrentRun>
+ #include <KQDBusServiceWatcher>
+ #include <KQDBusPendingCallWatcher>
+ 
+--- a/kwin/glxbackend.cpp
++++ b/kwin/glxbackend.cpp
+@@ -45,7 +45,7 @@
+     , window(None)
+     , fbconfig(NULL)
+     , glxWindow(None)
+-    , ctx(None)
++    , ctx(NULL)
+     , m_bufferAge(0)
+     , haveSwapInterval(false)
+ {
+@@ -177,6 +177,10 @@
+         const int attribs_31_core[] = {
+             GLX_CONTEXT_MAJOR_VERSION_ARB, 3,
+             GLX_CONTEXT_MINOR_VERSION_ARB, 1,
++            // Kuaternity: spell out COMPATIBILITY.  KWin's own GLSL
++            // 1.10/1.40 shaders use texture2D()/gl_FragColor, which a
++            // core profile would refuse to compile.
++            GLX_CONTEXT_PROFILE_MASK_ARB, GLX_CONTEXT_COMPATIBILITY_PROFILE_BIT_ARB,
+             0
+         };
+ 
+@@ -208,10 +212,21 @@
+ 
+         if (!ctx)
+             ctx = glXCreateContextAttribsARB(display(), fbconfig, 0, direct, attribs_legacy);
++
++        // Kuaternity: some stacks (Mesa 24+ with GLVND) reject an
++        // *indirect* context outright with GLX_BAD_VALUE, which is what
++        // happens when Options::isGlDirect() is false.  Always retry the
++        // fallback with a direct context before giving up.
++        if (!ctx && !direct)
++            ctx = glXCreateContextAttribsARB(display(), fbconfig, 0, GL_TRUE, attribs_legacy);
+     }
+ 
+     if (!ctx)
+         ctx = glXCreateNewContext(display(), fbconfig, GLX_RGBA_TYPE, NULL, direct);
++
++    // Kuaternity: same retry for the pre-ARB fallback.
++    if (!ctx && !direct)
++        ctx = glXCreateNewContext(display(), fbconfig, GLX_RGBA_TYPE, NULL, GL_TRUE);
+ 
+     if (!ctx) {
+         kDebug(1212) << "Failed to create an OpenGL context.";
+@@ -221,7 +236,7 @@
+     if (!glXMakeCurrent(display(), glxWindow, ctx)) {
+         kDebug(1212) << "Failed to make the OpenGL context current.";
+         glXDestroyContext(display(), ctx);
+-        ctx = 0;
++        ctx = NULL;
+         return false;
+     }
+ 
+@@ -384,14 +399,18 @@
+     if (count)
+         XFree(configs);
+ 
++    // Kuaternity: only the *default* screen depth is mandatory.  Depth 32 is
++    // what the ARGB32 / texture-from-pixmap path wants, but a 32-bit RGBA
++    // config is simply not offered on every stack, and 15/16/30 are not
++    // offered at all by modern Mesa - failing the whole backend over a
++    // visual we never asked for is what disabled compositing.
+     if (fbcdrawableinfo[DefaultDepth(display(), DefaultScreen(display()))].fbconfig == NULL) {
+         kError(1212) << "Could not find a framebuffer configuration for the default depth.";
+         return false;
+     }
+ 
+     if (fbcdrawableinfo[32].fbconfig == NULL) {
+-        kError(1212) << "Could not find a framebuffer configuration for depth 32.";
+-        return false;
++        kDebug(1212) << "No framebuffer configuration for depth 32; the ARGB32/TFP path stays disabled";
+     }
+ 
+     for (int i = 0; i <= 32; i++) {
+--- a/kwin/kcmkwin/kwincompositing/main.cpp
++++ b/kwin/kcmkwin/kwincompositing/main.cpp
+@@ -38,7 +38,11 @@
+ #include <kservice.h>
+ #include <ktitlewidget.h>
+ #include <knotification.h>
+-#include <KNS3/DownloadDialog>
++#ifndef KUATERNITY_NO_KNEWSTUFF3
++#ifndef KUATERNITY_NO_KNEWSTUFF3
++#include <KNS3/DownloadDialog.h>
++#endif
++#endif
+ 
+ #include <KQtDBus/KQtDBus>
+ #include <KQPainter>
+@@ -901,13 +905,7 @@
+ 
+ void KWinCompositingConfig::slotGHNS()
+ {
+-    KQPointer<KNS3::DownloadDialog> downloadDialog = new KNS3::DownloadDialog("kwineffect.knsrc", this);
+-    if (downloadDialog->exec() == KDialog::Accepted) {
+-        if (!downloadDialog->changedEntries().isEmpty()) {
+-            initEffectSelector();
+-        }
+-    }
+-    delete downloadDialog;
++    // Kuaternity: knewstuff3/libattica unavailable; nothing to download.
+ }
+ 
+ } // namespace
+--- a/kwin/kcmkwin/kwindecoration/kwindecoration.cpp
++++ b/kwin/kcmkwin/kwindecoration/kwindecoration.cpp
+@@ -43,13 +43,15 @@
+ #include <KQSortFilterProxyModel>
+ #include <KQGraphicsObject>
+ #include <KQScrollBar>
+-#include <KQUiLoader>
++#include <KQtUiTools/KQUiLoader>
+ // KDE
+ #include <KAboutData>
+ #include <KDialog>
+ #include <KDE/KLocalizedString>
+ #include <KMessageBox>
+-#include <KNS3/DownloadDialog>
++#ifndef KUATERNITY_NO_KNEWSTUFF3
++#include <KNS3/DownloadDialog.h>
++#endif
+ #include <KDE/KStandardDirs>
+ #include <KDE/KConfigDialogManager>
+ #include <KPluginFactory>
+@@ -349,33 +351,7 @@
+ 
+ void KWinDecorationModule::slotGHNSClicked()
+ {
+-    KQPointer<KNS3::DownloadDialog> downloadDialog = new KNS3::DownloadDialog("aurorae.knsrc", this);
+-    if (downloadDialog->exec() == KDialog::Accepted) {
+-        if (!downloadDialog->changedEntries().isEmpty()) {
+-            const KQModelIndex index = m_proxyModel->mapToSource(m_proxyModel->index(m_ui->decorationList->rootObject()->property("currentIndex").toInt(), 0));
+-            const KQString libraryName = m_model->data(index, DecorationModel::LibraryNameRole).toString();
+-            bool aurorae = m_model->data(index, DecorationModel::TypeRole).toInt() == DecorationModelData::AuroraeDecoration;
+-            bool qml = m_model->data(index, DecorationModel::TypeRole).toInt() == DecorationModelData::QmlDecoration;
+-            const KQString auroraeName = m_model->data(index, DecorationModel::AuroraeNameRole).toString();
+-            m_model->reload();
+-            if (aurorae) {
+-                const KQModelIndex proxyIndex = m_proxyModel->mapFromSource(m_model->indexOfAuroraeName(auroraeName, "aurorae"));
+-                if (proxyIndex.isValid())
+-                    m_ui->decorationList->rootObject()->setProperty("currentIndex", proxyIndex.row());
+-            } else if (qml) {
+-                const KQModelIndex proxyIndex = m_proxyModel->mapFromSource(m_model->indexOfAuroraeName(auroraeName, "qml"));
+-                if (proxyIndex.isValid())
+-                    m_ui->decorationList->rootObject()->setProperty("currentIndex", proxyIndex.row());
+-            } else {
+-                const KQModelIndex proxyIndex = m_proxyModel->mapFromSource(m_model->indexOfLibrary(libraryName));
+-                if (proxyIndex.isValid())
+-                    m_ui->decorationList->rootObject()->setProperty("currentIndex", proxyIndex.row());
+-            }
+-            m_lastPreviewWidth = 0;
+-            updatePreviews();
+-        }
+-    }
+-    delete downloadDialog;
++    // Kuaternity: knewstuff3/libattica unavailable; nothing to download.
+ }
+ 
+ void KWinDecorationModule::slotConfigureDecoration()
+--- a/kwin/kcmkwin/kwinscripts/module.cpp
++++ b/kwin/kcmkwin/kwinscripts/module.cpp
+@@ -34,7 +34,11 @@
+ #include <KDE/KPluginInfo>
+ #include <KDE/KServiceTypeTrader>
+ #include <KDE/Plasma/Package>
+-#include <KNS3/DownloadDialog>
++#ifndef KUATERNITY_NO_KNEWSTUFF3
++#ifndef KUATERNITY_NO_KNEWSTUFF3
++#include <KNS3/DownloadDialog.h>
++#endif
++#endif
+ 
+ #include "version.h"
+ 
+@@ -121,11 +125,5 @@
+ 
+ void Module::slotGHNSClicked()
+ {
+-    KQPointer<KNS3::DownloadDialog> downloadDialog = new KNS3::DownloadDialog("kwinscripts.knsrc", this);
+-    if (downloadDialog->exec() == KDialog::Accepted) {
+-        if (!downloadDialog->changedEntries().isEmpty()) {
+-            updateListViewContents();
+-        }
+-    }
+-    delete downloadDialog;
++    // Kuaternity: knewstuff3/libattica unavailable; nothing to download.
+ }
+--- a/kwin/kcmkwin/kwintabbox/main.cpp
++++ b/kwin/kcmkwin/kwintabbox/main.cpp
+@@ -37,7 +37,9 @@
+ #include <KServiceTypeTrader>
+ #include <KShortcutsEditor>
+ #include <KStandardDirs>
+-#include <KNS3/DownloadDialog>
++#ifndef KUATERNITY_NO_KNEWSTUFF3
++#include <KNS3/DownloadDialog.h>
++#endif
+ 
+ // own
+ #include "tabboxconfig.h"
+@@ -535,13 +537,7 @@
+ 
+ void KWinTabBoxConfig::slotGHNS()
+ {
+-    KQPointer<KNS3::DownloadDialog> downloadDialog = new KNS3::DownloadDialog("kwinswitcher.knsrc", this);
+-    if (downloadDialog->exec() == KDialog::Accepted) {
+-        if (!downloadDialog->changedEntries().isEmpty()) {
+-            initLayoutLists();
+-        }
+-    }
+-    delete downloadDialog;
++    // Kuaternity: knewstuff3/libattica unavailable; nothing to download.
+ }
+ 
+ } // namespace
+--- a/kwin/libkwineffects/kwinanimationeffect.cpp
++++ b/kwin/libkwineffects/kwinanimationeffect.cpp
+@@ -23,7 +23,7 @@
+ 
+ #include <KQDateTime>
+ #include <KQTimer>
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ #include <KQVector3D>
+ 
+ KQDebug operator<<(KQDebug dbg, const KWin::FPx2 &fpx2)
+--- a/kwin/libkwineffects/kwinglplatform.cpp
++++ b/kwin/libkwineffects/kwinglplatform.cpp
+@@ -570,9 +570,15 @@
+         m_supportsGLSL = true;
+         m_textureNPOT = true;
+ #else
+-        m_supportsGLSL = m_extensions.contains("GL_ARB_shader_objects") &&
+-                         m_extensions.contains("GL_ARB_fragment_shader") &&
+-                         m_extensions.contains("GL_ARB_vertex_shader");
++        // Kuaternity: GLSL 1.20 is *core* in OpenGL 2.0, and the
++        // GL_ARB_shader_objects / _fragment_shader / _vertex_shader
++        // extension names were promoted and are no longer advertised
++        // (least of all in a 3.x context, which is what KWin itself asks
++        // for).  Fall back to the GL version before declaring GLSL dead.
++        m_supportsGLSL = (m_glVersion >= kVersionNumber(2, 0)) ||
++                         (m_extensions.contains("GL_ARB_shader_objects") &&
++                          m_extensions.contains("GL_ARB_fragment_shader") &&
++                          m_extensions.contains("GL_ARB_vertex_shader"));
+ 
+         m_textureNPOT = m_extensions.contains("GL_ARB_texture_non_power_of_two");
+ #endif
+@@ -582,11 +588,14 @@
+         m_directRendering = glXIsDirect(display(), ctx);
+ 
+         m_supportsGLSL = m_directRendering &&
+-                         m_extensions.contains("GL_ARB_shader_objects") &&
+-                         m_extensions.contains("GL_ARB_fragment_shader") &&
+-                         m_extensions.contains("GL_ARB_vertex_shader");
+-
+-        m_textureNPOT = m_extensions.contains("GL_ARB_texture_non_power_of_two");
++                         ((m_glVersion >= kVersionNumber(2, 0)) ||
++                          (m_extensions.contains("GL_ARB_shader_objects") &&
++                           m_extensions.contains("GL_ARB_fragment_shader") &&
++                           m_extensions.contains("GL_ARB_vertex_shader")));
++
++        // Kuaternity: NPOT textures are core since GL 2.0 as well.
++        m_textureNPOT = (m_glVersion >= kVersionNumber(2, 0)) ||
++                        m_extensions.contains("GL_ARB_texture_non_power_of_two");
+ #endif
+     }
+ 
+@@ -858,6 +867,23 @@
+         m_virtualMachine = true;
+     }
+ 
++    // Kuaternity: modern GPUs (Mesa 20+, GL 3.3+/4.x) advertise renderer
++    // strings the 2013 chipset tables below cannot classify - e.g.
++    // "Mesa Intel(R) UHD Graphics 620", "AMD Radeon Graphics (renoir)",
++    // "NV124", "llvmpipe (LLVM 19)".  Without this fallback the driver
++    // and chip-class branches above never run and the recommended
++    // compositor stays XRender even though the driver can do GL 3+.
++    if (m_driver == Driver_Unknown || m_chipClass == UnknownChipClass ||
++        m_chipClass == UnknownIntel || m_chipClass == UnknownRadeon ||
++        m_chipClass == UnknownNVidia) {
++        if (m_glVersion >= kVersionNumber(2, 0)) {
++            m_recommendedCompositor = OpenGL2Compositing;
++            m_supportsGLSL = true;
++        } else if (m_glVersion >= kVersionNumber(1, 4)) {
++            m_recommendedCompositor = OpenGL1Compositing;
++        }
++    }
++
+     if (isVMware()) {
+         m_virtualMachine = true;
+     }
+--- a/kwin/libkwineffects/kwingltexture.cpp
++++ b/kwin/libkwineffects/kwingltexture.cpp
+@@ -162,8 +162,14 @@
+     else
+         sTextureFormat = GL_RGBA;
+ #else
+-    sNPOTTextureSupported = hasGLExtension("GL_ARB_texture_non_power_of_two");
+-    sFramebufferObjectSupported = hasGLExtension("GL_EXT_framebuffer_object");
++    // Kuaternity: NPOT textures are core in GL 2.0 and FBOs in GL 3.0; the
++    // extension names are not advertised any more, so without the version
++    // fallback both came out false and every GLRenderTarget path failed.
++    sNPOTTextureSupported = hasGLVersion(2, 0) ||
++                            hasGLExtension("GL_ARB_texture_non_power_of_two");
++    sFramebufferObjectSupported = hasGLVersion(3, 0) ||
++                                   hasGLExtension("GL_ARB_framebuffer_object") ||
++                                   hasGLExtension("GL_EXT_framebuffer_object");
+     sSaturationSupported = ((hasGLExtension("GL_ARB_texture_env_crossbar")
+                              && hasGLExtension("GL_ARB_texture_env_dot3")) || hasGLVersion(1, 4))
+                            && (glTextureUnitsCount >= 4) && glActiveTexture != NULL;
+--- a/kwin/org.kde.KWin.xml
++++ b/kwin/org.kde.KWin.xml
+@@ -71,7 +71,7 @@
+ <!-- @deprecated, @todo remove KDE5     -->
+     <method name="decorationSupportedColors">
+       <arg type="ai" direction="out"/>
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="KQList&lt;int>"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="KQList&lt;int>"/>
+     </method>
+     <method name="stopActivity">
+       <arg type="s" direction="in"/>
+--- a/kwin/scripting/genericscriptedconfig.cpp
++++ b/kwin/scripting/genericscriptedconfig.cpp
+@@ -28,7 +28,7 @@
+ #include <KQDBusMessage>
+ #include <KQFile>
+ #include <KQLabel>
+-#include <KQUiLoader>
++#include <KQtUiTools/KQUiLoader>
+ #include <KQVBoxLayout>
+ 
+ namespace KWin {
+--- a/kwin/scripting/scripting.cpp
++++ b/kwin/scripting/scripting.cpp
+@@ -43,7 +43,7 @@
+ #include <KQtDBus/KQDBusPendingCallWatcher>
+ #include <KQFutureWatcher>
+ #include <KQSettings>
+-#include <KQtConcurrentRun>
++#include <KQtCore/KQtConcurrentRun>
+ #include <KQtDeclarative/KQDeclarativeContext>
+ #include <KQtDeclarative/KQDeclarativeEngine>
+ #include <KQtDeclarative/KQDeclarativeView>
+--- a/kwin/workspace.cpp
++++ b/kwin/workspace.cpp
+@@ -71,7 +71,7 @@
+ #include <KDE/KWindowInfo>
+ #include <KDE/KWindowSystem>
+ // Qt
+-#include <KQtConcurrentRun>
++#include <KQtCore/KQtConcurrentRun>
+ 
+ namespace KWin
+ {
+--- a/libs/ksysguard/lsofui/CMakeLists.txt
++++ b/libs/ksysguard/lsofui/CMakeLists.txt
+@@ -19,15 +19,5 @@
+ 
+ install( FILES lsof.h DESTINATION ${INCLUDE_INSTALL_DIR}/ksysguard COMPONENT Devel)
+ 
+-set(ksysguardlsofwidgets_PART_SRCS
+-   ${CMAKE_CURRENT_BINARY_DIR}/ksysguardlsofwidgets.cpp
+-)
++message(STATUS "Kuaternity: KQtDesigner gutted; skipping ksysguardlsofwidgets designer plugin")
+ 
+-kde4_add_widget_files(ksysguardlsofwidgets_PART_SRCS ksysguardlsof.widgets)
+-
+-kde4_add_plugin(ksysguardlsofwidgets ${ksysguardlsofwidgets_PART_SRCS})
+-
+-target_link_libraries(ksysguardlsofwidgets ${KDE4_KDECORE_LIBS}  ${KQT_QTGUI_LIBRARY} lsofui)
+-
+-install(TARGETS ksysguardlsofwidgets DESTINATION ${PLUGIN_INSTALL_DIR}/plugins/designer )
+-
+--- a/libs/ksysguard/processui/CMakeLists.txt
++++ b/libs/ksysguard/processui/CMakeLists.txt
+@@ -27,7 +27,10 @@
+   include_directories(${X11_XRes_INCLUDE_PATH})
+ endif(X11_XRes_FOUND)
+ 
+-target_link_libraries(processui ${KDE4_KDEUI_LIBS} ${KQT_QTSCRIPT_LIBRARY} ${KQT_QTWEBKIT_LIBRARY} processcore)
++target_link_libraries(processui ${KDE4_KDEUI_LIBS} ${KQT_QTSCRIPT_LIBRARY} processcore)
++if(KQT_QTWEBKIT_LIBRARY)
++  target_link_libraries(processui ${KQT_QTWEBKIT_LIBRARY})
++endif(KQT_QTWEBKIT_LIBRARY)
+ target_link_libraries(processui LINK_INTERFACE_LIBRARIES ${KDE4_KDEUI_LIBS} processcore)
+ 
+ 
+@@ -38,15 +41,16 @@
+ 
+ install(TARGETS processui EXPORT kdeworkspaceLibraryTargets ${INSTALL_TARGETS_DEFAULT_ARGS} )
+ 
+-#----------------------
+-
+-kde4_add_widget_files(ksysguardwidgets_PART_SRCS ${ksysguard_WIDGETS})
+-
+-kde4_add_plugin(ksysguardwidgets ${ksysguardwidgets_PART_SRCS})
+-
+-target_link_libraries(ksysguardwidgets ${KDE4_KDEUI_LIBS} processui)
+-
+-install(TARGETS ksysguardwidgets DESTINATION ${PLUGIN_INSTALL_DIR}/plugins/designer )
++message(STATUS "Kuaternity: KQtDesigner gutted; skipping ksysguardwidgets designer plugin")
+ 
+ install( FILES ProcessModel.h ProcessFilter.h KTextEditVT.h ksysguardprocesslist.h DESTINATION ${INCLUDE_INSTALL_DIR}/ksysguard COMPONENT Devel)
+ 
++# Kuaternity: CMake 4 needs explicit Check module includes.
++include(CheckFunctionExists)
++include(CheckSymbolExists)
++include(CheckStructMember)
++include(CheckLibraryExists)
++include(CheckIncludeFiles)
++include(CheckCSourceRuns)
++include(CheckTypeSize)
++include(CheckCXXSourceCompiles)
+--- a/libs/ksysguard/processui/ksysguardprocesslist.cpp
++++ b/libs/ksysguard/processui/ksysguardprocesslist.cpp
+@@ -43,7 +43,7 @@
+ #include <KQSignalMapper>
+ #include <KQToolTip>
+ #include <KQAbstractItemModel>
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ 
+ #include <signal.h> //For SIGTERM
+ 
+--- a/libs/ksysguard/processui/scripting.cpp
++++ b/libs/ksysguard/processui/scripting.cpp
+@@ -30,8 +30,7 @@
+ #include <KQScriptValue>
+ #include <KQScriptContext>
+ #include <KQTextStream>
+-#include <KQWebView>
+-#include <KQWebFrame>
++#include <KQTextBrowser>
+ 
+ #include "processes.h"
+ #include "ksysguardprocesslist.h"
+@@ -50,23 +49,16 @@
+             setButtonGuiItem( KDialog::Close, KStandardGuiItem::close() );
+             setDefaultButton( KDialog::Close );
+             setEscapeButton( KDialog::Close );
+-            setMainWidget(&m_webView);
++            setMainWidget(&m_browser);
+             (void)minimumSizeHint(); //Force the dialog to be laid out now
+             layout()->setContentsMargins(0,0,0,0);
+-            m_webView.settings()->setOfflineStoragePath(KQString());
+-            m_webView.settings()->setOfflineWebApplicationCachePath(KQString());
+-            m_webView.settings()->setObjectCacheCapacities(0,0,0);
+-            m_webView.settings()->setAttribute(KQWebSettings::PluginsEnabled, false);
+-            m_webView.settings()->setAttribute(KQWebSettings::DeveloperExtrasEnabled, false);
+-            m_webView.page()->setNetworkAccessManager(NULL); //Disable talking to remote servers
+-            m_webView.page()->mainFrame()->setScrollBarPolicy(KQt::Horizontal, KQt::ScrollBarAsNeeded);
+-            m_webView.page()->mainFrame()->setScrollBarPolicy(KQt::Vertical, KQt::ScrollBarAsNeeded);
++            m_browser.setOpenExternalLinks(false);
+         }
+-        KQWebView *webView() {
+-            return &m_webView;
++        KQTextBrowser *browser() {
++            return &m_browser;
+         }
+     protected:
+-        KQWebView m_webView;
++        KQTextBrowser m_browser;
+ };
+ 
+ ProcessObject::ProcessObject(ProcessModel *model, int pid) {
+@@ -92,6 +84,8 @@
+ 
+ Scripting::Scripting(KSysGuardProcessList * parent) : KQWidget(parent), mProcessList(parent) {
+     mScriptingHtmlDialog = NULL;
++    mProcessObject = NULL;
++    mPid = 0;
+     loadContextMenu();
+ }
+ void Scripting::runScript(const KQString &path, const KQString &name) {
+@@ -116,35 +110,36 @@
+         mScriptingHtmlDialog->addAction(zoomOutAction);
+     }
+ 
+-    //Make the process information available to the script
+-    mScriptingHtmlDialog->webView()->load(fileName);
++    // Kuaternity: KQtWebKit is gutted, so the script bundle is rendered as
++    // plain HTML in a text browser instead of a live WebKit frame.
++    mScriptingHtmlDialog->browser()->setSource(fileName);
+     mScriptingHtmlDialog->show();
+-    connect(mScriptingHtmlDialog->webView()->page()->mainFrame(), SIGNAL(javaScriptWindowObjectCleared()), SLOT(setupJavascriptObjects()));
+-    setupJavascriptObjects();
+ 
+ //    connect(mProcessList, SIGNAL(updated()), SLOT(refreshScript()));
+ }
+ void Scripting::zoomIn() {
+-    KQWebView *webView = mScriptingHtmlDialog->webView();
+-    webView->setZoomFactor( webView->zoomFactor() * 1.1 );
++    if (mScriptingHtmlDialog)
++        mScriptingHtmlDialog->browser()->zoomIn();
+ }
+ void Scripting::zoomOut() {
+-    KQWebView *webView = mScriptingHtmlDialog->webView();
+-    if(webView->zoomFactor() > 0.1) //Prevent it getting too small
+-        webView->setZoomFactor( webView->zoomFactor() / 1.1 );
++    if (mScriptingHtmlDialog)
++        mScriptingHtmlDialog->browser()->zoomOut();
+ }
+ 
+ void Scripting::refreshScript() {
+-    //Call any refresh function, if it exists
++    // Kuaternity: no WebKit JavaScript frame to evaluate in.
+     mProcessList->processModel()->update(0, KSysGuard::Processes::XMemory);
+-    if(mScriptingHtmlDialog && mScriptingHtmlDialog->webView() && mScriptingHtmlDialog->webView()->page() && mScriptingHtmlDialog->webView()->page()->mainFrame()) {
+-        mScriptingHtmlDialog->webView()->page()->mainFrame()->evaluateJavaScript("refresh();");
+-    }
+ }
+ void Scripting::setupJavascriptObjects() {
++    // Kuaternity: no WebKit JavaScript frame to inject the process object into.
+     mProcessList->processModel()->update(0, KSysGuard::Processes::XMemory);
+-    mProcessObject = new ProcessObject(mProcessList->processModel(), mPid);
+-    mScriptingHtmlDialog->webView()->page()->mainFrame()->addToJavaScriptWindowObject("process", mProcessObject, KQScriptEngine::ScriptOwnership);
++}
++
++void Scripting::displayHtml(const KQString &html) {
++    if (!mScriptingHtmlDialog)
++        mScriptingHtmlDialog = new ScriptingHtmlDialog(this);
++    mScriptingHtmlDialog->browser()->setHtml(html);
++    mScriptingHtmlDialog->show();
+ }
+ void Scripting::stopAllScripts()
+ {
+--- a/libs/ksysguard/signalplotter/CMakeLists.txt
++++ b/libs/ksysguard/signalplotter/CMakeLists.txt
+@@ -18,14 +18,6 @@
+ 
+ install(TARGETS ksignalplotter EXPORT kdeworkspaceLibraryTargets ${INSTALL_TARGETS_DEFAULT_ARGS} )
+ 
+-#----------------------
+-
+-kde4_add_widget_files(ksignalplotterwidgets_PART_SRCS ${ksignalplotter_WIDGETS})
+-
+-kde4_add_plugin(ksignalplotterwidgets ${ksignalplotterwidgets_PART_SRCS})
+-
+-target_link_libraries(ksignalplotterwidgets ${KDE4_KDEUI_LIBS} ksignalplotter)
+-
+-install(TARGETS ksignalplotterwidgets DESTINATION ${PLUGIN_INSTALL_DIR}/plugins/designer)
++message(STATUS "Kuaternity: KQtDesigner gutted; skipping ksignalplotterwidgets designer plugin")
+ 
+ install(FILES ksignalplotter.h DESTINATION ${INCLUDE_INSTALL_DIR}/ksysguard COMPONENT Devel)
+--- a/libs/ksysguard/tests/graphicssignalplotterbenchmark.cpp
++++ b/libs/ksysguard/tests/graphicssignalplotterbenchmark.cpp
+@@ -2,7 +2,7 @@
+ #include "../../../libs/ksysguard/signalplotter/kgraphicssignalplotter.h"
+ 
+ #include <qtest_kde.h>
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include <KQGraphicsView>
+ #include <KQGraphicsScene>
+ #include <limits>
+--- a/libs/ksysguard/tests/graphicssignalplotterbenchmark.h
++++ b/libs/ksysguard/tests/graphicssignalplotterbenchmark.h
+@@ -1,5 +1,5 @@
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include <KQt>
+ 
+ class KGraphicsSignalPlotter;
+--- a/libs/ksysguard/tests/guitest.cpp
++++ b/libs/ksysguard/tests/guitest.cpp
+@@ -18,8 +18,8 @@
+ */
+ 
+ 
+-#include <KQtTest>
+-#include <KQtCore>
++#include <KQtTest/KQtTest>
++#include <KQtCore/KQtCore>
+ 
+ #include <klocale.h>
+ #include <kdebug.h>
+--- a/libs/ksysguard/tests/processtest.cpp
++++ b/libs/ksysguard/tests/processtest.cpp
+@@ -18,8 +18,8 @@
+ */
+ 
+ 
+-#include <KQtTest>
+-#include <KQtCore>
++#include <KQtTest/KQtTest>
++#include <KQtCore/KQtCore>
+ #include <KQTreeView>
+ 
+ #include <klocale.h>
+--- a/libs/ksysguard/tests/signalplotterbenchmark.cpp
++++ b/libs/ksysguard/tests/signalplotterbenchmark.cpp
+@@ -2,7 +2,7 @@
+ #include "../../../libs/ksysguard/signalplotter/ksignalplotter.h"
+ 
+ #include <qtest_kde.h>
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include <KQtGui>
+ #include <limits>
+ 
+--- a/libs/ksysguard/tests/signalplotterbenchmark.h
++++ b/libs/ksysguard/tests/signalplotterbenchmark.h
+@@ -1,5 +1,5 @@
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include <KQt>
+ 
+ class KSignalPlotter;
+--- a/libs/ksysguard/tests/signalplottertest.cpp
++++ b/libs/ksysguard/tests/signalplottertest.cpp
+@@ -2,7 +2,7 @@
+ #include "../../../libs/ksysguard/signalplotter/ksignalplotter.h"
+ 
+ #include <qtest_kde.h>
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include <KQtGui>
+ #include <limits>
+ 
+--- a/libs/ksysguard/tests/signalplottertest.h
++++ b/libs/ksysguard/tests/signalplottertest.h
+@@ -1,5 +1,5 @@
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include <KQt>
+ 
+ class KSignalPlotter;
+--- a/libs/oxygen/oxygenhelper.cpp
++++ b/libs/oxygen/oxygenhelper.cpp
+@@ -1089,7 +1089,7 @@
+             &data);
+ 
+         // finish if no data is found
+-        if( data == None || n != 1 ) return false;
++        if( data == NULL || n != 1 ) return false;
+         else return *data;
+ 
+     }
+--- a/libs/plasmagenericshell/backgrounddialog.cpp
++++ b/libs/plasmagenericshell/backgrounddialog.cpp
+@@ -17,7 +17,7 @@
+ #include <KQFile>
+ #include <KQPainter>
+ #include <KQStandardItemModel>
+-#include <KQUiLoader>
++#include <KQtUiTools/KQUiLoader>
+ 
+ #include <KColorScheme>
+ #include <KDebug>
+--- a/libs/taskmanager/abstractsortingstrategy.cpp
++++ b/libs/taskmanager/abstractsortingstrategy.cpp
+@@ -28,7 +28,7 @@
+ #include "taskmanager.h"
+ #include "abstractgroupableitem.h"
+ 
+-#include <KQtAlgorithms>
++#include <KQtCore/qalgorithms.h>
+ #include <KQList>
+ 
+ #include <KDebug>
+--- a/libs/taskmanager/strategies/alphasortingstrategy.cpp
++++ b/libs/taskmanager/strategies/alphasortingstrategy.cpp
+@@ -25,7 +25,7 @@
+ 
+ #include <KQMap>
+ #include <KQString>
+-#include <KQtAlgorithms>
++#include <KQtCore/qalgorithms.h>
+ #include <KQList>
+ 
+ #include <KDebug>
+--- a/libs/taskmanager/strategies/desktopsortingstrategy.cpp
++++ b/libs/taskmanager/strategies/desktopsortingstrategy.cpp
+@@ -25,7 +25,7 @@
+ 
+ #include <KQMap>
+ #include <KQString>
+-#include <KQtAlgorithms>
++#include <KQtCore/qalgorithms.h>
+ #include <KQList>
+ 
+ #include <KDebug>
+--- a/libs/taskmanager/task.cpp
++++ b/libs/taskmanager/task.cpp
+@@ -478,10 +478,10 @@
+     if (id1.isEmpty() || id2.isEmpty())
+         return false;
+ 
+-    if (id1.contains(id2) > 0)
++    if (id1.contains(id2))
+         return true;
+ 
+-    if (id2.contains(id1) > 0)
++    if (id2.contains(id1))
+         return true;
+ 
+     return false;
+--- a/plasma/desktop/applets/CMakeLists.txt
++++ b/plasma/desktop/applets/CMakeLists.txt
+@@ -1,5 +1,4 @@
+ add_subdirectory(kickoff)
+-add_subdirectory(showActivityManager)
+ add_subdirectory(trash)
+ 
+ if(NOT WIN32)
+--- a/plasma/desktop/shell/activitymanager/activitymanager.cpp
++++ b/plasma/desktop/shell/activitymanager/activitymanager.cpp
+@@ -29,7 +29,9 @@
+ #include <KAuthorized>
+ #include <KStandardDirs>
+ #include <KServiceTypeTrader>
++#ifndef KUATERNITY_NO_KNEWSTUFF3
+ #include <knewstuff3/downloaddialog.h>
++#endif
+ #include <KIconDialog>
+ #include <KWindowSystem>
+ 
+@@ -200,10 +202,7 @@
+ 
+ void ActivityManager::downloadActivityScripts()
+ {
+-    KNS3::DownloadDialog *dialog = new KNS3::DownloadDialog( "activities.knsrc", 0 );
+-    connect(dialog, SIGNAL(accepted()), this, SIGNAL(activityTypeActionsChanged()));
+-    connect(dialog, SIGNAL(accepted()), dialog, SLOT(deleteLater()));
+-    dialog->show();
++    // Kuaternity: knewstuff3/libattica unavailable; nothing to download.
+ }
+ 
+ void ActivityManager::setContainment(Plasma::Containment *containment)
+--- a/plasma/desktop/shell/configupdates/CMakeLists.txt
++++ b/plasma/desktop/shell/configupdates/CMakeLists.txt
+@@ -21,6 +21,5 @@
+ install(FILES plasma-to-plasmadesktop-shortcuts.upd DESTINATION ${KCONF_UPDATE_INSTALL_DIR})
+ 
+ install(FILES systray-to-notifications-widget.js
+-              addShowActivitiesManagerPlasmoid.js
+               set-hidden-single-vd-pager.js
+         DESTINATION ${DATA_INSTALL_DIR}/plasma-desktop/updates/ )
+--- a/plasma/desktop/shell/data/layouts/org.kde.plasma-desktop.defaultPanel/contents/layout.js
++++ b/plasma/desktop/shell/data/layouts/org.kde.plasma-desktop.defaultPanel/contents/layout.js
+@@ -27,7 +27,6 @@
+ 
+ panel.height = screenGeometry(panel.screen).height > 1024 ? 35 : 27
+ panel.addWidget("launcher")
+-panel.addWidget("org.kde.showActivityManager")
+ pager = panel.addWidget("pager")
+ pager.writeConfig("hideWhenSingleDesktop", "true")
+ tasks = panel.addWidget("tasks")
+--- a/plasma/generic/applets/systemtray/CMakeLists.txt
++++ b/plasma/generic/applets/systemtray/CMakeLists.txt
+@@ -49,7 +49,13 @@
+ kde4_add_plugin(plasma_applet_systemtray ${systemtray_SRCS})
+ include_directories(${CMAKE_SOURCE_DIR})
+ target_link_libraries(plasma_applet_systemtray
+-    ${KQT_LIBRARIES}
++    ${KQT_QTCORE_LIBRARY}
++    ${KQT_QTGUI_LIBRARY}
++    ${KQT_QTDBUS_LIBRARY}
++    ${KQT_QTNETWORK_LIBRARY}
++    ${KQT_QTSVG_LIBRARY}
++    ${KQT_QTSCRIPT_LIBRARY}
++    ${KQT_QTDECLARATIVE_LIBRARY}
+     ${KDE4_KDEUI_LIBS}
+     ${KDE4_PLASMA_LIBS}
+     ${X11_LIBRARIES}
+@@ -64,3 +70,13 @@
+ install(TARGETS plasma_applet_systemtray DESTINATION ${PLUGIN_INSTALL_DIR})
+ install(DIRECTORY "package/" DESTINATION "${DATA_INSTALL_DIR}/${data_install_dir}")
+ install(FILES plasma-applet-systemtray.desktop DESTINATION ${SERVICES_INSTALL_DIR})
++
++# Kuaternity: CMake 4 needs explicit Check module includes.
++include(CheckFunctionExists)
++include(CheckSymbolExists)
++include(CheckStructMember)
++include(CheckLibraryExists)
++include(CheckIncludeFiles)
++include(CheckCSourceRuns)
++include(CheckTypeSize)
++include(CheckCXXSourceCompiles)
+--- a/plasma/generic/dataengines/activities/org.kde.ActivityManager.ActivityRanking.xml
++++ b/plasma/generic/dataengines/activities/org.kde.ActivityManager.ActivityRanking.xml
+@@ -8,7 +8,7 @@
+ 
+       <method name="activities">
+           <arg type="a(sd)" direction="out" />
+-          <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="ActivityDataList" />
++          <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="ActivityDataList" />
+       </method>
+ 
+       <method name="test">
+@@ -17,7 +17,7 @@
+       <signal name="rankingChanged">
+           <arg name="topActivities" type="as" direction="out" />
+           <arg name="activities" type="a(sd)" direction="out" />
+-          <annotation name="com.trolltech.KQtDBus.KQtTypeName.In1" value="ActivityDataList" />
++          <annotation name="com.trolltech.QtDBus.QtTypeName.In1" value="ActivityDataList" />
+       </signal>
+ 
+   </interface>
+--- a/plasma/generic/dataengines/mpris2/playercontainer.cpp
++++ b/plasma/generic/dataengines/mpris2/playercontainer.cpp
+@@ -30,7 +30,7 @@
+ #include <KDesktopFile>
+ #include <KStandardDirs>
+ 
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ #include <KQDateTime>
+ 
+ static KQVariant::Type expPropType(const KQString& propName)
+--- a/plasma/generic/dataengines/notifications/org.freedesktop.Notifications.xml
++++ b/plasma/generic/dataengines/notifications/org.freedesktop.Notifications.xml
+@@ -10,7 +10,7 @@
+       <arg name="action_key" type="s" direction="out"/>
+     </signal>
+     <method name="Notify">
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In6" value="KQVariantMap"/>
++      <annotation name="com.trolltech.QtDBus.QtTypeName.In6" value="KQVariantMap"/>
+       <arg type="u" direction="out"/>
+       <arg name="app_name" type="s" direction="in"/>
+       <arg name="replaces_id" type="u" direction="in"/>
+--- a/plasma/generic/dataengines/nowplaying/playerinterface/dbuswatcher.cpp
++++ b/plasma/generic/dataengines/nowplaying/playerinterface/dbuswatcher.cpp
+@@ -19,7 +19,7 @@
+ #include "player.h"
+ #include "playerfactory.h"
+ 
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ #include <KDebug>
+ 
+ DBusWatcher::DBusWatcher(KQObject* parent)
+--- a/plasma/generic/dataengines/nowplaying/playerinterface/juk.cpp
++++ b/plasma/generic/dataengines/nowplaying/playerinterface/juk.cpp
+@@ -21,7 +21,7 @@
+ #include "juk_p.h"
+ #include <juk_interface.h>
+ 
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ 
+ 
+ JukFactory::JukFactory(KQObject* parent)
+--- a/plasma/generic/dataengines/nowplaying/playerinterface/mpris/mpris.cpp
++++ b/plasma/generic/dataengines/nowplaying/playerinterface/mpris/mpris.cpp
+@@ -20,7 +20,7 @@
+ #include "mpris_p.h"
+ #include <mprisplayer.h>
+ 
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ #include <KQFile>
+ 
+ #include <kdebug.h>
+--- a/plasma/generic/dataengines/nowplaying/playerinterface/mpris/org.freedesktop.MediaPlayer.player.xml
++++ b/plasma/generic/dataengines/nowplaying/playerinterface/mpris/org.freedesktop.MediaPlayer.player.xml
+@@ -26,12 +26,12 @@
+ 
+     <method name="GetStatus">
+         <arg type="(iiii)" direction="out"/>
+-        <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="MprisDBusStatus" />
++        <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="MprisDBusStatus" />
+     </method>
+ 
+     <method name="GetMetadata">
+         <arg type="a{sv}" direction="out"/>
+-        <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="KQVariantMap"/>
++        <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="KQVariantMap"/>
+     </method>
+ 
+     <method name="GetCaps">
+@@ -56,12 +56,12 @@
+ 
+     <signal name="TrackChange">
+         <arg type="a{sv}"/>
+-        <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="KQVariantMap"/>
++        <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="KQVariantMap"/>
+     </signal>
+ 
+     <signal name="StatusChange">
+         <arg type="(iiii)"/>
+-        <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="MprisDBusStatus"/>
++        <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="MprisDBusStatus"/>
+     </signal>
+ 
+     <signal name="CapsChange">
+--- a/plasma/generic/dataengines/nowplaying/playerinterface/mpris/org.freedesktop.MediaPlayer.root.xml
++++ b/plasma/generic/dataengines/nowplaying/playerinterface/mpris/org.freedesktop.MediaPlayer.root.xml
+@@ -13,7 +13,7 @@
+ 
+         <method name="MprisVersion">
+             <arg type="(qq)" direction="out"/>
+-            <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="MprisDBusVersion"/>
++            <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="MprisDBusVersion"/>
+         </method>
+     </interface>
+ </node>
+--- a/plasma/generic/dataengines/nowplaying/playerinterface/mpris/org.freedesktop.MediaPlayer.tracklist.xml
++++ b/plasma/generic/dataengines/nowplaying/playerinterface/mpris/org.freedesktop.MediaPlayer.tracklist.xml
+@@ -7,7 +7,7 @@
+     <method name="GetMetadata">
+         <arg type="i" direction="in" />
+         <arg type="a{sv}" direction="out" />
+-        <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="KQVariantMap"/>
++        <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="KQVariantMap"/>
+     </method>
+ 
+     <method name="GetCurrentTrack">
+--- a/plasma/generic/dataengines/nowplaying/playerinterface/mpris2/mpris2.cpp
++++ b/plasma/generic/dataengines/nowplaying/playerinterface/mpris2/mpris2.cpp
+@@ -19,7 +19,7 @@
+ #include "mpris2.h"
+ #include "mpris2_p.h"
+ 
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ #include <KQFile>
+ #include <KQTimer>
+ 
+--- a/plasma/generic/dataengines/statusnotifieritem/CMakeLists.txt
++++ b/plasma/generic/dataengines/statusnotifieritem/CMakeLists.txt
+@@ -1,7 +1,9 @@
+ project(plasma-statusnotifieritem_engine)
+ 
+ include_directories(${KDEBASE_WORKSPACE_SOURCE_DIR}/statusnotifierwatcher)
+-include_directories(${DBUSMENUQT_INCLUDE_DIR})
++if(DBUSMENUQT_INCLUDE_DIR)
++  include_directories(${DBUSMENUQT_INCLUDE_DIR})
++endif(DBUSMENUQT_INCLUDE_DIR)
+ 
+ # We add our source code here
+ set(statusnotifieritem_engine_SRCS
+@@ -25,7 +27,11 @@
+ KQT4_ADD_DBUS_INTERFACE(statusnotifieritem_engine_SRCS ${statusnotifieritem_xml} statusnotifieritem_interface)
+ 
+ kde4_add_plugin(plasma_engine_statusnotifieritem ${statusnotifieritem_engine_SRCS})
+-target_link_libraries(plasma_engine_statusnotifieritem ${KDE4_KDEUI_LIBS} ${KDE4_PLASMA_LIBS} ${DBUSMENUQT_LIBRARIES})
++target_link_libraries(plasma_engine_statusnotifieritem ${KDE4_KDEUI_LIBS} ${KDE4_PLASMA_LIBS})
++if(DBUSMENUQT_LIBRARIES)
++  add_definitions(-DHAVE_DBUSMENUQT)
++  target_link_libraries(plasma_engine_statusnotifieritem ${DBUSMENUQT_LIBRARIES})
++endif(DBUSMENUQT_LIBRARIES)
+ 
+ install(TARGETS plasma_engine_statusnotifieritem DESTINATION ${PLUGIN_INSTALL_DIR})
+ install(FILES plasma_engine_statusnotifieritem.desktop DESTINATION ${SERVICES_INSTALL_DIR})
+--- a/plasma/generic/dataengines/statusnotifieritem/statusnotifieritemsource.cpp
++++ b/plasma/generic/dataengines/statusnotifieritem/statusnotifieritemsource.cpp
+@@ -42,6 +42,7 @@
+ 
+ #include <netinet/in.h>
+ 
++#ifdef HAVE_DBUSMENUQT
+ #include <dbusmenuimporter.h>
+ #ifndef DBUSMENUQT_VERSION
+ // DBUSMENUQT_VERSION was introduced in DBusMenuQt 0.4.0
+@@ -65,6 +66,7 @@
+ private:
+     KIconLoader *m_iconLoader;
+ };
++#endif // HAVE_DBUSMENUQT
+ 
+ StatusNotifierItemSource::StatusNotifierItemSource(const KQString &notifierItemId, KQObject *parent)
+     : Plasma::DataContainer(parent),
+@@ -332,6 +334,7 @@
+         }
+ 
+         //Menu
++#ifdef HAVE_DBUSMENUQT
+         if (!m_menuImporter) {
+             KQString menuObjectPath = properties["Menu"].value<KQDBusObjectPath>().path();
+             if (!menuObjectPath.isEmpty()) {
+@@ -348,6 +351,7 @@
+                 }
+             }
+         }
++#endif // HAVE_DBUSMENUQT
+     }
+ 
+     checkForUpdate();
+@@ -356,6 +360,7 @@
+ 
+ void StatusNotifierItemSource::contextMenuReady()
+ {
++#ifdef HAVE_DBUSMENUQT
+ #if DBUSMENUQT_VERSION < 0x000400
+     // Work around to avoid infinite recursion because menuReadyToBeShown() is emitted
+     // by DBusMenuImporter at the end of its slot connected to aboutToShow()
+@@ -363,6 +368,9 @@
+     disconnect(m_menuImporter, SIGNAL(menuReadyToBeShown()), this, SLOT(contextMenuReady()));
+ #endif
+     emit contextMenuReady(m_menuImporter->menu());
++#else
++    emit contextMenuReady(0);
++#endif // HAVE_DBUSMENUQT
+ }
+ 
+ KQPixmap StatusNotifierItemSource::KDbusImageStructToPixmap(const KDbusImageStruct &image) const
+@@ -463,6 +471,7 @@
+ 
+ void StatusNotifierItemSource::contextMenu(int x, int y)
+ {
++#ifdef HAVE_DBUSMENUQT
+     if (m_menuImporter) {
+     #if DBUSMENUQT_VERSION >= 0x000400
+         m_menuImporter->updateMenu();
+@@ -474,7 +483,9 @@
+         connect(m_menuImporter, SIGNAL(menuReadyToBeShown()), this, SLOT(contextMenuReady()));
+         KQMetaObject::invokeMethod(menu, "aboutToShow");
+     #endif
+-    } else {
++    } else
++#endif // HAVE_DBUSMENUQT
++    {
+         kWarning() << "Could not find DBusMenu interface, falling back to calling ContextMenu()";
+         if (m_statusNotifierItemInterface && m_statusNotifierItemInterface->isValid()) {
+             m_statusNotifierItemInterface->call(KQDBus::NoBlock, "ContextMenu", x, y);
+--- a/plasma/generic/dataengines/statusnotifieritem/statusnotifieritemsource.h
++++ b/plasma/generic/dataengines/statusnotifieritem/statusnotifieritemsource.h
+@@ -29,6 +29,7 @@
+ #include "statusnotifieritem_interface.h"
+ 
+ class KIconLoader;
++class KQMenu;
+ 
+ class DBusMenuImporter;
+ 
+--- a/plasma/generic/dataengines/weather/ions/bbcukmet/ion_bbcukmet.cpp
++++ b/plasma/generic/dataengines/weather/ions/bbcukmet/ion_bbcukmet.cpp
+@@ -312,17 +312,17 @@
+ 
+     while (!stream.atEnd()) {
+        line = stream.readLine();
+-       if (line.contains("<p class=\"response\">") > 0) {
++       if (line.contains("<p class=\"response\">")) {
+            flag = 1;
+        }
+ 
+-       if (line.contains("There are no forecasts matching") > 0) {
++       if (line.contains("There are no forecasts matching")) {
+            break;
+        }
+ 
+        if (flag) {
+ 
+-            if (grabURL.indexIn(line.trimmed()) > 0) {
++            if (grabURL.indexIn(line.trimmed()) != -1) {
+                 url = "http://newsrss.bbc.co.uk/weather/forecast/" + grabURL.cap(1) + "/ObservationsRSS.xml";
+                 if (grabURL.captureCount() > 1) {
+                     url += grabURL.cap(2);
+@@ -342,7 +342,7 @@
+             }
+        }
+ 
+-       if (line.contains("<div class=\"line\">") > 0) {
++       if (line.contains("<div class=\"line\">")) {
+            flag = 0;
+        }
+     }
+--- a/plasma/generic/scriptengines/CMakeLists.txt
++++ b/plasma/generic/scriptengines/CMakeLists.txt
+@@ -4,6 +4,6 @@
+     macro_optional_add_subdirectory(webkit)
+ endif(KQT_QTWEBKIT_FOUND)
+ 
+-if (PYTHONLIBRARY_FOUND AND NOT WIN32)
+-    macro_optional_add_subdirectory(python)
+-endif (PYTHONLIBRARY_FOUND AND NOT WIN32)
++# Kuaternity: the Plasma Python script engine is Python 2/PyKDE4 only and
++# cannot run (or even byte-compile) under Arch's Python 3.
++message(STATUS "Kuaternity: Python 2/PyKDE4 script engine gutted; skipping plasma_scriptengine_python")
+--- a/plasma/generic/wallpapers/image/image.cpp
++++ b/plasma/generic/wallpapers/image/image.cpp
+@@ -27,7 +27,9 @@
+ #include <KStandardDirs>
+ #include <KIO/Job>
+ #include <krun.h>
++#ifndef KUATERNITY_NO_KNEWSTUFF3
+ #include <knewstuff3/downloaddialog.h>
++#endif
+ 
+ #include <Plasma/Theme>
+ #include "backgroundlistmodel.h"
+@@ -617,18 +619,20 @@
+ 
+ void Image::getNewWallpaper()
+ {
+-    if (!m_newStuffDialog) {
+-        m_newStuffDialog = new KNS3::DownloadDialog( "wallpaper.knsrc", m_configWidget );
+-        connect(m_newStuffDialog.data(), SIGNAL(accepted()), SLOT(newStuffFinished()));
+-    }
+-    m_newStuffDialog.data()->show();
++    // Kuaternity: knewstuff3/libattica unavailable; nothing to download.
+ }
+ 
+ void Image::newStuffFinished()
+ {
++#ifndef KUATERNITY_NO_KNEWSTUFF3
+     if (m_model && (!m_newStuffDialog || m_newStuffDialog.data()->changedEntries().size() > 0)) {
+         m_model->reload();
+     }
++#else
++    if (m_model) {
++        m_model->reload();
++    }
++#endif
+ }
+ 
+ void Image::colorChanged(const KQColor& color)
+--- a/plasma/generic/wallpapers/image/image.h
++++ b/plasma/generic/wallpapers/image/image.h
+@@ -27,9 +27,11 @@
+ class KFileDialog;
+ class KJob;
+ 
++#ifndef KUATERNITY_NO_KNEWSTUFF3
+ namespace KNS3 {
+     class DownloadDialog;
+ }
++#endif
+ 
+ class BackgroundListModel;
+ 
+@@ -132,7 +134,9 @@
+         KFileDialog *m_dialog;
+         KQSize m_size;
+         KQString m_img;
++#ifndef KUATERNITY_NO_KNEWSTUFF3
+         KQWeakPointer<KNS3::DownloadDialog> m_newStuffDialog;
++#endif
+         KQString m_findToken;
+ 
+         KQAction* m_nextWallpaperAction;
+--- a/powerdevil/daemon/backends/upower/powerdevilupowerbackend.cpp
++++ b/powerdevil/daemon/backends/upower/powerdevilupowerbackend.cpp
+@@ -23,7 +23,7 @@
+ #include "powerdevilupowerbackend.h"
+ 
+ #include <qtextstream.h>
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ 
+ #include <KDebug>
+ #include <KPluginFactory>
+--- a/powerdevil/daemon/org.kde.Solid.PowerManagement.xml
++++ b/powerdevil/daemon/org.kde.Solid.PowerManagement.xml
+@@ -27,7 +27,7 @@
+ 
+     <!--<method name="getSupportedSuspendMethods">
+       <arg type="a{sv}" direction="out" />
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="KQVariantMap" />
++      <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="KQVariantMap" />
+     </method>-->
+ 
+     <!--<signal name="DPMSconfigUpdated">
+--- a/qguiplatformplugin_kde/CMakeLists.txt
++++ b/qguiplatformplugin_kde/CMakeLists.txt
+@@ -1,7 +1,7 @@
+ project(qguiplatformplugin_kde)
+ 
+ set(kde_SOURCES  qguiplatformplugin_kde.cpp)
+-qt4_generate_moc(qguiplatformplugin_kde.cpp ${CMAKE_CURRENT_BINARY_DIR}/qguiplatformplugin_kde.kmoc)
++qt4_generate_moc(qguiplatformplugin_kde.cpp ${CMAKE_CURRENT_BINARY_DIR}/qguiplatformplugin_kde.moc)
+ 
+ 
+ add_library (kde SHARED ${kde_SOURCES})
+--- a/qguiplatformplugin_kde/qguiplatformplugin_kde.cpp
++++ b/qguiplatformplugin_kde/qguiplatformplugin_kde.cpp
+@@ -148,11 +148,11 @@
+ KQ_DECLARE_METATYPE(KFileDialogBridge *)
+ KQ_DECLARE_METATYPE(KColorDialogBridge *)
+ 
+-class KQGuiPlatformPlugin : public KQGuiPlatformPlugin
++class KQKdeGuiPlatformPlugin : public KQGuiPlatformPlugin
+ {
+     KQ_OBJECT
+ public:
+-    KQGuiPlatformPlugin()
++    KQKdeGuiPlatformPlugin()
+     {
+         KQMetaObject::invokeMethod(this, "init", KQt::QueuedConnection);
+     }
+@@ -381,7 +381,7 @@
+     }
+ };
+ 
+-KQ_EXPORT_PLUGIN2(KQGuiPlatformPlugin, KQGuiPlatformPlugin)
++KQ_EXPORT_PLUGIN2(KQKdeGuiPlatformPlugin, KQGuiPlatformPlugin)
+ 
+ #include "qguiplatformplugin_kde.moc"
+ 

@@ -1,0 +1,13 @@
+--- a/kde4automoc.cpp
++++ b/kde4automoc.cpp
+@@ -397,7 +397,9 @@
+                     //qDebug() << "found moc include: " << currentMoc << " at offset " << matchOffset;
+                     const KQFileInfo currentMocInfo(currentMoc);
+                     KQString basename = currentMocInfo.completeBaseName();
+-                    const bool kmocstyle = basename.startsWith("kmoc");
++                    // Kuaternity: KDE sources still use moc_foo.cpp includes, while
++                    // KQt-renamed code may use kmoc_foo.cpp.  Accept both prefixes.
++                    const bool kmocstyle = basename.startsWith("kmoc") || basename.startsWith("moc_");
+ 
+                     // If the moc include is of the moc_foo.cpp style we expect the Q_OBJECT class
+                     // declaration in a header file.

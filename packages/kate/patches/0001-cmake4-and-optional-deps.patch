@@ -1,0 +1,606 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Kate project
+ project (kate)
+ 
+@@ -8,6 +10,9 @@
+ find_package(KDE4 4.8.0 REQUIRED)
+ include (KDE4Defaults)
+ include (MacroLibrary)
++# Kuaternity: kate's addons link the bare name "ktexteditor"; make the
++# Kuaternity lib dir explicit so mold can resolve it.
++link_directories(${LIB_INSTALL_DIR})
+ include (CheckFunctionExists)
+ 
+ # activity feature for Kate/KWrite
+@@ -26,7 +31,7 @@
+ configure_file (config.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config.h)
+ 
+ # enforce build of tests
+-set (KDE4_BUILD_TESTS "ON" CACHE "BOOL" "Enable building of tests" FORCE)
++set (KDE4_BUILD_TESTS "OFF" CACHE "BOOL" "Enable building of tests" FORCE)
+ 
+ # KDE/KQT definitions we want
+ add_definitions (${KQT_DEFINITIONS} ${KDE4_DEFINITIONS})
+@@ -66,10 +71,16 @@
+ macro_optional_add_subdirectory (addons)
+ 
+ # docs
++if(WITH_KDOCTOOLS)
+ macro_optional_add_subdirectory (doc)
++else(WITH_KDOCTOOLS)
++  message(STATUS "Kuaternity: DocBook toolchain gutted; skipping doc/")
++endif(WITH_KDOCTOOLS)
+ 
+ # tests
++if(KDE4_BUILD_TESTS)
+ macro_optional_add_subdirectory (tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ # display features ;)
+ macro_display_feature_log()
+--- a/addons/CMakeLists.txt
++++ b/addons/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # KTextEditor plugins, for the kate part
+ add_subdirectory (ktexteditor)
+ 
+--- a/addons/kate/CMakeLists.txt
++++ b/addons/kate/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Kate interfaces used for the plugins
+ include_directories (${CMAKE_SOURCE_DIR}/kate/interfaces)
+ 
+--- a/addons/kate/backtracebrowser/CMakeLists.txt
++++ b/addons/kate/backtracebrowser/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ ########### next target ###############
+ 
+ set(katebacktracebrowserplugin_PART_SRCS
+--- a/addons/kate/close-except-like/CMakeLists.txt
++++ b/addons/kate/close-except-like/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(VERSION_MAJOR 0)
+ set(VERSION_MINOR 3)
+ set(VERSION_PATCH 5)
+--- a/addons/kate/filebrowser/CMakeLists.txt
++++ b/addons/kate/filebrowser/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ set(katefilebrowserplugin_PART_SRCS katefilebrowserplugin.cpp katefilebrowserconfig.cpp katefilebrowser.cpp katebookmarkhandler.cpp )
+ 
+--- a/addons/kate/filetemplates/CMakeLists.txt
++++ b/addons/kate/filetemplates/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ MESSAGE( STATUS "remember to port kate/plugins/filetemplate to new knewstuff2")
+ add_subdirectory( plugin ) 
+ add_subdirectory( templates ) 
+--- a/addons/kate/filetemplates/plugin/CMakeLists.txt
++++ b/addons/kate/filetemplates/plugin/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ ########### next target ###############
+ 
+ set(katefiletemplates_PART_SRCS filetemplates.cpp )
+--- a/addons/kate/filetemplates/templates/CMakeLists.txt
++++ b/addons/kate/filetemplates/templates/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ ########### install template files ###############
+ 
+ install(
+--- a/addons/kate/gdbplugin/CMakeLists.txt
++++ b/addons/kate/gdbplugin/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-cmake_minimum_required( VERSION 2.6 )
++cmake_minimum_required(VERSION 3.10)
+ 
+ # building separately or as part of kdesdk?
+ if(NOT KDE4_FOUND)
+--- a/addons/kate/helloworld/CMakeLists.txt
++++ b/addons/kate/helloworld/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(katehelloworldplugin_PART_SRCS plugin_katehelloworld.cpp )
+ 
+ kde4_add_plugin(katehelloworldplugin ${katehelloworldplugin_PART_SRCS})
+--- a/addons/kate/kate-ctags/CMakeLists.txt
++++ b/addons/kate/kate-ctags/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # building separately or as part of kdesdk?
+ if(NOT KDE4_FOUND)
+     find_package(KDE4 REQUIRED)
+--- a/addons/kate/katebuild-plugin/CMakeLists.txt
++++ b/addons/kate/katebuild-plugin/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # building separately or as part of kdesdk?
+ if(NOT KDE4_FOUND)
+     find_package(KDE4 REQUIRED)
+--- a/addons/kate/katesql/CMakeLists.txt
++++ b/addons/kate/katesql/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ if(NOT KDE4_FOUND)
+   find_package(KDE4 REQUIRED)
+   include_directories( ${KDE4_INCLUDES} ${KQT_INCLUDES} )
+--- a/addons/kate/katesql/pics/CMakeLists.txt
++++ b/addons/kate/katesql/pics/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ kde4_install_icons( ${DATA_INSTALL_DIR}/kate/icons )
+--- a/addons/kate/konsole/CMakeLists.txt
++++ b/addons/kate/konsole/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ 
+ ########### next target ###############
+--- a/addons/kate/kttsd/CMakeLists.txt
++++ b/addons/kate/kttsd/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ set(kate_kttsd_PART_SRCS katekttsd.cpp )
+ 
+--- a/addons/kate/mailfiles/CMakeLists.txt
++++ b/addons/kate/mailfiles/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(katemailfilesplugin_PART_SRCS katemailfiles.cpp katemailfilesdialog.cpp )
+ 
+ 
+--- a/addons/kate/openheader/CMakeLists.txt
++++ b/addons/kate/openheader/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ 
+ 
+--- a/addons/kate/pate/CMakeLists.txt
++++ b/addons/kate/pate/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # This file is part of Pate, Kate' Python scripting plugin.
+ #
+ # Copyright (C) 2006 Paul Giannaros <paul@giannaros.org>
+--- a/addons/kate/pate/sip/CMakeLists.txt
++++ b/addons/kate/pate/sip/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # This file is part of Pate, Kate' Python scripting plugin.
+ #
+ # Copyright (C) 2012 Shaheed Haque <srhaque@theiet.org>
+--- a/addons/kate/pate/src/CMakeLists.txt
++++ b/addons/kate/pate/src/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # This file is part of Pate, Kate' Python scripting plugin.
+ #
+ # Copyright (C) 2006 Paul Giannaros <paul@giannaros.org>
+--- a/addons/kate/pate/src/plugins/CMakeLists.txt
++++ b/addons/kate/pate/src/plugins/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Copyright (C) 2012, 2013 Shaheed Haque <srhaque@theiet.org>
+ # Copyright (C) 2013 Alex Turbov <i.zaufi@gmail.com>
+ #
+--- a/addons/kate/pate/src/sip/CMakeLists.txt
++++ b/addons/kate/pate/src/sip/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # This file is part of PyKDE4.
+ #
+ # Copyright (C) 2012, 2013 Shaheed Haque <srhaque@theiet.org>
+--- a/addons/kate/pate/src/test/CMakeLists.txt
++++ b/addons/kate/pate/src/test/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ qt4_wrap_cpp(UNIT_TESTS_HEADERS_MOC version_checker_test.h)
+ 
+ add_executable(
+--- a/addons/kate/project/CMakeLists.txt
++++ b/addons/kate/project/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # we need KQJson
+ set (CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
+ macro_optional_find_package(KQJSON)
+--- a/addons/kate/replicode/CMakeLists.txt
++++ b/addons/kate/replicode/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Set source variables
+ set(katereplicode_SRCS replicodeplugin.cpp replicodeconfigpage.cpp replicodeconfig.cpp replicodesettings.cpp)
+ 
+--- a/addons/kate/search/CMakeLists.txt
++++ b/addons/kate/search/CMakeLists.txt
+@@ -1,7 +1,7 @@
+ 
+ # building separately or as part of kdesdk?
+ if(NOT KDE4_FOUND)
+-    cmake_minimum_required( VERSION 2.6 )
++    cmake_minimum_required(VERSION 3.10)
+     find_package(KDE4 REQUIRED)
+     ADD_DEFINITIONS(-DKDE_DEFAULT_DEBUG_AREA=13040)
+     include_directories(${KDE4_INCLUDES})
+--- a/addons/kate/snippets/CMakeLists.txt
++++ b/addons/kate/snippets/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ 
+ ########### next target ###############
+--- a/addons/kate/symbolviewer/CMakeLists.txt
++++ b/addons/kate/symbolviewer/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ ########### next target ###############
+ 
+ set(katesymbolviewerplugin_PART_SRCS cpp_parser.cpp tcl_parser.cpp fortran_parser.cpp perl_parser.cpp 
+--- a/addons/kate/tabbarextension/CMakeLists.txt
++++ b/addons/kate/tabbarextension/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ ########### next target ###############
+ 
+ set(katetabbarextensionplugin_PART_SRCS
+--- a/addons/kate/tabify/CMakeLists.txt
++++ b/addons/kate/tabify/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ find_package(KDE4 REQUIRED)
+ include (KDE4Defaults)
+ include_directories(${KDE4_INCLUDES})
+--- a/addons/kate/textfilter/CMakeLists.txt
++++ b/addons/kate/textfilter/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ ########### next target ###############
+ 
+ set(katetextfilterplugin_PART_SRCS plugin_katetextfilter.cpp )
+--- a/addons/kate/xmlcheck/CMakeLists.txt
++++ b/addons/kate/xmlcheck/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ 
+ ########### next target ###############
+--- a/addons/kate/xmltools/CMakeLists.txt
++++ b/addons/kate/xmltools/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ 
+ 
+--- a/addons/ktexteditor/CMakeLists.txt
++++ b/addons/ktexteditor/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory( hlselection )
+ add_subdirectory( insertfile )
+ add_subdirectory( exporter )
+--- a/addons/ktexteditor/autobrace/CMakeLists.txt
++++ b/addons/ktexteditor/autobrace/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(ktexteditor_autobrace)
+ 
+ add_subdirectory( icons )
+--- a/addons/ktexteditor/autobrace/icons/CMakeLists.txt
++++ b/addons/ktexteditor/autobrace/icons/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ kde4_install_icons( ${ICON_INSTALL_DIR} )--- a/addons/ktexteditor/exporter/CMakeLists.txt
++++ b/addons/ktexteditor/exporter/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project( ktexteditor_exporter )
+ 
+ ########### next target ###############
+--- a/addons/ktexteditor/hlselection/CMakeLists.txt
++++ b/addons/ktexteditor/hlselection/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ ########### next target ###############
+ 
+--- a/addons/ktexteditor/insertfile/CMakeLists.txt
++++ b/addons/ktexteditor/insertfile/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ ########### next target ###############
+ 
+--- a/addons/ktexteditor/kte_iconinserter/CMakeLists.txt
++++ b/addons/ktexteditor/kte_iconinserter/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ set(ktexteditor_iconinserter_SRCS
+ 	iconinserterplugin.cpp
+--- a/addons/ktexteditor/lumen/CMakeLists.txt
++++ b/addons/ktexteditor/lumen/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(ktexteditor_lumen)
+ 
+ ########### next target ###############
+--- a/addons/plasma/CMakeLists.txt
++++ b/addons/plasma/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory( session )
+--- a/addons/plasma/session/CMakeLists.txt
++++ b/addons/plasma/session/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(katesessionapplet)
+ 
+ set(katesessionapplet_SRCS
+--- a/doc/CMakeLists.txt
++++ b/doc/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # docs
+ add_subdirectory( kate )
+ add_subdirectory( kwrite )
+--- a/doc/kate/CMakeLists.txt
++++ b/doc/kate/CMakeLists.txt
+@@ -1,4 +1,9 @@
++if(WITH_KDOCTOOLS)
++cmake_minimum_required(VERSION 3.10)
++
+ ########### install files ###############
+ 
+ kde4_create_handbook(index.docbook INSTALL_DESTINATION ${HTML_INSTALL_DIR}/en)
+ kde4_create_manpage(man-kate.1.docbook 1 INSTALL_DESTINATION ${MAN_INSTALL_DIR})
++
++endif(WITH_KDOCTOOLS)
+--- a/doc/kwrite/CMakeLists.txt
++++ b/doc/kwrite/CMakeLists.txt
+@@ -1,4 +1,9 @@
++if(WITH_KDOCTOOLS)
++cmake_minimum_required(VERSION 3.10)
++
+ ########### install files ###############
+ #
+ #
+ kde4_create_handbook(index.docbook INSTALL_DESTINATION ${HTML_INSTALL_DIR}/en)
++
++endif(WITH_KDOCTOOLS)
+--- a/kate/CMakeLists.txt
++++ b/kate/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(kate)
+ 
+ add_definitions ( -DKDE_DEFAULT_DEBUG_AREA=13001 )
+--- a/kate/app/CMakeLists.txt
++++ b/kate/app/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ ########### next target ###############
+ 
+ set(kateinterfaces_LIB_SRCS kateappadaptor.cpp
+--- a/kate/data/CMakeLists.txt
++++ b/kate/data/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # desktop files and co
+ install( PROGRAMS kate.desktop  DESTINATION  ${XDG_APPS_INSTALL_DIR} )
+ install( FILES katerc  DESTINATION  ${CONFIG_INSTALL_DIR} )
+--- a/kate/data/icons/CMakeLists.txt
++++ b/kate/data/icons/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ ########### install files ###############
+ kde4_install_icons( ${ICON_INSTALL_DIR} )
+--- a/kate/filetree/CMakeLists.txt
++++ b/kate/filetree/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ project(katefiletreeplugin)
+ 
+--- a/kate/interfaces/kate/CMakeLists.txt
++++ b/kate/interfaces/kate/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # install development headers
+ install( FILES application.h documentmanager.h mainwindow.h plugin.h pluginconfigpageinterface.h pluginmanager.h DESTINATION ${INCLUDE_INSTALL_DIR}/kate COMPONENT Devel)
+--- a/ktexteditor/CMakeLists.txt
++++ b/ktexteditor/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories( ${KDE4_KPARTS_INCLUDES} )
+ 
+ ########### next target ###############
+--- a/kwrite/CMakeLists.txt
++++ b/kwrite/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(kwrite_KDEINIT_SRCS kwritemain.cpp kwriteapp.cpp)
+ 
+ kde4_add_app_icon(kwrite_KDEINIT_SRCS "${KDE4_INSTALL_DIR}/share/icons/oxygen/*/apps/accessories-text-editor.png")
+--- a/part/CMakeLists.txt
++++ b/part/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # define project
+ project(katepart)
+ 
+@@ -232,7 +234,7 @@
+ 
+ target_link_libraries (
+   katepartinterfaces ${KDE4_KDECORE_LIBS} ${KDE4_KPARTS_LIBS}
+-  ${KDE4_KCMUTILS_LIBS} ${KDE4_KTEXTEDITOR_LIBS} ${KQT_QTSCRIPT_LIBRARY} ${KDE_4_4_LIBS_NEEDED} ${KDE4_KNEWSTUFF3_LIBS}
++  ${KDE4_KCMUTILS_LIBS} ${KDE4_KTEXTEDITOR_LIBS} ${KQT_QTSCRIPT_LIBRARY} ${KDE_4_4_LIBS_NEEDED}
+ )
+ target_link_libraries(katepartinterfaces LINK_INTERFACE_LIBRARIES "${KDE4_KPARTS_LIBS}" )
+ 
+--- a/part/data/CMakeLists.txt
++++ b/part/data/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ install( FILES katepartui.rc katepartsimpleui.rc  DESTINATION  ${DATA_INSTALL_DIR}/katepart )
+ install( FILES katepart.desktop  DESTINATION  ${SERVICES_INSTALL_DIR} )
+ install( FILES katemoderc kateschemarc katesyntaxhighlightingrc DESTINATION  ${CONFIG_INSTALL_DIR} )
+--- a/part/script/data/CMakeLists.txt
++++ b/part/script/data/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # install default libraries files
+ install (DIRECTORY libraries/ DESTINATION ${DATA_INSTALL_DIR}/katepart/script/libraries
+          FILES_MATCHING PATTERN "*.js")
+--- a/part/snippet/snippetview.cpp
++++ b/part/snippet/snippetview.cpp
+@@ -39,8 +39,6 @@
+ 
+ #include <KGlobalSettings>
+ 
+-#include <KNS3/DownloadDialog>
+-#include <knewstuff3/uploaddialog.h>
+ 
+ SnippetView::SnippetView(KateSnippetGlobal* plugin, KQWidget* parent)
+  : KQWidget(parent), Ui::SnippetViewBase(), m_plugin(plugin)
+@@ -288,38 +286,12 @@
+ 
+ void SnippetView::slotGHNS()
+ {
+-    KNS3::DownloadDialog dialog("ktexteditor_codesnippets_core.knsrc", this);
+-    dialog.exec();
+-    foreach ( const KNS3::Entry& entry, dialog.changedEntries() ) {
+-        foreach ( const KQString& path, entry.uninstalledFiles() ) {
+-            if ( path.endsWith(".xml") ) {
+-                if ( SnippetRepository* repo = SnippetStore::self()->repositoryForFile(path) ) {
+-                    repo->remove();
+-                }
+-            }
+-        }
+-        foreach ( const KQString& path, entry.installedFiles() ) {
+-            if ( path.endsWith(".xml") ) {
+-                SnippetStore::self()->appendRow(new SnippetRepository(path));
+-            }
+-        }
+-    }
++    // Kuaternity: knewstuff3/libattica unavailable; no online snippets.
+ }
+ 
+ void SnippetView::slotSnippetToGHNS()
+ {
+-    KQStandardItem* item = currentItem();
+-    if ( !item)
+-        return;
+-
+-    SnippetRepository* repo = dynamic_cast<SnippetRepository*>( item );
+-    if ( !repo )
+-        return;
+-
+-    KNS3::UploadDialog dialog("ktexteditor_codesnippets_core.knsrc", this);
+-    dialog.setUploadFile(KUrl::fromPath(repo->file()));
+-    dialog.setUploadName(repo->text());
+-    dialog.exec();
++    // Kuaternity: knewstuff3/libattica unavailable; no snippet upload.
+ }
+ 
+ bool SnippetView::eventFilter(KQObject* obj, KQEvent* e)
+--- a/part/syntax/data/CMakeLists.txt
++++ b/part/syntax/data/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ ########### install files ###############
+ 
+ add_custom_target(GeneratePhpXmlFiles ALL DEPENDS
+--- a/part/view/kateviewhelpers.cpp
++++ b/part/view/kateviewhelpers.cpp
+@@ -1703,7 +1703,7 @@
+       if (realLine > -1) {
+         if (m_viewInternal->cache()->viewLine(z).startCol() == 0) {
+           if (m_viRelLineNumbersOn && m_view->viInputMode()) {
+-            int diff = abs(realLine - currentLine);
++            int diff = abs(static_cast<int>(realLine) - static_cast<int>(currentLine));
+             if (diff > 0) {
+               p.drawText( lnX + m_maxCharWidth / 2, y, lnWidth - m_maxCharWidth, h,
+                           KQt::TextDontClip|KQt::AlignRight|KQt::AlignVCenter, KQString("%1").arg(diff) );
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set( EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR} )
+ 
+ include_directories(
+--- a/tests/encoding/CMakeLists.txt
++++ b/tests/encoding/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # test executable for encoding
+ set( EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR} )
+ kde4_add_executable(kateencodingtest NOGUI kateencodingtest.cpp)

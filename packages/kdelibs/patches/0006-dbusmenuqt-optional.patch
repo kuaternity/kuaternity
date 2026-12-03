@@ -1,0 +1,42 @@
+--- a/kdeui/notifications/kstatusnotifieritem.cpp
++++ b/kdeui/notifications/kstatusnotifieritem.cpp
+@@ -45,7 +45,9 @@
+ 
+ #include <netinet/in.h>
+ 
++#ifdef HAVE_DBUSMENUQT
+ #include <dbusmenuexporter.h>
++#endif
+ 
+ #include "statusnotifieritemadaptor.h"
+ 
+@@ -54,6 +56,7 @@
+ /**
+  * Specialization to provide access to KDE icon names
+  */
++#ifdef HAVE_DBUSMENUQT
+ class KDBusMenuExporter : public DBusMenuExporter
+ {
+ public:
+@@ -98,6 +101,8 @@
+     }
+ };
+ 
++#endif // HAVE_DBUSMENUQT
++
+ KStatusNotifierItem::KStatusNotifierItem(KQObject *parent)
+       : KQObject(parent),
+         d(new KStatusNotifierItemPrivate(this))
+@@ -453,7 +458,12 @@
+             menu->installEventFilter(this);
+         } else {
+             d->menuObjectPath = "/MenuBar";
++#ifdef HAVE_DBUSMENUQT
+             new KDBusMenuExporter(d->menuObjectPath, menu, d->statusNotifierItemDBus->dbusConnection());
++#else
++            d->menuObjectPath = "/NO_DBUSMENU";
++            menu->installEventFilter(this);
++#endif
+         }
+ 
+         connect(menu, SIGNAL(aboutToShow()), this, SLOT(contextMenuAboutToShow()));

@@ -1,0 +1,187 @@
+--- a/dolphin/src/dolphin.desktop
++++ b/dolphin/src/dolphin.desktop
+@@ -91,7 +91,7 @@
+ Icon=system-file-manager
+ Type=Application
+ X-DocPath=dolphin/index.html
+-Categories=KQt;KDE;System;FileTools;FileManager;
++Categories=Qt;KDE;System;FileTools;FileManager;
+ GenericName=File Manager
+ GenericName[af]=Lêerbestuurder
+ GenericName[ar]=مدير ملفات
+@@ -183,4 +183,11 @@
+ GenericName[zh_TW]=檔案管理員
+ Terminal=false
+ MimeType=inode/directory;
++# Kuaternity: OnlyShowIn=KDE; plus the standard KDE InitialPreference make
++# this the preferred inode/directory offer in front of the host Plasma 6
++# org.kde.dolphin.desktop, which carries the same InitialPreference=10.
++# startkde puts /opt/kuaternity/share first in XDG_DATA_DIRS, so ties are
++# resolved in our favour.
++OnlyShowIn=KDE;
+ InitialPreference=10
++X-KDE-StartupNotify=true
+--- a/dolphin/src/kitemviews/private/kfileitemmodelsortalgorithm.h
++++ b/dolphin/src/kitemviews/private/kfileitemmodelsortalgorithm.h
+@@ -22,7 +22,7 @@
+ #ifndef KFILEITEMMODELSORTALGORITHM_H
+ #define KFILEITEMMODELSORTALGORITHM_H
+ 
+-#include <KQtCore>
++#include <KQtCore/KQtCore>
+ 
+ #include <algorithm>
+ 
+--- a/dolphin/src/settings/services/servicessettingspage.cpp
++++ b/dolphin/src/settings/services/servicessettingspage.cpp
+@@ -29,7 +29,6 @@
+ #include <KIcon>
+ #include <KLocale>
+ #include <KMessageBox>
+-#include <knewstuff3/knewstuffbutton.h>
+ #include <KService>
+ #include <KServiceTypeTrader>
+ #include <KStandardDirs>
+@@ -80,14 +79,11 @@
+     m_listView->setVerticalScrollMode(KQListView::ScrollPerPixel);
+     connect(m_listView, SIGNAL(clicked(KQModelIndex)), this, SIGNAL(changed()));
+ 
+-    KNS3::Button* downloadButton = new KNS3::Button(i18nc("@action:button", "Download New Services..."),
+-                                                    "servicemenu.knsrc",
+-                                                    this);
+-    connect(downloadButton, SIGNAL(dialogFinished(KNS3::Entry::List)), this, SLOT(loadServices()));
++    // Kuaternity: knewstuff3/libattica unavailable; the
++    // "Download New Services" button is disabled.
+ 
+     topLayout->addWidget(label);
+     topLayout->addWidget(m_listView);
+-    topLayout->addWidget(downloadButton);
+ 
+     m_enabledVcsPlugins = VersionControlSettings::enabledPlugins();
+     kqSort(m_enabledVcsPlugins);
+--- a/dolphin/src/views/draganddrophelper.cpp
++++ b/dolphin/src/views/draganddrophelper.cpp
+@@ -25,7 +25,7 @@
+ #include <konq_operations.h>
+ #include <KUrl>
+ #include <KQApplication>
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ #include <KQDropEvent>
+ 
+ KonqOperations* DragAndDropHelper::dropUrls(const KFileItem& destItem, const KUrl& destUrl, KQDropEvent* event, KQString& error)
+--- a/konq-plugins/akregator/pluginbase.cpp
++++ b/konq-plugins/akregator/pluginbase.cpp
+@@ -29,7 +29,7 @@
+ #include "feeddetector.h"
+ #include "pluginbase.h"
+ #include <qstringlist.h>
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ #include <kdebug.h>
+ #include <KMessageBox>
+ using namespace Akregator;
+--- a/konq-plugins/khtmlsettingsplugin/settingsplugin.cpp
++++ b/konq-plugins/khtmlsettingsplugin/settingsplugin.cpp
+@@ -38,7 +38,7 @@
+ #include <kparts/part.h>
+ #include <kparts/htmlextension.h>
+ 
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ 
+ static const KAboutData aboutdata("khtmlsettingsplugin", 0, ki18n("HTML Settings") , "1.0" );
+ K_PLUGIN_FACTORY( SettingsPluginFactory, registerPlugin<SettingsPlugin>(); )
+--- a/konq-plugins/microformat/pluginbase.cpp
++++ b/konq-plugins/microformat/pluginbase.cpp
+@@ -20,7 +20,7 @@
+     with any edition of Qt, and distribute the resulting executable,
+     without including the source code for Qt in the source distribution.
+ */
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ #include <klocale.h>
+ 
+ #include "pluginbase.h"
+--- a/konq-plugins/rellinks/plugin_rellinks.cpp
++++ b/konq-plugins/rellinks/plugin_rellinks.cpp
+@@ -56,6 +56,10 @@
+ static const KAboutData aboutdata("rellinks", 0, ki18n("Rellinks") , "1.0" );
+ K_EXPORT_PLUGIN(RelLinksFactory(aboutdata) )
+ 
++// Kuaternity: Kqt has no Qt3Support (insertItem/insertAny gutted);
++// synthesise stable menu-item ids for element_map with a plain counter.
++static int s_rellinksActionId = 0;
++
+ /** Constructor of the plugin. */
+ RelLinksPlugin::RelLinksPlugin(KQObject *parent, const KQVariantList &)
+     : KParts::Plugin( parent ),
+@@ -399,13 +403,15 @@
+ 
+         // -- Buttons or menu items activation / creation --
+         if (lrel == "bookmark" || lrel == "alternate") {
+-            int id = kactionmenu_map[lrel]->menu()->insertItem( title );
++            int id = ++s_rellinksActionId;
++            kactionmenu_map[lrel]->menu()->addAction( title )->setData( id );
+             m_more->setEnabled(true);
+             kactionmenu_map[lrel]->setEnabled(true);
+             element_map[lrel][id] = e;
+ 
+         } else if (lrel == "appendix" || lrel == "chapter" || lrel == "section" || lrel == "subsection") {
+-            int id = kactionmenu_map[lrel]->menu()->insertItem( title );
++            int id = ++s_rellinksActionId;
++            kactionmenu_map[lrel]->menu()->addAction( title )->setData( id );
+             m_document->setEnabled(true);
+             kactionmenu_map[lrel]->setEnabled(true);
+             element_map[lrel][id] = e;
+@@ -424,7 +430,8 @@
+             } else {
+                 // For the moment all the elements are reference in a separated menu
+                 // TODO : reference the unknown ?
+-                int id = kactionmenu_map["unclassified"]->menu()->insertItem( lrel + " : " + title );
++                int id = ++s_rellinksActionId;
++                kactionmenu_map["unclassified"]->menu()->addAction( lrel + " : " + title )->setData( id );
+                 kactionmenu_map["unclassified"]->setEnabled(true);
+                 element_map["unclassified"][id] = e;
+             }
+--- a/konqueror/konqueror.desktop
++++ b/konqueror/konqueror.desktop
+@@ -93,6 +93,7 @@
+ Name[x-test]=xxKonquerorxx
+ Name[zh_CN]=Konqueror
+ Name[zh_TW]=Konqueror
++OnlyShowIn=KDE;
+ Exec=konqueror %U
+ Comment=KDE File Manager & Web Browser
+ Comment[af]=Kde Lêer Bestuurder & Web Blaaier
+--- a/konqueror/src/konqsessionmanager.cpp
++++ b/konqueror/src/konqsessionmanager.cpp
+@@ -43,7 +43,7 @@
+ #include <KQFileInfo>
+ #include <KQPoint>
+ #include <KQtDBus/KQtDBus>
+-#include <KQtAlgorithms>
++#include <KQtCore/qalgorithms.h>
+ #include <KQDirIterator>
+ #include <KQtCore/KQDir>
+ #include <KQDBusArgument>
+--- a/nsplugins/viewer/org.kde.nsplugins.instance.xml
++++ b/nsplugins/viewer/org.kde.nsplugins.instance.xml
+@@ -37,7 +37,7 @@
+          So (bits)
+     -->
+     <method name="lcGet">
+-        <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="NSLiveConnectResult"/>
++        <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="NSLiveConnectResult"/>
+         <arg type="(bits)" direction="out"/>
+         <arg name="objid" type="t" />
+         <arg name="field" type="s" />
+@@ -51,7 +51,7 @@
+     </method>
+ 
+     <method name="lcCall">
+-        <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="NSLiveConnectResult"/>
++        <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="NSLiveConnectResult"/>
+         <arg type="(bits)" direction="out"/>
+         <arg name="objid" type="t" />
+         <arg name="field" type="s" />

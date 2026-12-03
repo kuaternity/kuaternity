@@ -1,0 +1,120 @@
+diff -ruN automoc4-0.9.88.orig/Automoc4Config.cmake automoc4-0.9.88/Automoc4Config.cmake
+--- automoc4-0.9.88.orig/Automoc4Config.cmake	2026-12-01 14:32:55.347136601 +0000
++++ automoc4-0.9.88/Automoc4Config.cmake	2026-12-01 14:32:55.384863264 +0000
+@@ -51,6 +51,18 @@
+ 
+ get_filename_component(_AUTOMOC4_CURRENT_DIR  "${CMAKE_CURRENT_LIST_FILE}" PATH)
+ 
++# Kuaternity/Kqt: prefer KQT_MOC_EXECUTABLE (kmoc) from /opt/kuaternity
++if(NOT DEFINED KQT_PREFIX)
++  set(KQT_PREFIX "/opt/kuaternity")
++endif()
++if(NOT KQT_MOC_EXECUTABLE)
++  find_program(KQT_MOC_EXECUTABLE NAMES kmoc moc HINTS "${KQT_PREFIX}/bin" NO_DEFAULT_PATH)
++endif()
++if(NOT KQT_MOC_EXECUTABLE)
++  find_program(KQT_MOC_EXECUTABLE NAMES kmoc moc)
++endif()
++
++
+ # set the automoc version number
+ include(${_AUTOMOC4_CURRENT_DIR}/Automoc4Version.cmake)
+ 
+diff -ruN automoc4-0.9.88.orig/CMakeLists.txt automoc4-0.9.88/CMakeLists.txt
+--- automoc4-0.9.88.orig/CMakeLists.txt	2026-12-01 14:32:55.348584500 +0000
++++ automoc4-0.9.88/CMakeLists.txt	2026-12-01 14:31:12.652379921 +0000
+@@ -1,12 +1,13 @@
+ project(Automoc4)
+ 
+-cmake_minimum_required(VERSION 2.4.5 FATAL_ERROR)
++cmake_minimum_required(VERSION 3.5 FATAL_ERROR)
++cmake_policy(VERSION 3.5)
+ 
+-find_package(KQt4 REQUIRED)
++set(KQT_PREFIX "/opt/kuaternity" CACHE PATH "Kqt installation prefix")
+ 
+ if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_C_COMPILER MATCHES "icc")
+-   set ( CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wnon-virtual-dtor -Wno-long-long -ansi -Wundef -Wcast-align -Wchar-subscripts -Wall -W -Wpointer-arith -Wformat-security -fno-check-new -fno-common")
+-endif (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_C_COMPILER MATCHES "icc")
++   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wnon-virtual-dtor -Wno-long-long -ansi -Wundef -Wcast-align -Wchar-subscripts -Wall -W -Wpointer-arith -Wformat-security -fno-check-new -fno-common")
++endif()
+ 
+ # set the current version number
+ include(Automoc4Version.cmake)
+@@ -15,13 +16,28 @@
+ 
+ # Always include srcdir and builddir in include path
+ set(CMAKE_INCLUDE_CURRENT_DIR ON)
+-include_directories(${KQT_INCLUDE_DIR})
++
++find_library(KQT_CORE_LIBRARY NAMES KQtCore libKQtCore
++  HINTS "${KQT_PREFIX}/lib" "${KQT_PREFIX}/lib64")
++find_path(KQT_INCLUDE_DIR KQtCore/qcoreapplication.h
++  HINTS "${KQT_PREFIX}/include" "${KQT_PREFIX}/include/KQt" "${KQT_PREFIX}/include/KQtCore")
++find_program(KQT_MOC_EXECUTABLE NAMES kmoc moc
++  HINTS "${KQT_PREFIX}/bin")
++
++if(NOT KQT_CORE_LIBRARY OR NOT KQT_INCLUDE_DIR OR NOT KQT_MOC_EXECUTABLE)
++  message(FATAL_ERROR "Kqt not found. Set KQT_PREFIX (current: ${KQT_PREFIX})")
++endif()
++
++include_directories(${KQT_INCLUDE_DIR} ${KQT_INCLUDE_DIR}/KQtCore ${KQT_INCLUDE_DIR}/KQt)
++
+ add_executable(automoc4 kde4automoc.cpp)
+ 
+-set_target_properties(automoc4  PROPERTIES  SKIP_BUILD_RPATH            FALSE
+-                                            INSTALL_RPATH_USE_LINK_PATH TRUE )
++set_target_properties(automoc4 PROPERTIES
++  SKIP_BUILD_RPATH FALSE
++  INSTALL_RPATH_USE_LINK_PATH TRUE
++  INSTALL_RPATH "${KQT_PREFIX}/lib")
+ 
+-target_link_libraries(automoc4 ${KQT_QTCORE_LIBRARY})
++target_link_libraries(automoc4 ${KQT_CORE_LIBRARY})
+ 
+ install(TARGETS automoc4 DESTINATION bin)
+-install(FILES Automoc4Config.cmake Automoc4Version.cmake automoc4.files.in  DESTINATION  lib${LIB_SUFFIX}/automoc4)
++install(FILES Automoc4Config.cmake Automoc4Version.cmake automoc4.files.in DESTINATION lib${LIB_SUFFIX}/automoc4)
+diff -ruN automoc4-0.9.88.orig/kde4automoc.cpp automoc4-0.9.88/kde4automoc.cpp
+--- automoc4-0.9.88.orig/kde4automoc.cpp	2026-12-01 14:32:55.342987980 +0000
++++ automoc4-0.9.88/kde4automoc.cpp	2026-12-01 14:33:20.696459033 +0000
+@@ -23,18 +23,18 @@
+     THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+ 
+-#include <KQtCore/KQCoreApplication>
+-#include <KQtCore/KQDateTime>
+-#include <KQtCore/KQDir>
+-#include <KQtCore/KQFile>
+-#include <KQtCore/KQFileInfo>
+-#include <KQtCore/KQHash>
+-#include <KQtCore/KQProcess>
+-#include <KQtCore/KQQueue>
+-#include <KQtCore/KQRegExp>
+-#include <KQtCore/KQStringList>
+-#include <KQtCore/KQTextStream>
+-#include <KQtCore/KQtDebug>
++#include <KQtCore/qcoreapplication.h>
++#include <KQtCore/qdatetime.h>
++#include <KQtCore/qdir.h>
++#include <KQtCore/qfile.h>
++#include <KQtCore/qfileinfo.h>
++#include <KQtCore/qhash.h>
++#include <KQtCore/qprocess.h>
++#include <KQtCore/qqueue.h>
++#include <KQtCore/qregexp.h>
++#include <KQtCore/qstringlist.h>
++#include <KQtCore/qtextstream.h>
++#include <KQtCore/qdebug.h>
+ #include <cstdlib>
+ #include <sys/types.h>
+ #include <time.h>
+@@ -282,7 +282,7 @@
+     KQHash<KQString, KQString> notIncludedMocs; // key = moc source filepath, value = moc output filename
+ 
+     KQRegExp mocIncludeRegExp(KQLatin1String("[\n]\\s*#\\s*include\\s+[\"<]((?:[^ \">]+/)?moc_[^ \">/]+\\.cpp|[^ \">]+\\.moc)[\">]"));
+-    KQRegExp kqObjectRegExp(KQLatin1String("[\n]\\s*Q_OBJECT\\b"));
++    KQRegExp kqObjectRegExp(KQLatin1String("[\n]\\s*(KQ_OBJECT|Q_OBJECT)\\b"));
+     KQStringList headerExtensions;
+ #if defined(KQ_OS_WIN) || defined(KQ_OS_MAC)
+     // not case sensitive

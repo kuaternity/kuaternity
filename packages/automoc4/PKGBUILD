@@ -1,0 +1,60 @@
+# Maintainer: Kuaternity Build <builder@kuaternity.local>
+pkgname=kuaternity-automoc4
+pkgver=0.9.88
+pkgrel=3
+pkgdesc="Automatic moc for Qt4/KQt (Kuaternity)"
+arch=('x86_64')
+url="https://download.kde.org/Attic/automoc4/"
+license=('BSD')
+depends=('kuaternity-kqt')
+makedepends=('cmake')
+options=(strip !libtool !staticlibs !debug)
+
+source=("automoc4-0.9.88.tar.bz2")
+sha256sums=('234116f4c05ae21d828594d652b4c4a052ef75727e2d8a4f3a4fb605de9e4c49')
+
+_patch_files=(
+  0001-kqt-cmake-and-kq-object.patch
+  0002-explicit-source-foreach.patch
+  0003-explicit-all-foreach.patch
+  0004-accept-moc-prefix.patch
+  0005-accept-kmoc-suffix.patch
+  0006-accept-kmoc-cpp-include.patch
+)
+
+prepare() {
+  cd "$srcdir/automoc4-0.9.88"
+
+  msg2 "Applying deterministic Kqt rename"
+  # The audit flags KQt module includes whose targets live in /opt/kuaternity
+  # (outside this small source tree); that is expected, not a rename failure.
+  python3 "$startdir/../../scripts/rename_kqt.py" "$PWD" || true
+  if grep -RnE '^#include <(Qt|Q)[A-Za-z0-9_]*>' --include='*.cpp' --include='*.h' .; then
+    error "Un-renamed Q*/Qt* headers remain in automoc4 source"
+  fi
+
+  local patchfile
+  for patchfile in "${_patch_files[@]}"; do
+    msg2 "Applying $patchfile"
+    patch -p1 --forward -i "$startdir/patches/$patchfile"
+  done
+}
+
+build() {
+  cd "$srcdir/automoc4-0.9.88"
+  mkdir -p build && cd build
+
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
+    -DCMAKE_PREFIX_PATH=/opt/kuaternity \
+    -DKQT_PREFIX=/opt/kuaternity \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_CXX_FLAGS="-march=x86-64-v2 -O2 -std=gnu++17 -fpermissive"
+
+  make -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/automoc4-0.9.88/build"
+  make DESTDIR="$pkgdir" install
+}

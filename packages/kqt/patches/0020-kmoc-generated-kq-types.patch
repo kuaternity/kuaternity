@@ -1,0 +1,61 @@
+--- a/src/tools/kmoc/generator.cpp
++++ b/src/tools/kmoc/generator.cpp
+@@ -411,7 +411,7 @@
+         KQByteArray superClass = purestSuperClass;
+         // workaround for VC6
+         if (superClass.contains("::")) {
+-            fprintf(out, "    typedef %s QMocSuperClass;\n", superClass.constData());
++            fprintf(out, "    typedef %s KQMocSuperClass;\n", superClass.constData());
+             superClass = "KQMocSuperClass";
+         }
+         fprintf(out, "    return %s::kqt_metacast(_clname);\n", superClass.constData());
+@@ -574,7 +574,7 @@
+                 strreg(p.name),
+                 strreg(p.type));
+         if (!(flags >> 24) && isQRealType(p.type))
+-            fprintf(out, "((uint)QMetaType::QReal << 24) | ");
++            fprintf(out, "((uint)KQMetaType::KQReal << 24) | ");
+         fprintf(out, "0x%.8x,\n", flags);
+     }
+ 
+@@ -641,7 +641,7 @@
+         KQByteArray superClass = purestSuperClass;
+         // workaround for VC6
+         if (superClass.contains("::")) {
+-            fprintf(out, "    typedef %s QMocSuperClass;\n", superClass.constData());
++            fprintf(out, "    typedef %s KQMocSuperClass;\n", superClass.constData());
+             superClass = "KQMocSuperClass";
+         }
+         fprintf(out, "    _id = %s::kqt_metacall(_c, _id, _a);\n", superClass.constData());
+@@ -714,7 +714,7 @@
+                     fprintf(out, "        case %d: _a[0] = const_cast<void*>(reinterpret_cast<const void*>(&%s%s())); break;\n",
+                             propindex, prefix.constData(), p.read.constData());
+                 else if (cdef->enumDeclarations.value(p.type, false))
+-                    fprintf(out, "        case %d: *reinterpret_cast<int*>(_v) = QFlag(%s%s()); break;\n",
++                    fprintf(out, "        case %d: *reinterpret_cast<int*>(_v) = KQFlag(%s%s()); break;\n",
+                             propindex, prefix.constData(), p.read.constData());
+                 else
+                     fprintf(out, "        case %d: *reinterpret_cast< %s*>(_v) = %s%s(); break;\n",
+@@ -743,7 +743,7 @@
+                     prefix.append("->");
+                 }
+                 if (cdef->enumDeclarations.value(p.type, false)) {
+-                    fprintf(out, "        case %d: %s%s(QFlag(*reinterpret_cast<int*>(_v))); break;\n",
++                    fprintf(out, "        case %d: %s%s(KQFlag(*reinterpret_cast<int*>(_v))); break;\n",
+                             propindex, prefix.constData(), p.write.constData());
+                 } else {
+                     fprintf(out, "        case %d: %s%s(*reinterpret_cast< %s*>(_v)); break;\n",
+--- a/src/tools/kmoc/kmoc.cpp
++++ b/src/tools/kmoc/kmoc.cpp
+@@ -955,9 +955,9 @@
+     */
+     type = normalizeType(type);
+     if (type == "KQMap")
+-        type = "QMap<QString,QVariant>";
++        type = "KQMap<KQString,KQVariant>";
+     else if (type == "KQValueList")
+-        type = "QValueList<QVariant>";
++        type = "KQValueList<KQVariant>";
+     else if (type == "LongLong")
+         type = "qlonglong";
+     else if (type == "ULongLong")

@@ -1,0 +1,241 @@
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/wtf/Vector.h
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/wtf/Vector.h
+@@ -29,7 +29,7 @@
+ #include <utility>
+ 
+ #if PLATFORM(QT)
+-#include <QDataStream>
++#include <KQtCore/KQDataStream>
+ #endif
+ 
+ namespace WTF {
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/wtf/unicode/qt4/UnicodeQt4.h
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/wtf/unicode/qt4/UnicodeQt4.h
+@@ -23,15 +23,15 @@
+ #ifndef WTF_UNICODE_QT4_H
+ #define WTF_UNICODE_QT4_H
+ 
+-#include <QChar>
+-#include <QString>
++#include <KQtCore/KQChar>
++#include <KQtCore/KQString>
+ 
+ #include <config.h>
+ 
+ #include <stdint.h>
+ 
+ QT_BEGIN_NAMESPACE
+-namespace QUnicodeTables {
++namespace KQUnicodeTables {
+     struct Properties {
+         ushort category : 8;
+         ushort line_break_class : 8;
+@@ -212,7 +212,7 @@
+         uint c = *s;
+         if (QChar(c).isLowSurrogate() && QChar(*(s - 1)).isHighSurrogate())
+             c = QChar::surrogateToUcs4(*(s - 1), c);
+-        const QUnicodeTables::Properties *prop = QUnicodeTables::properties(c);
++        const KQUnicodeTables::Properties *prop = KQUnicodeTables::properties(c);
+         if (prop->lowerCaseSpecial) {
+             QString qstring;
+             if (c < 0x10000) {
+@@ -270,7 +270,7 @@
+         uint c = *s;
+         if (QChar(c).isLowSurrogate() && QChar(*(s - 1)).isHighSurrogate())
+             c = QChar::surrogateToUcs4(*(s - 1), c);
+-        const QUnicodeTables::Properties *prop = QUnicodeTables::properties(c);
++        const KQUnicodeTables::Properties *prop = KQUnicodeTables::properties(c);
+         if (prop->upperCaseSpecial) {
+             QString qstring;
+             if (c < 0x10000) {
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/wtf/qt/ThreadingQt.cpp
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/wtf/qt/ThreadingQt.cpp
+@@ -36,10 +36,10 @@
+ #include "MainThread.h"
+ #include "RandomNumberSeed.h"
+ 
+-#include <QCoreApplication>
+-#include <QMutex>
+-#include <QThread>
+-#include <QWaitCondition>
++#include <KQtCore/KQCoreApplication>
++#include <KQtCore/KQMutex>
++#include <KQtCore/KQThread>
++#include <KQtCore/KQWaitCondition>
+ 
+ namespace WTF {
+ 
+@@ -69,7 +69,7 @@
+ }
+ 
+ class ThreadMonitor : public QObject {
+-    Q_OBJECT
++    KQ_OBJECT
+ public:
+     static ThreadMonitor * instance()
+     {
+@@ -77,7 +77,7 @@
+         return instance;
+     }
+ 
+-public Q_SLOTS:
++public KQ_SLOTS:
+     void threadFinished()
+     {
+         sender()->deleteLater();
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/wtf/ThreadSpecific.h
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/wtf/ThreadSpecific.h
+@@ -46,7 +46,7 @@
+ #if USE(PTHREADS)
+ #include <pthread.h>
+ #elif PLATFORM(QT)
+-#include <QThreadStorage>
++#include <KQtCore/KQThreadStorage>
+ #elif OS(WINDOWS)
+ #include <windows.h>
+ #endif
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/jsc.cpp
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/jsc.cpp
+@@ -61,8 +61,8 @@
+ #endif
+ 
+ #if PLATFORM(QT)
+-#include <QCoreApplication>
+-#include <QDateTime>
++#include <KQtCore/KQCoreApplication>
++#include <KQtCore/KQDateTime>
+ #endif
+ 
+ using namespace JSC;
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/runtime/UString.h
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/runtime/UString.h
+@@ -37,7 +37,7 @@
+ #include <wtf/unicode/Unicode.h>
+ 
+ #if PLATFORM(QT)
+-#include <QtCore/qstring.h>
++#include <KQtCore/qstring.h>
+ #endif
+ 
+ namespace JSC {
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/wtf/qt/MainThreadQt.cpp
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/wtf/qt/MainThreadQt.cpp
+@@ -31,8 +31,8 @@
+ #include "config.h"
+ #include "MainThread.h"
+ 
+-#include <QtCore/QObject>
+-#include <QtCore/QCoreApplication>
++#include <KQtCore/KQObject>
++#include <KQtCore/KQCoreApplication>
+ 
+ 
+ namespace WTF {
+@@ -40,11 +40,11 @@
+ QT_USE_NAMESPACE
+ 
+ class MainThreadInvoker : public QObject {
+-    Q_OBJECT
++    KQ_OBJECT
+ public:
+     MainThreadInvoker();
+ 
+-private Q_SLOTS:
++private KQ_SLOTS:
+     void dispatch();
+ };
+ 
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/wtf/Platform.h
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/wtf/Platform.h
+@@ -569,7 +569,7 @@
+    device specific makespec
+ */
+ #if OS(WINCE) && PLATFORM(QT)
+-#   include <QtGlobal>
++#   include <KQtCore/KQtGlobal>
+ #   undef WTF_CPU_BIG_ENDIAN
+ #   undef WTF_CPU_MIDDLE_ENDIAN
+ #   if Q_BYTE_ORDER == Q_BIG_ENDIAN
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/wtf/TypeTraits.h
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/wtf/TypeTraits.h
+@@ -170,8 +170,10 @@
+ 
+     // GCC's libstdc++ 20070724 and later supports C++ TR1 type_traits in the std namespace.
+     // VC10 (VS2010) and later support C++ TR1 type_traits in the std::tr1 namespace.
+-    template<typename T> struct HasTrivialConstructor : public std::tr1::has_trivial_constructor<T> { };
+-    template<typename T> struct HasTrivialDestructor : public std::tr1::has_trivial_destructor<T> { };
++    // std::tr1 was removed from modern libstdc++ (C++11 moved these into std), so
++    // use the C++11 spellings that <type_traits> guarantees in C++11 and later.
++    template<typename T> struct HasTrivialConstructor : public std::is_trivially_default_constructible<T> { };
++    template<typename T> struct HasTrivialDestructor : public std::is_trivially_destructible<T> { };
+ 
+ #else
+ 
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/wtf/HashTable.h
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/wtf/HashTable.h
+@@ -257,7 +257,7 @@
+ 
+     using std::swap;
+ 
+-#if !COMPILER(MSVC) && !OS(QNX) && !defined(_LIBCPP_VERSION)
++#if !COMPILER(MSVC) && !OS(QNX) && !defined(_LIBCPP_VERSION) && !defined(__GLIBCXX__)
+     // The Dinkumware C++ library (used by MSVC and QNX) and clang's libc++ have a swap for pairs defined.
+ 
+     // swap pairs by component, in case of pair members that specialize swap
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/runtime/Structure.h
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/runtime/Structure.h
+@@ -316,8 +316,13 @@
+         Structure* existingTransition = singleTransition();
+         TransitionTable* transitionTable = new TransitionTable;
+         setTransitionTable(transitionTable);
+-        if (existingTransition)
+-            add(StructureTransitionTableHash::Key(RefPtr<UString::Rep>(existingTransition->m_nameInPrevious.get()), existingTransition->m_attributesInPrevious), existingTransition, existingTransition->m_specificValueInPrevious);
++        if (existingTransition) {
++            // C++11 and later forbid binding a bit-field to a forwarding reference,
++            // and std::pair's forwarding-reference constructor always wins the
++            // overload race, so copy the bit-field into a plain unsigned first.
++            unsigned attributes = existingTransition->m_attributesInPrevious;
++            add(StructureTransitionTableHash::Key(RefPtr<UString::Rep>(existingTransition->m_nameInPrevious.get()), attributes), existingTransition, existingTransition->m_specificValueInPrevious);
++        }
+     }
+ } // namespace JSC
+ 
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/runtime/Structure.cpp
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/runtime/Structure.cpp
+@@ -156,8 +156,12 @@
+ Structure::~Structure()
+ {
+     if (m_previous) {
+-        if (m_nameInPrevious)
+-            m_previous->table.remove(StructureTransitionTableHash::Key(RefPtr<UString::Rep>(m_nameInPrevious.get()), m_attributesInPrevious), m_specificValueInPrevious);
++        if (m_nameInPrevious) {
++            // C++11 and later: a bit-field cannot bind to a forwarding
++            // reference, so copy it into a plain unsigned first.
++            unsigned attributes = m_attributesInPrevious;
++            m_previous->table.remove(StructureTransitionTableHash::Key(RefPtr<UString::Rep>(m_nameInPrevious.get()), attributes), m_specificValueInPrevious);
++        }
+         else
+             m_previous->table.removeAnonymousSlotTransition(m_anonymousSlotsInPrevious);
+ 
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/interpreter/Interpreter.cpp
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/interpreter/Interpreter.cpp
+@@ -3526,7 +3526,7 @@
+                 structure = callDataScopeChain->globalObject->emptyObjectStructure();
+ #ifdef QT_BUILD_SCRIPT_LIB
+             // ### world-class hack
+-            QT_PREPEND_NAMESPACE(QScriptObject)* newObject = new (globalData) QT_PREPEND_NAMESPACE(QScriptObject)(structure);
++            KQScriptObject* newObject = new (globalData) KQScriptObject(structure);
+ #else
+             JSObject* newObject = new (globalData) JSObject(structure);
+ #endif
+--- a/src/3rdparty/javascriptcore/JavaScriptCore/jit/JITStubs.cpp
++++ b/src/3rdparty/javascriptcore/JavaScriptCore/jit/JITStubs.cpp
+@@ -1913,7 +1913,7 @@
+     else
+         structure = constructor->scope().node()->globalObject->emptyObjectStructure();
+ #ifdef QT_BUILD_SCRIPT_LIB
+-    return new (stackFrame.globalData) QT_PREPEND_NAMESPACE(QScriptObject)(structure);
++    return new (stackFrame.globalData) KQScriptObject(structure);
+ #else
+     return new (stackFrame.globalData) JSObject(structure);
+ #endif

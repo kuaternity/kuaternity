@@ -1,0 +1,1559 @@
+--- a/doc/src/snippets/declarative/qtbinding/signals-qml/main.cpp
++++ b/doc/src/snippets/declarative/qtbinding/signals-qml/main.cpp
+@@ -56,4 +56,4 @@
+ }
+ //![0]
+ 
+-#include "moc_main.cpp"
++#include "kmoc_main.cpp"
+--- a/mkspecs/features/kmoc.prf
++++ b/mkspecs/features/kmoc.prf
+@@ -2,7 +2,7 @@
+ #global defaults
+ kqtPrepareTool(KQMAKE_MOC, kmoc)
+ isEmpty(MOC_DIR):MOC_DIR = .
+-isEmpty(KQMAKE_H_MOD_MOC):KQMAKE_H_MOD_MOC = kmoc
++isEmpty(KQMAKE_H_MOD_MOC):KQMAKE_H_MOD_MOC = kmoc_
+ isEmpty(KQMAKE_EXT_CPP_MOC):KQMAKE_EXT_CPP_MOC = .kmoc
+ 
+ # On Windows, put the includes into a .inc file which kmoc will read, if the project
+--- a/src/corelib/animation/qabstractanimation.cpp
++++ b/src/corelib/animation/qabstractanimation.cpp
+@@ -1054,6 +1054,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qabstractanimation.cpp"
++#include "kmoc_qabstractanimation.cpp"
+ 
+ #endif //QT_NO_ANIMATION
+--- a/src/corelib/animation/qanimationgroup.cpp
++++ b/src/corelib/animation/qanimationgroup.cpp
+@@ -297,6 +297,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qanimationgroup.cpp"
++#include "kmoc_qanimationgroup.cpp"
+ 
+ #endif //QT_NO_ANIMATION
+--- a/src/corelib/animation/qparallelanimationgroup.cpp
++++ b/src/corelib/animation/qparallelanimationgroup.cpp
+@@ -342,6 +342,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qparallelanimationgroup.cpp"
++#include "kmoc_qparallelanimationgroup.cpp"
+ 
+ #endif //QT_NO_ANIMATION
+--- a/src/corelib/animation/qpauseanimation.cpp
++++ b/src/corelib/animation/qpauseanimation.cpp
+@@ -150,6 +150,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qpauseanimation.cpp"
++#include "kmoc_qpauseanimation.cpp"
+ 
+ #endif //QT_NO_ANIMATION
+--- a/src/corelib/animation/qpropertyanimation.cpp
++++ b/src/corelib/animation/qpropertyanimation.cpp
+@@ -313,7 +313,7 @@
+     }
+ }
+ 
+-#include "moc_qpropertyanimation.cpp"
++#include "kmoc_qpropertyanimation.cpp"
+ 
+ KQT_END_NAMESPACE
+ 
+--- a/src/corelib/animation/qsequentialanimationgroup.cpp
++++ b/src/corelib/animation/qsequentialanimationgroup.cpp
+@@ -583,6 +583,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qsequentialanimationgroup.cpp"
++#include "kmoc_qsequentialanimationgroup.cpp"
+ 
+ #endif //QT_NO_ANIMATION
+--- a/src/corelib/animation/qvariantanimation.cpp
++++ b/src/corelib/animation/qvariantanimation.cpp
+@@ -700,6 +700,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qvariantanimation.cpp"
++#include "kmoc_qvariantanimation.cpp"
+ 
+ #endif //QT_NO_ANIMATION
+--- a/src/corelib/io/qfilesystemwatcher.cpp
++++ b/src/corelib/io/qfilesystemwatcher.cpp
+@@ -636,7 +636,7 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qfilesystemwatcher.cpp"
++#include "kmoc_qfilesystemwatcher.cpp"
+ 
+ #include "qfilesystemwatcher.moc"
+ 
+--- a/src/corelib/io/qprocess.cpp
++++ b/src/corelib/io/qprocess.cpp
+@@ -2349,7 +2349,7 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qprocess.cpp"
++#include "kmoc_qprocess.cpp"
+ 
+ #endif // QT_NO_PROCESS
+ 
+--- a/src/corelib/kernel/qeventdispatcher_symbian.cpp
++++ b/src/corelib/kernel/qeventdispatcher_symbian.cpp
+@@ -1470,4 +1470,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qeventdispatcher_symbian_p.cpp"
++#include "kmoc_qeventdispatcher_symbian_p.cpp"
+--- a/src/corelib/kernel/qobject.cpp
++++ b/src/corelib/kernel/qobject.cpp
+@@ -4311,4 +4311,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qobject.cpp"
++#include "kmoc_qobject.cpp"
+--- a/src/corelib/kernel/qsignalmapper.cpp
++++ b/src/corelib/kernel/qsignalmapper.cpp
+@@ -315,7 +315,7 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qsignalmapper.cpp"
++#include "kmoc_qsignalmapper.cpp"
+ 
+ #endif // QT_NO_SIGNALMAPPER
+ 
+--- a/src/corelib/statemachine/qstatemachine.cpp
++++ b/src/corelib/statemachine/qstatemachine.cpp
+@@ -2396,6 +2396,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qstatemachine.cpp"
++#include "kmoc_qstatemachine.cpp"
+ 
+ #endif //QT_NO_STATEMACHINE
+--- a/src/dbus/qdbusabstractinterface.cpp
++++ b/src/dbus/qdbusabstractinterface.cpp
+@@ -797,4 +797,4 @@
+ 
+ #endif // QT_NO_DBUS
+ 
+-#include "moc_qdbusabstractinterface.cpp"
++#include "kmoc_qdbusabstractinterface.cpp"
+--- a/src/dbus/qdbuspendingcall.cpp
++++ b/src/dbus/qdbuspendingcall.cpp
+@@ -545,4 +545,4 @@
+ 
+ #endif // QT_NO_DBUS
+ 
+-#include "moc_qdbuspendingcall.cpp"
++#include "kmoc_qdbuspendingcall.cpp"
+--- a/src/dbus/qdbusservicewatcher.cpp
++++ b/src/dbus/qdbusservicewatcher.cpp
+@@ -378,4 +378,4 @@
+ 
+ #endif // QT_NO_DBUS
+ 
+-#include "moc_qdbusservicewatcher.cpp"
++#include "kmoc_qdbusservicewatcher.cpp"
+--- a/src/declarative/debugger/qdeclarativedebugserver.cpp
++++ b/src/declarative/debugger/qdeclarativedebugserver.cpp
+@@ -423,4 +423,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qdeclarativedebugserver_p.cpp"
++#include "kmoc_qdeclarativedebugserver_p.cpp"
+--- a/src/gui/dialogs/qcolordialog.cpp
++++ b/src/gui/dialogs/qcolordialog.cpp
+@@ -2097,7 +2097,7 @@
+ KQT_END_NAMESPACE
+ 
+ #include "qcolordialog.moc"
+-#include "moc_qcolordialog.cpp"
++#include "kmoc_qcolordialog.cpp"
+ 
+ #endif // QT_NO_COLORDIALOG
+ 
+--- a/src/gui/dialogs/qdialog.cpp
++++ b/src/gui/dialogs/qdialog.cpp
+@@ -1283,4 +1283,4 @@
+ */
+ 
+ KQT_END_NAMESPACE
+-#include "moc_qdialog.cpp"
++#include "kmoc_qdialog.cpp"
+--- a/src/gui/dialogs/qfiledialog.cpp
++++ b/src/gui/dialogs/qfiledialog.cpp
+@@ -3586,6 +3586,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qfiledialog.cpp"
++#include "kmoc_qfiledialog.cpp"
+ 
+ #endif // QT_NO_FILEDIALOG
+--- a/src/gui/dialogs/qfilesystemmodel.cpp
++++ b/src/gui/dialogs/qfilesystemmodel.cpp
+@@ -2025,6 +2025,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qfilesystemmodel.cpp"
++#include "kmoc_qfilesystemmodel.cpp"
+ 
+ #endif // QT_NO_FILESYSTEMMODEL
+--- a/src/gui/dialogs/qfontdialog.cpp
++++ b/src/gui/dialogs/qfontdialog.cpp
+@@ -1072,6 +1072,6 @@
+ KQT_END_NAMESPACE
+ 
+ #include "qfontdialog.moc"
+-#include "moc_qfontdialog.cpp"
++#include "kmoc_qfontdialog.cpp"
+ 
+ #endif // QT_NO_FONTDIALOG
+--- a/src/gui/dialogs/qinputdialog.cpp
++++ b/src/gui/dialogs/qinputdialog.cpp
+@@ -1484,6 +1484,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qinputdialog.cpp"
++#include "kmoc_qinputdialog.cpp"
+ 
+ #endif // QT_NO_INPUTDIALOG
+--- a/src/gui/dialogs/qmessagebox.cpp
++++ b/src/gui/dialogs/qmessagebox.cpp
+@@ -2759,6 +2759,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qmessagebox.cpp"
++#include "kmoc_qmessagebox.cpp"
+ 
+ #endif // QT_NO_MESSAGEBOX
+--- a/src/gui/dialogs/qpagesetupdialog_unix.cpp
++++ b/src/gui/dialogs/qpagesetupdialog_unix.cpp
+@@ -615,6 +615,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qpagesetupdialog.cpp"
++#include "kmoc_qpagesetupdialog.cpp"
+ 
+ #endif // QT_NO_PRINTDIALOG
+--- a/src/gui/dialogs/qprintdialog_qws.cpp
++++ b/src/gui/dialogs/qprintdialog_qws.cpp
+@@ -561,7 +561,7 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qprintdialog.cpp"
++#include "kmoc_qprintdialog.cpp"
+ #include "qrc_qprintdialog.cpp"
+ 
+ #endif // QT_NO_PRINTDIALOG
+--- a/src/gui/dialogs/qprintdialog_unix.cpp
++++ b/src/gui/dialogs/qprintdialog_unix.cpp
+@@ -1301,7 +1301,7 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qprintdialog.cpp"
++#include "kmoc_qprintdialog.cpp"
+ #include "qprintdialog_unix.moc"
+ #include "qrc_qprintdialog.cpp"
+ 
+--- a/src/gui/dialogs/qprintdialog_win.cpp
++++ b/src/gui/dialogs/qprintdialog_win.cpp
+@@ -313,6 +313,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qprintdialog.cpp"
++#include "kmoc_qprintdialog.cpp"
+ 
+ #endif // QT_NO_PRINTDIALOG
+--- a/src/gui/dialogs/qprintpreviewdialog.cpp
++++ b/src/gui/dialogs/qprintpreviewdialog.cpp
+@@ -794,7 +794,7 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qprintpreviewdialog.cpp"
++#include "kmoc_qprintpreviewdialog.cpp"
+ #include "qprintpreviewdialog.moc"
+ 
+ #endif // QT_NO_PRINTPREVIEWDIALOG
+--- a/src/gui/dialogs/qprogressdialog.cpp
++++ b/src/gui/dialogs/qprogressdialog.cpp
+@@ -903,6 +903,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qprogressdialog.cpp"
++#include "kmoc_qprogressdialog.cpp"
+ 
+ #endif // QT_NO_PROGRESSDIALOG
+--- a/src/gui/dialogs/qwizard.cpp
++++ b/src/gui/dialogs/qwizard.cpp
+@@ -3960,6 +3960,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qwizard.cpp"
++#include "kmoc_qwizard.cpp"
+ 
+ #endif // QT_NO_WIZARD
+--- a/src/gui/embedded/qtransportauth_qws.cpp
++++ b/src/gui/embedded/qtransportauth_qws.cpp
+@@ -1558,6 +1558,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtransportauth_qws_p.cpp"
++#include "kmoc_qtransportauth_qws_p.cpp"
+ 
+ #endif // QT_NO_SXE
+--- a/src/gui/embedded/qwindowsystem_qws.cpp
++++ b/src/gui/embedded/qwindowsystem_qws.cpp
+@@ -4960,4 +4960,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qwindowsystem_qws.cpp"
++#include "kmoc_qwindowsystem_qws.cpp"
+--- a/src/gui/graphicsview/qgraphicsitem.cpp
++++ b/src/gui/graphicsview/qgraphicsitem.cpp
+@@ -11621,6 +11621,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qgraphicsitem.cpp"
++#include "kmoc_qgraphicsitem.cpp"
+ 
+ #endif // QT_NO_GRAPHICSVIEW
+--- a/src/gui/graphicsview/qgraphicsproxywidget.cpp
++++ b/src/gui/graphicsview/qgraphicsproxywidget.cpp
+@@ -1569,6 +1569,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qgraphicsproxywidget.cpp"
++#include "kmoc_qgraphicsproxywidget.cpp"
+ 
+ #endif //QT_NO_GRAPHICSVIEW
+--- a/src/gui/graphicsview/qgraphicsscene.cpp
++++ b/src/gui/graphicsview/qgraphicsscene.cpp
+@@ -6504,6 +6504,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qgraphicsscene.cpp"
++#include "kmoc_qgraphicsscene.cpp"
+ 
+ #endif // QT_NO_GRAPHICSVIEW
+--- a/src/gui/graphicsview/qgraphicsscenebsptreeindex.cpp
++++ b/src/gui/graphicsview/qgraphicsscenebsptreeindex.cpp
+@@ -713,7 +713,7 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qgraphicsscenebsptreeindex_p.cpp"
++#include "kmoc_qgraphicsscenebsptreeindex_p.cpp"
+ 
+ #endif  // QT_NO_GRAPHICSVIEW
+ 
+--- a/src/gui/graphicsview/qgraphicssceneindex.cpp
++++ b/src/gui/graphicsview/qgraphicssceneindex.cpp
+@@ -643,6 +643,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qgraphicssceneindex_p.cpp"
++#include "kmoc_qgraphicssceneindex_p.cpp"
+ 
+ #endif // QT_NO_GRAPHICSVIEW
+--- a/src/gui/graphicsview/qgraphicstransform.cpp
++++ b/src/gui/graphicsview/qgraphicstransform.cpp
+@@ -588,7 +588,7 @@
+     \sa QGraphicsRotation::axis
+ */
+ 
+-#include "moc_qgraphicstransform.cpp"
++#include "kmoc_qgraphicstransform.cpp"
+ 
+ KQT_END_NAMESPACE
+ #endif //QT_NO_GRAPHICSVIEW
+--- a/src/gui/graphicsview/qgraphicsview.cpp
++++ b/src/gui/graphicsview/qgraphicsview.cpp
+@@ -3875,6 +3875,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qgraphicsview.cpp"
++#include "kmoc_qgraphicsview.cpp"
+ 
+ #endif // QT_NO_GRAPHICSVIEW
+--- a/src/gui/graphicsview/qgraphicswidget_p.cpp
++++ b/src/gui/graphicsview/qgraphicswidget_p.cpp
+@@ -915,6 +915,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qgraphicswidget.cpp"
++#include "kmoc_qgraphicswidget.cpp"
+ 
+ #endif //QT_NO_GRAPHICSVIEW
+--- a/src/gui/image/qmovie.cpp
++++ b/src/gui/image/qmovie.cpp
+@@ -1084,6 +1084,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qmovie.cpp"
++#include "kmoc_qmovie.cpp"
+ 
+ #endif // QT_NO_MOVIE
+--- a/src/gui/itemviews/qabstractitemview.cpp
++++ b/src/gui/itemviews/qabstractitemview.cpp
+@@ -4280,6 +4280,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qabstractitemview.cpp"
++#include "kmoc_qabstractitemview.cpp"
+ 
+ #endif // QT_NO_ITEMVIEWS
+--- a/src/gui/itemviews/qabstractproxymodel.cpp
++++ b/src/gui/itemviews/qabstractproxymodel.cpp
+@@ -390,6 +390,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qabstractproxymodel.cpp"
++#include "kmoc_qabstractproxymodel.cpp"
+ 
+ #endif // QT_NO_PROXYMODEL
+--- a/src/gui/itemviews/qcolumnview.cpp
++++ b/src/gui/itemviews/qcolumnview.cpp
+@@ -1163,6 +1163,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qcolumnview.cpp"
++#include "kmoc_qcolumnview.cpp"
+ 
+ #endif // QT_NO_COLUMNVIEW
+--- a/src/gui/itemviews/qdatawidgetmapper.cpp
++++ b/src/gui/itemviews/qdatawidgetmapper.cpp
+@@ -844,6 +844,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qdatawidgetmapper.cpp"
++#include "kmoc_qdatawidgetmapper.cpp"
+ 
+ #endif // QT_NO_DATAWIDGETMAPPER
+--- a/src/gui/itemviews/qdirmodel.cpp
++++ b/src/gui/itemviews/qdirmodel.cpp
+@@ -1401,6 +1401,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qdirmodel.cpp"
++#include "kmoc_qdirmodel.cpp"
+ 
+ #endif // QT_NO_DIRMODEL
+--- a/src/gui/itemviews/qheaderview.cpp
++++ b/src/gui/itemviews/qheaderview.cpp
+@@ -3631,4 +3631,4 @@
+ 
+ #endif // QT_NO_ITEMVIEWS
+ 
+-#include "moc_qheaderview.cpp"
++#include "kmoc_qheaderview.cpp"
+--- a/src/gui/itemviews/qidentityproxymodel.cpp
++++ b/src/gui/itemviews/qidentityproxymodel.cpp
+@@ -579,6 +579,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qidentityproxymodel.cpp"
++#include "kmoc_qidentityproxymodel.cpp"
+ 
+ #endif // QT_NO_IDENTITYPROXYMODEL
+--- a/src/gui/itemviews/qitemdelegate.cpp
++++ b/src/gui/itemviews/qitemdelegate.cpp
+@@ -1336,6 +1336,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qitemdelegate.cpp"
++#include "kmoc_qitemdelegate.cpp"
+ 
+ #endif // QT_NO_ITEMVIEWS
+--- a/src/gui/itemviews/qitemselectionmodel.cpp
++++ b/src/gui/itemviews/qitemselectionmodel.cpp
+@@ -1617,6 +1617,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qitemselectionmodel.cpp"
++#include "kmoc_qitemselectionmodel.cpp"
+ 
+ #endif // QT_NO_ITEMVIEWS
+--- a/src/gui/itemviews/qlistwidget.cpp
++++ b/src/gui/itemviews/qlistwidget.cpp
+@@ -1909,6 +1909,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qlistwidget.cpp"
++#include "kmoc_qlistwidget.cpp"
+ 
+ #endif // QT_NO_LISTWIDGET
+--- a/src/gui/itemviews/qproxymodel.cpp
++++ b/src/gui/itemviews/qproxymodel.cpp
+@@ -542,6 +542,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qproxymodel.cpp"
++#include "kmoc_qproxymodel.cpp"
+ 
+ #endif // QT_NO_PROXYMODEL
+--- a/src/gui/itemviews/qsortfilterproxymodel.cpp
++++ b/src/gui/itemviews/qsortfilterproxymodel.cpp
+@@ -2555,6 +2555,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qsortfilterproxymodel.cpp"
++#include "kmoc_qsortfilterproxymodel.cpp"
+ 
+ #endif // QT_NO_SORTFILTERPROXYMODEL
+--- a/src/gui/itemviews/qstandarditemmodel.cpp
++++ b/src/gui/itemviews/qstandarditemmodel.cpp
+@@ -3110,6 +3110,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qstandarditemmodel.cpp"
++#include "kmoc_qstandarditemmodel.cpp"
+ 
+ #endif // QT_NO_STANDARDITEMMODEL
+--- a/src/gui/itemviews/qstyleditemdelegate.cpp
++++ b/src/gui/itemviews/qstyleditemdelegate.cpp
+@@ -760,6 +760,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qstyleditemdelegate.cpp"
++#include "kmoc_qstyleditemdelegate.cpp"
+ 
+ #endif // QT_NO_ITEMVIEWS
+--- a/src/gui/itemviews/qtableview.cpp
++++ b/src/gui/itemviews/qtableview.cpp
+@@ -3234,6 +3234,6 @@
+ 
+ #include "qtableview.moc"
+ 
+-#include "moc_qtableview.cpp"
++#include "kmoc_qtableview.cpp"
+ 
+ #endif // QT_NO_TABLEVIEW
+--- a/src/gui/itemviews/qtablewidget.cpp
++++ b/src/gui/itemviews/qtablewidget.cpp
+@@ -2680,6 +2680,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtablewidget.cpp"
++#include "kmoc_qtablewidget.cpp"
+ 
+ #endif // QT_NO_TABLEWIDGET
+--- a/src/gui/itemviews/qtreeview.cpp
++++ b/src/gui/itemviews/qtreeview.cpp
+@@ -3800,6 +3800,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtreeview.cpp"
++#include "kmoc_qtreeview.cpp"
+ 
+ #endif // QT_NO_TREEVIEW
+--- a/src/gui/itemviews/qtreewidget.cpp
++++ b/src/gui/itemviews/qtreewidget.cpp
+@@ -3456,6 +3456,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtreewidget.cpp"
++#include "kmoc_qtreewidget.cpp"
+ 
+ #endif // QT_NO_TREEWIDGET
+--- a/src/gui/kernel/qaction.cpp
++++ b/src/gui/kernel/qaction.cpp
+@@ -1515,6 +1515,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qaction.cpp"
++#include "kmoc_qaction.cpp"
+ 
+ #endif // QT_NO_ACTION
+--- a/src/gui/kernel/qactiongroup.cpp
++++ b/src/gui/kernel/qactiongroup.cpp
+@@ -417,6 +417,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qactiongroup.cpp"
++#include "kmoc_qactiongroup.cpp"
+ 
+ #endif // QT_NO_ACTION
+--- a/src/gui/kernel/qapplication.cpp
++++ b/src/gui/kernel/qapplication.cpp
+@@ -6205,4 +6205,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qapplication.cpp"
++#include "kmoc_qapplication.cpp"
+--- a/src/gui/kernel/qgesturemanager.cpp
++++ b/src/gui/kernel/qgesturemanager.cpp
+@@ -715,4 +715,4 @@
+ 
+ #endif // QT_NO_GESTURES
+ 
+-#include "moc_qgesturemanager_p.cpp"
++#include "kmoc_qgesturemanager_p.cpp"
+--- a/src/gui/kernel/qwidget.cpp
++++ b/src/gui/kernel/qwidget.cpp
+@@ -12803,5 +12803,5 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qwidget.cpp"
+-
++#include "kmoc_qwidget.cpp"
++
+--- a/src/gui/kernel/qwidgetaction.cpp
++++ b/src/gui/kernel/qwidgetaction.cpp
+@@ -282,6 +282,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qwidgetaction.cpp"
++#include "kmoc_qwidgetaction.cpp"
+ 
+ #endif // QT_NO_ACTION
+--- a/src/gui/styles/qstylesheetstyle.cpp
++++ b/src/gui/styles/qstylesheetstyle.cpp
+@@ -5901,6 +5901,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qstylesheetstyle_p.cpp"
++#include "kmoc_qstylesheetstyle_p.cpp"
+ 
+ #endif // QT_NO_STYLE_STYLESHEET
+--- a/src/gui/text/qabstracttextdocumentlayout.cpp
++++ b/src/gui/text/qabstracttextdocumentlayout.cpp
+@@ -620,4 +620,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qabstracttextdocumentlayout.cpp"
++#include "kmoc_qabstracttextdocumentlayout.cpp"
+--- a/src/gui/text/qsyntaxhighlighter.cpp
++++ b/src/gui/text/qsyntaxhighlighter.cpp
+@@ -660,6 +660,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qsyntaxhighlighter.cpp"
++#include "kmoc_qsyntaxhighlighter.cpp"
+ 
+ #endif // QT_NO_SYNTAXHIGHLIGHTER
+--- a/src/gui/text/qtextcontrol.cpp
++++ b/src/gui/text/qtextcontrol.cpp
+@@ -3172,6 +3172,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtextcontrol_p.cpp"
++#include "kmoc_qtextcontrol_p.cpp"
+ 
+ #endif // QT_NO_TEXTCONTROL
+--- a/src/gui/text/qtextdocumentlayout.cpp
++++ b/src/gui/text/qtextdocumentlayout.cpp
+@@ -3283,4 +3283,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtextdocumentlayout_p.cpp"
++#include "kmoc_qtextdocumentlayout_p.cpp"
+--- a/src/gui/util/qcompleter.cpp
++++ b/src/gui/util/qcompleter.cpp
+@@ -1830,6 +1830,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qcompleter.cpp"
++#include "kmoc_qcompleter.cpp"
+ 
+ #endif // QT_NO_COMPLETER
+--- a/src/gui/widgets/qabstractscrollarea.cpp
++++ b/src/gui/widgets/qabstractscrollarea.cpp
+@@ -1395,7 +1395,7 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qabstractscrollarea.cpp"
+-#include "moc_qabstractscrollarea_p.cpp"
++#include "kmoc_qabstractscrollarea.cpp"
++#include "kmoc_qabstractscrollarea_p.cpp"
+ 
+ #endif // QT_NO_SCROLLAREA
+--- a/src/gui/widgets/qabstractspinbox.cpp
++++ b/src/gui/widgets/qabstractspinbox.cpp
+@@ -2119,6 +2119,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qabstractspinbox.cpp"
++#include "kmoc_qabstractspinbox.cpp"
+ 
+ #endif // QT_NO_SPINBOX
+--- a/src/gui/widgets/qcalendarwidget.cpp
++++ b/src/gui/widgets/qcalendarwidget.cpp
+@@ -3099,6 +3099,6 @@
+ KQT_END_NAMESPACE
+ 
+ #include "qcalendarwidget.moc"
+-#include "moc_qcalendarwidget.cpp"
++#include "kmoc_qcalendarwidget.cpp"
+ 
+ #endif //QT_NO_CALENDARWIDGET
+--- a/src/gui/widgets/qcombobox.cpp
++++ b/src/gui/widgets/qcombobox.cpp
+@@ -3384,6 +3384,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qcombobox.cpp"
++#include "kmoc_qcombobox.cpp"
+ 
+ #endif // QT_NO_COMBOBOX
+--- a/src/gui/widgets/qdatetimeedit.cpp
++++ b/src/gui/widgets/qdatetimeedit.cpp
+@@ -2652,6 +2652,6 @@
+ }
+ 
+ KQT_END_NAMESPACE
+-#include "moc_qdatetimeedit.cpp"
++#include "kmoc_qdatetimeedit.cpp"
+ 
+ #endif // QT_NO_DATETIMEEDIT
+--- a/src/gui/widgets/qdialogbuttonbox.cpp
++++ b/src/gui/widgets/qdialogbuttonbox.cpp
+@@ -1283,4 +1283,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qdialogbuttonbox.cpp"
++#include "kmoc_qdialogbuttonbox.cpp"
+--- a/src/gui/widgets/qdockwidget.cpp
++++ b/src/gui/widgets/qdockwidget.cpp
+@@ -1624,6 +1624,6 @@
+ KQT_END_NAMESPACE
+ 
+ #include "qdockwidget.moc"
+-#include "moc_qdockwidget.cpp"
++#include "kmoc_qdockwidget.cpp"
+ 
+ #endif // QT_NO_DOCKWIDGET
+--- a/src/gui/widgets/qfontcombobox.cpp
++++ b/src/gui/widgets/qfontcombobox.cpp
+@@ -480,6 +480,6 @@
+ KQT_END_NAMESPACE
+ 
+ #include "qfontcombobox.moc"
+-#include "moc_qfontcombobox.cpp"
++#include "kmoc_qfontcombobox.cpp"
+ 
+ #endif // QT_NO_FONTCOMBOBOX
+--- a/src/gui/widgets/qgroupbox.cpp
++++ b/src/gui/widgets/qgroupbox.cpp
+@@ -783,6 +783,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qgroupbox.cpp"
++#include "kmoc_qgroupbox.cpp"
+ 
+ #endif //QT_NO_GROUPBOX
+--- a/src/gui/widgets/qlabel.cpp
++++ b/src/gui/widgets/qlabel.cpp
+@@ -1739,4 +1739,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qlabel.cpp"
++#include "kmoc_qlabel.cpp"
+--- a/src/gui/widgets/qlineedit.cpp
++++ b/src/gui/widgets/qlineedit.cpp
+@@ -2366,6 +2366,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qlineedit.cpp"
++#include "kmoc_qlineedit.cpp"
+ 
+ #endif // QT_NO_LINEEDIT
+--- a/src/gui/widgets/qmdiarea.cpp
++++ b/src/gui/widgets/qmdiarea.cpp
+@@ -2676,6 +2676,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qmdiarea.cpp"
++#include "kmoc_qmdiarea.cpp"
+ 
+ #endif // QT_NO_MDIAREA
+--- a/src/gui/widgets/qmdisubwindow.cpp
++++ b/src/gui/widgets/qmdisubwindow.cpp
+@@ -3547,7 +3547,7 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qmdisubwindow.cpp"
++#include "kmoc_qmdisubwindow.cpp"
+ #include "qmdisubwindow.moc"
+ 
+ #endif //QT_NO_MDIAREA
+--- a/src/gui/widgets/qmenu.cpp
++++ b/src/gui/widgets/qmenu.cpp
+@@ -3593,7 +3593,7 @@
+ KQT_END_NAMESPACE
+ 
+ // for private slots
+-#include "moc_qmenu.cpp"
++#include "kmoc_qmenu.cpp"
+ #include "qmenu.moc"
+ 
+ #endif // QT_NO_MENU
+--- a/src/gui/widgets/qplaintextedit.cpp
++++ b/src/gui/widgets/qplaintextedit.cpp
+@@ -3002,7 +3002,7 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qplaintextedit.cpp"
+-#include "moc_qplaintextedit_p.cpp"
++#include "kmoc_qplaintextedit.cpp"
++#include "kmoc_qplaintextedit_p.cpp"
+ 
+ #endif // QT_NO_TEXTEDIT
+--- a/src/gui/widgets/qprintpreviewwidget.cpp
++++ b/src/gui/widgets/qprintpreviewwidget.cpp
+@@ -838,7 +838,7 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qprintpreviewwidget.cpp"
++#include "kmoc_qprintpreviewwidget.cpp"
+ #include "qprintpreviewwidget.moc"
+ 
+ #endif // QT_NO_PRINTPREVIEWWIDGET
+--- a/src/gui/widgets/qpushbutton.cpp
++++ b/src/gui/widgets/qpushbutton.cpp
+@@ -781,4 +781,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qpushbutton.cpp"
++#include "kmoc_qpushbutton.cpp"
+--- a/src/gui/widgets/qsizegrip.cpp
++++ b/src/gui/widgets/qsizegrip.cpp
+@@ -565,6 +565,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qsizegrip.cpp"
++#include "kmoc_qsizegrip.cpp"
+ 
+ #endif //QT_NO_SIZEGRIP
+--- a/src/gui/widgets/qtabbar.cpp
++++ b/src/gui/widgets/qtabbar.cpp
+@@ -2373,6 +2373,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtabbar.cpp"
++#include "kmoc_qtabbar.cpp"
+ 
+ #endif // QT_NO_TABBAR
+--- a/src/gui/widgets/qtabwidget.cpp
++++ b/src/gui/widgets/qtabwidget.cpp
+@@ -1512,6 +1512,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtabwidget.cpp"
++#include "kmoc_qtabwidget.cpp"
+ 
+ #endif //QT_NO_TABWIDGET
+--- a/src/gui/widgets/qtextbrowser.cpp
++++ b/src/gui/widgets/qtextbrowser.cpp
+@@ -1271,6 +1271,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtextbrowser.cpp"
++#include "kmoc_qtextbrowser.cpp"
+ 
+ #endif // QT_NO_TEXTBROWSER
+--- a/src/gui/widgets/qtextedit.cpp
++++ b/src/gui/widgets/qtextedit.cpp
+@@ -2809,4 +2809,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtextedit.cpp"
++#include "kmoc_qtextedit.cpp"
+--- a/src/gui/widgets/qtoolbar.cpp
++++ b/src/gui/widgets/qtoolbar.cpp
+@@ -1344,6 +1344,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtoolbar.cpp"
++#include "kmoc_qtoolbar.cpp"
+ 
+ #endif // QT_NO_TOOLBAR
+--- a/src/gui/widgets/qtoolbox.cpp
++++ b/src/gui/widgets/qtoolbox.cpp
+@@ -816,7 +816,7 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtoolbox.cpp"
++#include "kmoc_qtoolbox.cpp"
+ #include "qtoolbox.moc"
+ 
+ #endif //QT_NO_TOOLBOX
+--- a/src/gui/widgets/qtoolbutton.cpp
++++ b/src/gui/widgets/qtoolbutton.cpp
+@@ -1263,6 +1263,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtoolbutton.cpp"
+-
+-#endif
++#include "kmoc_qtoolbutton.cpp"
++
++#endif
+--- a/src/gui/widgets/qworkspace.cpp
++++ b/src/gui/widgets/qworkspace.cpp
+@@ -3369,7 +3369,7 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qworkspace.cpp"
++#include "kmoc_qworkspace.cpp"
+ 
+ #include "qworkspace.moc"
+ 
+--- a/src/network/access/qftp.cpp
++++ b/src/network/access/qftp.cpp
+@@ -2476,6 +2476,6 @@
+ 
+ #include "qftp.moc"
+ 
+-#include "moc_qftp.cpp"
++#include "kmoc_qftp.cpp"
+ 
+ #endif // QT_NO_FTP
+--- a/src/network/access/qhttp.cpp
++++ b/src/network/access/qhttp.cpp
+@@ -3150,6 +3150,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qhttp.cpp"
++#include "kmoc_qhttp.cpp"
+ 
+ #endif
+--- a/src/network/access/qhttpnetworkconnection.cpp
++++ b/src/network/access/qhttpnetworkconnection.cpp
+@@ -1047,6 +1047,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qhttpnetworkconnection_p.cpp"
++#include "kmoc_qhttpnetworkconnection_p.cpp"
+ 
+ #endif // QT_NO_HTTP
+--- a/src/network/access/qhttpnetworkconnectionchannel.cpp
++++ b/src/network/access/qhttpnetworkconnectionchannel.cpp
+@@ -1239,6 +1239,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qhttpnetworkconnectionchannel_p.cpp"
++#include "kmoc_qhttpnetworkconnectionchannel_p.cpp"
+ 
+ #endif // QT_NO_HTTP
+--- a/src/network/access/qnetworkaccessmanager.cpp
++++ b/src/network/access/qnetworkaccessmanager.cpp
+@@ -1324,4 +1324,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qnetworkaccessmanager.cpp"
++#include "kmoc_qnetworkaccessmanager.cpp"
+--- a/src/network/access/qnetworkreplydataimpl.cpp
++++ b/src/network/access/qnetworkreplydataimpl.cpp
+@@ -144,5 +144,5 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qnetworkreplydataimpl_p.cpp"
++#include "kmoc_qnetworkreplydataimpl_p.cpp"
+ 
+--- a/src/network/access/qnetworkreplyfileimpl.cpp
++++ b/src/network/access/qnetworkreplyfileimpl.cpp
+@@ -191,5 +191,5 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qnetworkreplyfileimpl_p.cpp"
++#include "kmoc_qnetworkreplyfileimpl_p.cpp"
+ 
+--- a/src/network/access/qnetworkreplyimpl.cpp
++++ b/src/network/access/qnetworkreplyimpl.cpp
+@@ -1131,5 +1131,5 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qnetworkreplyimpl_p.cpp"
+-
++#include "kmoc_qnetworkreplyimpl_p.cpp"
++
+--- a/src/network/bearer/qbearerengine.cpp
++++ b/src/network/bearer/qbearerengine.cpp
+@@ -115,7 +115,7 @@
+     return false;
+ }
+ 
+-#include "moc_qbearerengine_p.cpp"
++#include "kmoc_qbearerengine_p.cpp"
+ 
+ #endif // QT_NO_BEARERMANAGEMENT
+ 
+--- a/src/network/bearer/qnetworkconfigmanager.cpp
++++ b/src/network/bearer/qnetworkconfigmanager.cpp
+@@ -376,7 +376,7 @@
+         priv->performAsyncConfigurationUpdate();
+ }
+ 
+-#include "moc_qnetworkconfigmanager.cpp"
++#include "kmoc_qnetworkconfigmanager.cpp"
+ 
+ KQT_END_NAMESPACE
+ 
+--- a/src/network/bearer/qnetworksession.cpp
++++ b/src/network/bearer/qnetworksession.cpp
+@@ -745,7 +745,7 @@
+ 
+ #endif
+ 
+-#include "moc_qnetworksession.cpp"
++#include "kmoc_qnetworksession.cpp"
+ 
+ KQT_END_NAMESPACE
+ 
+--- a/src/network/socket/qabstractsocket.cpp
++++ b/src/network/socket/qabstractsocket.cpp
+@@ -2914,4 +2914,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qabstractsocket.cpp"
++#include "kmoc_qabstractsocket.cpp"
+--- a/src/network/socket/qlocalserver.cpp
++++ b/src/network/socket/qlocalserver.cpp
+@@ -397,5 +397,5 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qlocalserver.cpp"
+-
++#include "kmoc_qlocalserver.cpp"
++
+--- a/src/network/socket/qlocalsocket.cpp
++++ b/src/network/socket/qlocalsocket.cpp
+@@ -504,4 +504,4 @@
+ 
+ #endif
+ 
+-#include "moc_qlocalsocket.cpp"
++#include "kmoc_qlocalsocket.cpp"
+--- a/src/network/socket/qtcpserver.cpp
++++ b/src/network/socket/qtcpserver.cpp
+@@ -692,5 +692,5 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtcpserver.cpp"
+-
++#include "kmoc_qtcpserver.cpp"
++
+--- a/src/network/ssl/qsslsocket.cpp
++++ b/src/network/ssl/qsslsocket.cpp
+@@ -2337,6 +2337,6 @@
+ 
+ // For private slots
+ #define d d_ptr
+-#include "moc_qsslsocket.cpp"
++#include "kmoc_qsslsocket.cpp"
+ 
+ #endif // QT_NO_OPENSSL
+--- a/src/plugins/platforms/blackberry/qbbscreeneventhandler.cpp
++++ b/src/plugins/platforms/blackberry/qbbscreeneventhandler.cpp
+@@ -576,6 +576,6 @@
+     }
+ }
+ 
+-#include "moc_qbbscreeneventhandler.cpp"
++#include "kmoc_qbbscreeneventhandler.cpp"
+ 
+ KQT_END_NAMESPACE
+--- a/src/qt3support/dialogs/q3filedialog.cpp
++++ b/src/qt3support/dialogs/q3filedialog.cpp
+@@ -6061,7 +6061,7 @@
+    
+ KQT_END_NAMESPACE
+ 
+-#include "moc_q3filedialog.cpp"
++#include "kmoc_q3filedialog.cpp"
+ #include "q3filedialog.moc"
+ 
+ #endif
+--- a/src/qt3support/network/q3networkprotocol.cpp
++++ b/src/qt3support/network/q3networkprotocol.cpp
+@@ -1204,6 +1204,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_q3networkprotocol.cpp"
++#include "kmoc_q3networkprotocol.cpp"
+ 
+ #endif
+--- a/src/qt3support/network/q3urloperator.cpp
++++ b/src/qt3support/network/q3urloperator.cpp
+@@ -1207,6 +1207,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_q3urloperator.cpp"
++#include "kmoc_q3urloperator.cpp"
+ 
+ #endif // QT_NO_NETWORKPROTOCOL
+--- a/src/script/api/qscriptengine.cpp
++++ b/src/script/api/qscriptengine.cpp
+@@ -4206,7 +4206,7 @@
+ */
+ 
+ KQT_BEGIN_INCLUDE_NAMESPACE
+-#include "moc_qscriptengine.cpp"
++#include "kmoc_qscriptengine.cpp"
+ KQT_END_INCLUDE_NAMESPACE
+ 
+ #endif // QT_NO_QOBJECT
+--- a/src/script/bridge/qscriptqobject.cpp
++++ b/src/script/bridge/qscriptqobject.cpp
+@@ -2319,5 +2319,5 @@
+     ASSERT_CLASS_FITS_IN_CELL(KQScript::KQtFunction);
+ }
+ 
+-#include "moc_qscriptqobject_p.cpp"
+-
++#include "kmoc_qscriptqobject_p.cpp"
++
+--- a/src/scripttools/debugging/qscriptbreakpointswidget.cpp
++++ b/src/scripttools/debugging/qscriptbreakpointswidget.cpp
+@@ -386,4 +386,4 @@
+ 
+ #include "qscriptbreakpointswidget.moc"
+ 
+-#include "moc_qscriptbreakpointswidget_p.cpp"
++#include "kmoc_qscriptbreakpointswidget_p.cpp"
+--- a/src/scripttools/debugging/qscriptdebugger.cpp
++++ b/src/scripttools/debugging/qscriptdebugger.cpp
+@@ -1989,4 +1989,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qscriptdebugger_p.cpp"
++#include "kmoc_qscriptdebugger_p.cpp"
+--- a/src/scripttools/debugging/qscriptdebuggercodefinderwidget.cpp
++++ b/src/scripttools/debugging/qscriptdebuggercodefinderwidget.cpp
+@@ -246,4 +246,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qscriptdebuggercodefinderwidget_p.cpp"
++#include "kmoc_qscriptdebuggercodefinderwidget_p.cpp"
+--- a/src/scripttools/debugging/qscriptdebuggercodeview.cpp
++++ b/src/scripttools/debugging/qscriptdebuggercodeview.cpp
+@@ -257,4 +257,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qscriptdebuggercodeview_p.cpp"
++#include "kmoc_qscriptdebuggercodeview_p.cpp"
+--- a/src/scripttools/debugging/qscriptdebuggercodewidget.cpp
++++ b/src/scripttools/debugging/qscriptdebuggercodewidget.cpp
+@@ -302,4 +302,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qscriptdebuggercodewidget_p.cpp"
++#include "kmoc_qscriptdebuggercodewidget_p.cpp"
+--- a/src/scripttools/debugging/qscriptdebuggerconsolewidget.cpp
++++ b/src/scripttools/debugging/qscriptdebuggerconsolewidget.cpp
+@@ -441,4 +441,4 @@
+ 
+ #include "qscriptdebuggerconsolewidget.moc"
+ 
+-#include "moc_qscriptdebuggerconsolewidget_p.cpp"
++#include "kmoc_qscriptdebuggerconsolewidget_p.cpp"
+--- a/src/scripttools/debugging/qscriptdebuggerlocalswidget.cpp
++++ b/src/scripttools/debugging/qscriptdebuggerlocalswidget.cpp
+@@ -421,4 +421,4 @@
+ 
+ #include "qscriptdebuggerlocalswidget.moc"
+ 
+-#include "moc_qscriptdebuggerlocalswidget_p.cpp"
++#include "kmoc_qscriptdebuggerlocalswidget_p.cpp"
+--- a/src/scripttools/debugging/qscriptdebuggerscriptswidget.cpp
++++ b/src/scripttools/debugging/qscriptdebuggerscriptswidget.cpp
+@@ -151,4 +151,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qscriptdebuggerscriptswidget_p.cpp"
++#include "kmoc_qscriptdebuggerscriptswidget_p.cpp"
+--- a/src/scripttools/debugging/qscriptdebuggerstackwidget.cpp
++++ b/src/scripttools/debugging/qscriptdebuggerstackwidget.cpp
+@@ -139,4 +139,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qscriptdebuggerstackwidget_p.cpp"
++#include "kmoc_qscriptdebuggerstackwidget_p.cpp"
+--- a/src/scripttools/debugging/qscriptenginedebugger.cpp
++++ b/src/scripttools/debugging/qscriptenginedebugger.cpp
+@@ -664,4 +664,4 @@
+ 
+ #include "qscriptenginedebugger.moc"
+ 
+-#include "moc_qscriptenginedebugger.cpp"
++#include "kmoc_qscriptenginedebugger.cpp"
+--- a/src/svg/qgraphicssvgitem.cpp
++++ b/src/svg/qgraphicssvgitem.cpp
+@@ -386,6 +386,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qgraphicssvgitem.cpp"
++#include "kmoc_qgraphicssvgitem.cpp"
+ 
+ #endif // QT_NO_GRAPHICSSVGITEM
+--- a/src/svg/qsvgrenderer.cpp
++++ b/src/svg/qsvgrenderer.cpp
+@@ -496,6 +496,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qsvgrenderer.cpp"
++#include "kmoc_qsvgrenderer.cpp"
+ 
+ #endif // QT_NO_SVGRENDERER
+--- a/src/tools/kmoc/generator.h
++++ b/src/tools/kmoc/generator.h
+@@ -42,7 +42,7 @@
+ #ifndef GENERATOR_H
+ #define GENERATOR_H
+ 
+-#include "moc.h"
++#include "kmoc.h"
+ 
+ KQT_BEGIN_NAMESPACE
+ 
+--- a/src/tools/kmoc/kmoc.cpp
++++ b/src/tools/kmoc/kmoc.cpp
+@@ -39,7 +39,7 @@
+ **
+ ****************************************************************************/
+ 
+-#include "moc.h"
++#include "kmoc.h"
+ #include "generator.h"
+ #include "qdatetime.h"
+ #include "utils.h"
+--- a/src/tools/kmoc/main.cpp
++++ b/src/tools/kmoc/main.cpp
+@@ -40,7 +40,7 @@
+ ****************************************************************************/
+ 
+ #include "preprocessor.h"
+-#include "moc.h"
++#include "kmoc.h"
+ #include "outputrevision.h"
+ #include "../../corelib/global/qconfig.cpp"
+ #include <KQFile>
+--- a/tools/designer/src/components/formeditor/brushmanagerproxy.cpp
++++ b/tools/designer/src/components/formeditor/brushmanagerproxy.cpp
+@@ -300,4 +300,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_brushmanagerproxy.cpp"
++#include "kmoc_brushmanagerproxy.cpp"
+--- a/tools/designer/src/lib/shared/iconselector.cpp
++++ b/tools/designer/src/lib/shared/iconselector.cpp
+@@ -652,4 +652,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_iconselector_p.cpp"
++#include "kmoc_iconselector_p.cpp"
+--- a/tools/designer/src/lib/shared/qtresourceeditordialog.cpp
++++ b/tools/designer/src/lib/shared/qtresourceeditordialog.cpp
+@@ -2219,5 +2219,5 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtresourceeditordialog_p.cpp"
++#include "kmoc_qtresourceeditordialog_p.cpp"
+ #include "qtresourceeditordialog.moc"
+--- a/tools/designer/src/lib/shared/qtresourcemodel.cpp
++++ b/tools/designer/src/lib/shared/qtresourcemodel.cpp
+@@ -647,4 +647,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtresourcemodel_p.cpp"
++#include "kmoc_qtresourcemodel_p.cpp"
+--- a/tools/designer/src/lib/shared/qtresourceview.cpp
++++ b/tools/designer/src/lib/shared/qtresourceview.cpp
+@@ -903,4 +903,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtresourceview_p.cpp"
++#include "kmoc_qtresourceview_p.cpp"
+--- a/tools/shared/qtgradienteditor/qtcolorbutton.cpp
++++ b/tools/shared/qtgradienteditor/qtcolorbutton.cpp
+@@ -269,4 +269,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtcolorbutton.cpp"
++#include "kmoc_qtcolorbutton.cpp"
+--- a/tools/shared/qtgradienteditor/qtgradientdialog.cpp
++++ b/tools/shared/qtgradienteditor/qtgradientdialog.cpp
+@@ -350,4 +350,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtgradientdialog.cpp"
++#include "kmoc_qtgradientdialog.cpp"
+--- a/tools/shared/qtgradienteditor/qtgradienteditor.cpp
++++ b/tools/shared/qtgradienteditor/qtgradienteditor.cpp
+@@ -949,4 +949,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtgradienteditor.cpp"
++#include "kmoc_qtgradienteditor.cpp"
+--- a/tools/shared/qtgradienteditor/qtgradientstopscontroller.cpp
++++ b/tools/shared/qtgradienteditor/qtgradientstopscontroller.cpp
+@@ -721,4 +721,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtgradientstopscontroller.cpp"
++#include "kmoc_qtgradientstopscontroller.cpp"
+--- a/tools/shared/qtgradienteditor/qtgradientstopswidget.cpp
++++ b/tools/shared/qtgradienteditor/qtgradientstopswidget.cpp
+@@ -1150,4 +1150,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtgradientstopswidget.cpp"
++#include "kmoc_qtgradientstopswidget.cpp"
+--- a/tools/shared/qtpropertybrowser/qtbuttonpropertybrowser.cpp
++++ b/tools/shared/qtpropertybrowser/qtbuttonpropertybrowser.cpp
+@@ -621,4 +621,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtbuttonpropertybrowser.cpp"
++#include "kmoc_qtbuttonpropertybrowser.cpp"
+--- a/tools/shared/qtpropertybrowser/qteditorfactory.cpp
++++ b/tools/shared/qtpropertybrowser/qteditorfactory.cpp
+@@ -2556,5 +2556,5 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qteditorfactory.cpp"
++#include "kmoc_qteditorfactory.cpp"
+ #include "qteditorfactory.moc"
+--- a/tools/shared/qtpropertybrowser/qtgroupboxpropertybrowser.cpp
++++ b/tools/shared/qtpropertybrowser/qtgroupboxpropertybrowser.cpp
+@@ -523,4 +523,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtgroupboxpropertybrowser.cpp"
++#include "kmoc_qtgroupboxpropertybrowser.cpp"
+--- a/tools/shared/qtpropertybrowser/qtpropertybrowser.cpp
++++ b/tools/shared/qtpropertybrowser/qtpropertybrowser.cpp
+@@ -1949,4 +1949,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtpropertybrowser.cpp"
++#include "kmoc_qtpropertybrowser.cpp"
+--- a/tools/shared/qtpropertybrowser/qtpropertymanager.cpp
++++ b/tools/shared/qtpropertybrowser/qtpropertymanager.cpp
+@@ -6447,5 +6447,5 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtpropertymanager.cpp"
++#include "kmoc_qtpropertymanager.cpp"
+ #include "qtpropertymanager.moc"
+--- a/tools/shared/qtpropertybrowser/qttreepropertybrowser.cpp
++++ b/tools/shared/qtpropertybrowser/qttreepropertybrowser.cpp
+@@ -1038,5 +1038,5 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qttreepropertybrowser.cpp"
++#include "kmoc_qttreepropertybrowser.cpp"
+ #include "qttreepropertybrowser.moc"
+--- a/tools/shared/qtpropertybrowser/qtvariantproperty.cpp
++++ b/tools/shared/qtpropertybrowser/qtvariantproperty.cpp
+@@ -2265,4 +2265,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qtvariantproperty.cpp"
++#include "kmoc_qtvariantproperty.cpp"
+--- a/tools/shared/qttoolbardialog/qttoolbardialog.cpp
++++ b/tools/shared/qttoolbardialog/qttoolbardialog.cpp
+@@ -1867,5 +1867,5 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include "moc_qttoolbardialog.cpp"
++#include "kmoc_qttoolbardialog.cpp"
+ #include "qttoolbardialog.moc"
+--- a/src/gui/widgets/qmenubar.cpp
++++ b/src/gui/widgets/qmenubar.cpp
+@@ -2634,6 +2634,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <kmocqmenubar.cpp>
++#include <kmoc_qmenubar.cpp>
+ 
+ #endif // QT_NO_MENUBAR
+--- a/src/gui/kernel/qgesture.cpp
++++ b/src/gui/kernel/qgesture.cpp
+@@ -802,6 +802,6 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <kmocqgesture.cpp>
++#include <kmoc_qgesture.cpp>
+ 
+ #endif // QT_NO_GESTURES
+--- a/src/declarative/qml/qdeclarativeexpression.cpp
++++ b/src/declarative/qml/qdeclarativeexpression.cpp
+@@ -872,4 +872,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <kmocqdeclarativeexpression.cpp>
++#include <kmoc_qdeclarativeexpression.cpp>
+--- a/src/declarative/util/qdeclarativestateoperations.cpp
++++ b/src/declarative/util/qdeclarativestateoperations.cpp
+@@ -1588,7 +1588,7 @@
+ }
+ 
+ #include <qdeclarativestateoperations.kmoc>
+-#include <kmocqdeclarativestateoperations_p.cpp>
++#include <kmoc_qdeclarativestateoperations_p.cpp>
+ 
+ KQT_END_NAMESPACE
+ 
+--- a/src/declarative/graphicsitems/qdeclarativeitem.cpp
++++ b/src/declarative/graphicsitems/qdeclarativeitem.cpp
+@@ -3793,4 +3793,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <kmocqdeclarativeitem.cpp>
++#include <kmoc_qdeclarativeitem.cpp>
+--- a/src/declarative/graphicsitems/qdeclarativeanchors.cpp
++++ b/src/declarative/graphicsitems/qdeclarativeanchors.cpp
+@@ -1161,5 +1161,5 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <kmocqdeclarativeanchors_p.cpp>
++#include <kmoc_qdeclarativeanchors_p.cpp>
+ 
+--- a/src/declarative/graphicsitems/qdeclarativeloader.cpp
++++ b/src/declarative/graphicsitems/qdeclarativeloader.cpp
+@@ -592,6 +592,6 @@
+     return KQDeclarativeItem::eventFilter(watched, e);
+ }
+ 
+-#include <kmocqdeclarativeloader_p.cpp>
++#include <kmoc_qdeclarativeloader_p.cpp>
+ 
+ KQT_END_NAMESPACE
+--- a/src/declarative/graphicsitems/qdeclarativegraphicswidget.cpp
++++ b/src/declarative/graphicsitems/qdeclarativegraphicswidget.cpp
+@@ -122,4 +122,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <kmocqdeclarativegraphicswidget_p.cpp>
++#include <kmoc_qdeclarativegraphicswidget_p.cpp>

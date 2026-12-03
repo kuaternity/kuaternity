@@ -1,0 +1,46 @@
+# Maintainer: Kuaternity Build <builder@kuaternity.local>
+pkgname=kuaternity-konsole
+pkgver=4.14.3
+pkgrel=1
+pkgdesc="Kuaternity KDE 4 terminal emulator (Konsole + konsolepart) built against isolated Kqt (KQt4)"
+arch=('x86_64')
+url="https://download.kde.org/Attic/4.14.3/src/"
+license=('LGPL' 'GPL')
+depends=('kuaternity-kdelibs' 'kuaternity-kqt' 'kuaternity-phonon' 'kuaternity-kactivities' 'kuaternity-kde-runtime')
+makedepends=('cmake' 'python' 'pkgconf')
+options=(strip !libtool !staticlibs !debug)
+
+MAKEFLAGS="-j12"
+
+source=("konsole-4.14.3.tar.xz")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$srcdir/konsole-4.14.3"
+  python3 "$startdir/../../scripts/rename_kqt.py" "$PWD" || true
+  for patchfile in "$startdir"/patches/*.patch; do
+    [ -e "$patchfile" ] || continue
+    msg2 "Applying $(basename $patchfile)"
+    patch -p1 --forward -i "$patchfile"
+  done
+}
+
+build() {
+  cd "$srcdir/konsole-4.14.3"
+  mkdir -p build && cd build
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
+    -DCMAKE_PREFIX_PATH=/opt/kuaternity \
+    -DKQ_WS_X11=TRUE \
+    -DX11_FOUND=TRUE \
+    -DCMAKE_CXX_FLAGS="-march=x86-64-v2 -O2 -std=gnu++17" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DKDE4_ENABLE_FINAL=OFF \
+    -DKDE4_BUILD_TESTS=OFF
+  make -j12
+}
+
+package() {
+  cd "$srcdir/konsole-4.14.3/build"
+  make DESTDIR="$pkgdir" install
+}

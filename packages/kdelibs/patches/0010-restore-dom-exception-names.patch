@@ -1,0 +1,24 @@
+--- a/khtml/dom/dom_exception.h
++++ b/khtml/dom/dom_exception.h
+@@ -91,7 +91,7 @@
+         NETWORK_ERR  = 19, ///< @since 4.5.2
+         ABORT_ERR    = 20, ///< @since 4.5.2
+         URL_MISMATCH_ERR   = 21, ///< @since 4.5.2
+-        KQUOTA_EXCEEDED_ERR = 22, ///< @since 4.5.2
++        QUOTA_EXCEEDED_ERR = 22, ///< @since 4.5.2
+         TIMEOUT_ERR        = 23, ///< @since 4.5.2
+         NOT_READABLE_ERR   = 24, ///< @since 4.5.2
+         DATA_CLONE_ERR     = 25, ///< @since 4.5.2
+--- a/khtml/dom/dom_node.cpp
++++ b/khtml/dom/dom_node.cpp
+@@ -536,8 +536,8 @@
+         return DOMString( "ABORT_ERR" );
+     case URL_MISMATCH_ERR:
+         return DOMString( "URL_MISMATCH_ERR" );
+-    case KQUOTA_EXCEEDED_ERR:
+-        return DOMString( "KQUOTA_EXCEEDED_ERR" );
++    case QUOTA_EXCEEDED_ERR:
++        return DOMString( "QUOTA_EXCEEDED_ERR" );
+     case TIMEOUT_ERR:
+         return DOMString( "TIMEOUT_ERR" );
+     case NOT_READABLE_ERR:

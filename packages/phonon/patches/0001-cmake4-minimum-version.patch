@@ -1,0 +1,13 @@
+# CMake 4.5 rejects cmake_minimum_required < 3.5; move project() after it.
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,6 +1,7 @@
++cmake_minimum_required(VERSION 3.10 FATAL_ERROR)
++cmake_policy(VERSION 3.10)
++
+ project(Phonon)
+-
+-cmake_minimum_required(VERSION 2.8.9 FATAL_ERROR)
+ add_definitions(-DPHONON_BUILD_WITH_CMAKE)
+ 
+ option(PHONON_ASSERT_STATES "Enable code to assert backend state transitions" ON)

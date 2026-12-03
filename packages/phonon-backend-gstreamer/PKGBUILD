@@ -1,0 +1,67 @@
+# Maintainer: Kuaternity Build <builder@kuaternity.local>
+pkgname=kuaternity-phonon-backend-gstreamer
+pkgver=4.8.0
+pkgrel=1
+pkgdesc="Kuaternity Phonon GStreamer backend engine (Qt4/KQt4 audio for knotify4, Ark and Gwenview)"
+arch=('x86_64')
+url="https://download.kde.org/Attic/stable/phonon/phonon-backend-gstreamer/4.8.0/"
+license=('LGPL')
+depends=('kuaternity-phonon' 'kuaternity-kdelibs' 'kuaternity-kqt' 'gstreamer')
+makedepends=('cmake' 'python' 'pkgconf')
+options=(strip !libtool !staticlibs !debug)
+
+MAKEFLAGS="-j12"
+
+# 4.8.0 is the last Qt4 Phonon-gstreamer backend (4.9 moved to Qt5), so it is
+# the one that works with the isolated Phonon 4.9.1 built from kqt.
+source=("phonon-backend-gstreamer-4.8.0.tar.xz")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$srcdir/phonon-backend-gstreamer-4.8.0"
+
+  python3 "$startdir/../../scripts/rename_kqt.py" "$PWD" || true
+
+  # CMake 4.5 refuses a < 3.5 minimum, and two of the subdirectories carry none
+  # at all.  Deterministic inline fix (this package has no patches/ directory).
+  python3 - <<'PYEOF'
+import re
+from pathlib import Path
+root = Path(".")
+for p in list(root.rglob("CMakeLists.txt")):
+    t = p.read_text()
+    if "cmake_minimum_required" in t:
+        t = re.sub(r"cmake_minimum_required\s*\(\s*VERSION\s+2\.[0-9]+(?:\.[0-9]+)?(?:\s+FATAL_ERROR)?\s*\)",
+                   "cmake_minimum_required(VERSION 3.10)", t)
+    else:
+        t = "cmake_minimum_required(VERSION 3.10)\n\n" + t
+    p.write_text(t)
+print("cmake minimum versions normalised")
+PYEOF
+}
+
+build() {
+  cd "$srcdir/phonon-backend-gstreamer-4.8.0"
+  mkdir -p build && cd build
+
+  # PHONON_BUILD_PHONON4QT5 is deliberately OFF: the kdelibs-built Phonon 4.9.1
+  # is a Qt4 library linked against the isolated Kqt.  Phonon_DIR points the
+  # lookup at the real config package (/opt/kuaternity/lib/cmake/phonon), which
+  # sets PHONON_VERSION - otherwise the legacy FindPhononInternal.cmake that
+  # kdelibs puts on CMAKE_MODULE_PATH wins and leaves PHONON_VERSION empty.
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
+    -DCMAKE_PREFIX_PATH=/opt/kuaternity \
+    -DKQ_WS_X11=TRUE \
+    -DCMAKE_CXX_FLAGS="-march=x86-64-v2 -O2 -std=gnu++17" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DKDE4_BUILD_TESTS=OFF \
+    -DPHONON_BUILD_PHONON4QT5=OFF \
+    -DPhonon_DIR=/opt/kuaternity/lib/cmake/phonon
+  make -j12
+}
+
+package() {
+  cd "$srcdir/phonon-backend-gstreamer-4.8.0/build"
+  make DESTDIR="$pkgdir" install
+}

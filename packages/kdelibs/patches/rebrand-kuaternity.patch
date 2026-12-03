@@ -1,0 +1,65 @@
+--- a/kdeui/dialogs/kaboutkdedialog_p.cpp
++++ b/kdeui/dialogs/kaboutkdedialog_p.cpp
+@@ -39,11 +39,11 @@
+   : KDialog(parent),
+     d( 0 )
+ {
+-    setPlainCaption(i18n("About KDE"));
++    setPlainCaption(i18n("About Kuaternity"));
+     setButtons(KDialog::Close);
+ 
+     KTitleWidget *titleWidget = new KTitleWidget(this);
+-    titleWidget->setText(i18n("<html><font size=\"5\">KDE - Be Free!</font><br /><b>Platform Version %1</b></html>",
++    titleWidget->setText(i18n("<html><font size=\"5\">Kuaternity - Be Free!</font><br /><b>Kuaternity Desktop Version %1</b></html>",
+                          KQString(KDE_VERSION_STRING)));
+     titleWidget->setPixmap(KIcon("kde").pixmap(48), KTitleWidget::ImageLeft);
+ 
+@@ -54,15 +54,12 @@
+     about->setOpenExternalLinks(true);
+     about->setTextInteractionFlags(KQt::TextBrowserInteraction);
+     about->setText(i18n("<html>"
+-        "<b>KDE</b> is a world-wide network of software engineers, artists, writers, translators and facilitators "
+-        "who are committed to <a href=\"%1\">Free Software</a> development. "
+-        "This community has created hundreds of Free Software applications as part of the KDE "
+-        "Development Platform and KDE Software Distribution.<br /><br />"
+-        "KDE is a cooperative enterprise in which no single entity controls the "
+-        "efforts or products of KDE to the exclusion of others. Everyone is welcome to join and "
+-        "contribute to KDE, including you.<br /><br />"
+-        "Visit <a href=\"%2\">%2</a> for "
+-        "more information about the KDE community and the software we produce.</html>",
++        "<b>Kuaternity</b> is a KDE 4 desktop environment for X11, built against the isolated Kqt toolkit "
++        "on modern Arch Linux. It keeps the classic Plasma desktop, window manager and applications "
++        "usable without pulling in a second Qt ABI.<br /><br />"
++        "Kuaternity is made possible by the <a href=\"%1\">Free Software</a> work of the worldwide "
++        "KDE community, whose libraries and applications form its foundation.<br /><br />"
++        "Visit <a href=\"%2\">%2</a> to learn more about that community and its software.</html>",
+         KQLatin1String("http://www.gnu.org/philosophy/free-sw.html"),
+         KQLatin1String("http://www.kde.org/")));
+ 
+@@ -73,10 +70,10 @@
+     report->setOpenExternalLinks(true);
+     report->setTextInteractionFlags(KQt::TextBrowserInteraction);
+     report->setText(i18n("<html>"
+-        "Software can always be improved, and the KDE team is ready to "
++        "Software can always be improved, and the Kuaternity team is ready to "
+         "do so. However, you - the user - must tell us when "
+         "something does not work as expected or could be done better.<br /><br />"
+-        "KDE has a bug tracking system. Visit "
++        "Kuaternity uses the KDE bug tracking system. Visit "
+         "<a href=\"%1\">%1</a> or "
+         "use the \"Report Bug...\" dialog from the \"Help\" menu to report bugs.<br /><br />"
+         "If you have a suggestion for improvement then you are welcome to use "
+@@ -131,10 +128,10 @@
+ 
+     KQTabWidget *tabWidget = new KQTabWidget;
+     tabWidget->setUsesScrollButtons(false);
+-    tabWidget->addTab(about, i18nc("About KDE","&About"));
++    tabWidget->addTab(about, i18nc("About Kuaternity","&About"));
+     tabWidget->addTab(report, i18n("&Report Bugs or Wishes"));
+-    tabWidget->addTab(join, i18n("&Join KDE"));
+-    tabWidget->addTab(support, i18n("&Support KDE"));
++    tabWidget->addTab(join, i18n("&Join Kuaternity"));
++    tabWidget->addTab(support, i18n("&Support Kuaternity"));
+ 
+     KQLabel *image = new KQLabel;
+     image->setPixmap(KStandardDirs::locate("data", "kdeui/pics/aboutkde.png"));

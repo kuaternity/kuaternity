@@ -1,0 +1,100 @@
+--- a/kde4automoc.cpp
++++ b/kde4automoc.cpp
+@@ -142,13 +142,17 @@
+     dotFilesCheck(line == "MOC_DEFINITIONS:\n");
+     line = dotFiles.readLine().trimmed();
+     if (!cdefList.isEmpty()) {
+-        foreach (const KQString &def, cdefList) {
++        // Kuaternity: KQt's foreach helper is unreliable with GCC 16.
++        for (int _kq_automoc_cdeflist_i = 0; _kq_automoc_cdeflist_i < cdefList.size(); ++_kq_automoc_cdeflist_i) {
++            const KQString &def = cdefList.at(_kq_automoc_cdeflist_i);
+             KQ_ASSERT(!def.isEmpty());
+             mocDefinitions << KQLatin1String("-D") + def;
+         }
+     } else {
+         const KQStringList &defList = KQString::fromUtf8(line).split(' ', KQString::SkipEmptyParts);
+-        foreach (const KQString &def, defList) {
++        // Kuaternity: KQt's foreach helper is unreliable with GCC 16.
++        for (int _kq_automoc_deflist_i = 0; _kq_automoc_deflist_i < defList.size(); ++_kq_automoc_deflist_i) {
++            const KQString &def = defList.at(_kq_automoc_deflist_i);
+             KQ_ASSERT(!def.isEmpty());
+             if (def.startsWith(KQLatin1String("-D"))) {
+                 mocDefinitions << def;
+@@ -175,7 +179,9 @@
+     dotFilesCheck(line == "MOC_INCLUDES:\n");
+     line = dotFiles.readLine().trimmed();
+     const KQStringList &incPaths = KQString::fromUtf8(line).split(';', KQString::SkipEmptyParts);
+-    foreach (const KQString &path, incPaths) {
++    // Kuaternity: KQt's foreach helper is unreliable with GCC 16.
++    for (int _kq_automoc_incpaths_i = 0; _kq_automoc_incpaths_i < incPaths.size(); ++_kq_automoc_incpaths_i) {
++        const KQString &path = incPaths.at(_kq_automoc_incpaths_i);
+         KQ_ASSERT(!path.isEmpty());
+         mocIncludes << "-I" + path;
+     }
+@@ -294,14 +300,18 @@
+     const QDateTime &lastRun = QFileInfo(dotFiles).lastModified();
+     if (!generateAll) {
+         bool dirty = false;
+-        foreach (const QString &absFilename, sourceFiles) {
++        // Kuaternity: KQt's foreach helper is unreliable with GCC 16.
++        for (int _kq_automoc_sourcefiles_i = 0; _kq_automoc_sourcefiles_i < sourceFiles.size(); ++_kq_automoc_sourcefiles_i) {
++            const QString &absFilename = sourceFiles.at(_kq_automoc_sourcefiles_i);
+             const QFileInfo sourceFileInfo(absFilename);
+             if (sourceFileInfo.lastModified() >= lastRun) {
+                 dirty = true;
+                 break;
+             }
+             const QString &absPathBaseName = sourceFileInfo.absolutePath() + QLatin1Char('/') + sourceFileInfo.completeBaseName();
+-            foreach (const QString &ext, headerExtensions) {
++            // Kuaternity: KQt's foreach helper is unreliable with GCC 16.
++            for (int _kq_automoc_headerextensions_i = 0; _kq_automoc_headerextensions_i < headerExtensions.size(); ++_kq_automoc_headerextensions_i) {
++                const QString &ext = headerExtensions.at(_kq_automoc_headerextensions_i);
+                 const QFileInfo header(absPathBaseName + ext);
+                 if (header.exists() && header.lastModified() >= lastRun) {
+                     dirty = true;
+@@ -347,7 +357,9 @@
+                 // no moc #include, look whether we need to create a moc from the .h nevertheless
+                 //qDebug() << "no moc #include in the .cpp file";
+                 const KQString basename = sourceFileInfo.completeBaseName();
+-                foreach (const KQString &ext, headerExtensions) {
++                // Kuaternity: KQt's foreach helper is unreliable with GCC 16.
++                for (int _kq_automoc_headerextensions_i = 0; _kq_automoc_headerextensions_i < headerExtensions.size(); ++_kq_automoc_headerextensions_i) {
++                    const KQString &ext = headerExtensions.at(_kq_automoc_headerextensions_i);
+                     const KQString headername = absPath + basename + ext;
+                     if (KQFile::exists(headername) && !includedMocs.contains(headername) &&
+                             !notIncludedMocs.contains(headername)) {
+@@ -362,7 +374,9 @@
+                         break;
+                     }
+                 }
+-                foreach (const KQString &ext, headerExtensions) {
++                // Kuaternity: KQt's foreach helper is unreliable with GCC 16.
++                for (int _kq_automoc_headerextensions_i = 0; _kq_automoc_headerextensions_i < headerExtensions.size(); ++_kq_automoc_headerextensions_i) {
++                    const KQString &ext = headerExtensions.at(_kq_automoc_headerextensions_i);
+                     const KQString privateHeaderName = absPath + basename + "_p" + ext;
+                     if (KQFile::exists(privateHeaderName) && !includedMocs.contains(privateHeaderName) &&
+                             !notIncludedMocs.contains(privateHeaderName)) {
+@@ -401,7 +415,9 @@
+                         }
+ 
+                         bool headerFound = false;
+-                        foreach (const KQString &ext, headerExtensions) {
++                        // Kuaternity: KQt's foreach helper is unreliable with GCC 16.
++                        for (int _kq_automoc_headerextensions_i = 0; _kq_automoc_headerextensions_i < headerExtensions.size(); ++_kq_automoc_headerextensions_i) {
++                            const KQString &ext = headerExtensions.at(_kq_automoc_headerextensions_i);
+                             const KQString &sourceFilePath = absPath + basename + ext;
+                             if (KQFile::exists(sourceFilePath)) {
+                                 headerFound = true;
+@@ -415,7 +431,11 @@
+                             if (currentMoc.indexOf('/') != -1) {
+                                 const KQString &filepath = absPath + currentMocInfo.path() + KQLatin1Char('/') + basename;
+ 
+-                                foreach (const KQString &ext, headerExtensions) {
++                                // Kuaternity: KQt's foreach helper is unreliable with GCC 16.
++
++                                for (int _kq_automoc_headerextensions_i = 0; _kq_automoc_headerextensions_i < headerExtensions.size(); ++_kq_automoc_headerextensions_i) {
++
++                                    const KQString &ext = headerExtensions.at(_kq_automoc_headerextensions_i);
+                                     const KQString &sourceFilePath = filepath + ext;
+                                     if (KQFile::exists(sourceFilePath)) {
+                                         headerFound = true;

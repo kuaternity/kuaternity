@@ -1,0 +1,108 @@
+--- a/configure
++++ b/configure
+@@ -743,6 +743,105 @@
+ #ifndef QT_USE_NAMESPACE
+ #define QT_USE_NAMESPACE KQT_USE_NAMESPACE
+ #endif
++#ifndef qFromBigEndian
++#define qFromBigEndian kqFromBigEndian
++#endif
++#ifndef qFromLittleEndian
++#define qFromLittleEndian kqFromLittleEndian
++#endif
++#ifndef qToBigEndian
++#define qToBigEndian kqToBigEndian
++#endif
++#ifndef qToLittleEndian
++#define qToLittleEndian kqToLittleEndian
++#endif
++#ifndef Q_UINT64_C
++#define Q_UINT64_C KQ_UINT64_C
++#endif
++#ifndef Q_INT64_C
++#define Q_INT64_C KQ_INT64_C
++#endif
++#ifndef Q_UINT32_C
++#define Q_UINT32_C KQ_UINT32_C
++#endif
++#ifndef Q_INT32_C
++#define Q_INT32_C KQ_INT32_C
++#endif
++#ifndef qAbs
++#define qAbs kqAbs
++#endif
++#ifndef qMin
++#define qMin kqMin
++#endif
++#ifndef qMax
++#define qMax kqMax
++#endif
++#ifndef qBound
++#define qBound kqBound
++#endif
++#ifndef qSwap
++#define qSwap kqSwap
++#endif
++#ifndef qAcos
++#define qAcos kqAcos
++#endif
++#ifndef qAsin
++#define qAsin kqAsin
++#endif
++#ifndef qAtan
++#define qAtan kqAtan
++#endif
++#ifndef qAtan2
++#define qAtan2 kqAtan2
++#endif
++#ifndef qCeil
++#define qCeil kqCeil
++#endif
++#ifndef qCos
++#define qCos kqCos
++#endif
++#ifndef qExp
++#define qExp kqExp
++#endif
++#ifndef qFabs
++#define qFabs kqFabs
++#endif
++#ifndef qFastCos
++#define qFastCos kqFastCos
++#endif
++#ifndef qFastSin
++#define qFastSin kqFastSin
++#endif
++#ifndef qFloor
++#define qFloor kqFloor
++#endif
++#ifndef qFuzzyCompare
++#define qFuzzyCompare kqFuzzyCompare
++#endif
++#ifndef qFuzzyIsNull
++#define qFuzzyIsNull kqFuzzyIsNull
++#endif
++#ifndef qLn
++#define qLn kqLn
++#endif
++#ifndef qPow
++#define qPow kqPow
++#endif
++#ifndef qRound
++#define qRound kqRound
++#endif
++#ifndef qRound64
++#define qRound64 kqRound64
++#endif
++#ifndef qSin
++#define qSin kqSin
++#endif
++#ifndef qSqrt
++#define qSqrt kqSqrt
++#endif
++#ifndef qTan
++#define qTan kqTan
++#endif
+ #endif
+ EOF
+ KQMakeVar add KQMAKE_CXXFLAGS "-I$KQT_COMPAT_INCLUDE"

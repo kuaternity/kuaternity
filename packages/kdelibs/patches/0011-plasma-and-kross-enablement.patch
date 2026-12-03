@@ -1,0 +1,53 @@
+--- a/kross/kjs/CMakeLists.txt
++++ b/kross/kjs/CMakeLists.txt
+@@ -15,5 +15,5 @@
+ )
+ 
+ kde4_add_plugin(krosskjs ${krosskjs_PART_SRCS})
+-target_link_libraries(krosskjs ${KDE4_KDEUI_LIBS} ${KDE4_KDECORE_LIBS} krosscore kjs kjsembed)
++target_link_libraries(krosskjs ${KDE4_KDEUI_LIBS} ${KDE4_KDECORE_LIBS} krosscore kjs)
+ install(TARGETS krosskjs DESTINATION ${PLUGIN_INSTALL_DIR})
+--- a/kross/qts/values_p.h
++++ b/kross/qts/values_p.h
+@@ -31,7 +31,7 @@
+ #include <KQWidget>
+ #include <KQLayout>
+ #include <KQVBoxLayout>
+-#include <KQUiLoader>
++#include <KQtUiTools/KQUiLoader>
+ #include <KQAbstractItemView>
+ #include <KQAbstractItemModel>
+ #include <KQStringListModel>
+--- a/kio/misc/kpac/discovery.cpp
++++ b/kio/misc/kpac/discovery.cpp
+@@ -96,7 +96,7 @@
+         unsigned char* end = response.buf + len;
+ 
+         // skip query section
+-        pos += dn_skipname( pos, end ) + KQFIXEDSZ;
++        pos += dn_skipname( pos, end ) + QFIXEDSZ;
+         if ( pos >= end )
+             return true;
+ 
+--- a/plasma/applet.cpp
++++ b/plasma/applet.cpp
+@@ -45,7 +45,7 @@
+ #include <KQSize>
+ #include <KQStyleOptionGraphicsItem>
+ #include <KQTextDocument>
+-#include <KQUiLoader>
++#include <KQtUiTools/KQUiLoader>
+ #include <KQVBoxLayout>
+ #include <KQWidget>
+ 
+--- a/kross/modules/form.cpp
++++ b/kross/modules/form.cpp
+@@ -34,7 +34,7 @@
+ #include <KQtGui/KQProgressBar>
+ //#include <QtGui/QProgressDialog>
+ #include <KQtGui/KQTextBrowser>
+-#include <KQUiLoader>
++#include <KQtUiTools/KQUiLoader>
+ #include <KQTextCursor>
+ #include <KQTextBlock>
+ 

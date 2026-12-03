@@ -1,0 +1,111 @@
+--- a/mkspecs/features/kmoc.prf
++++ b/mkspecs/features/kmoc.prf
+@@ -2,7 +2,7 @@
+ #global defaults
+ kqtPrepareTool(KQMAKE_MOC, kmoc)
+ isEmpty(MOC_DIR):MOC_DIR = .
+ isEmpty(KQMAKE_H_MOD_MOC):KQMAKE_H_MOD_MOC = kmoc_
+-isEmpty(KQMAKE_EXT_CPP_MOC):KQMAKE_EXT_CPP_MOC = .kmoc
++isEmpty(KQMAKE_EXT_CPP_MOC):KQMAKE_EXT_CPP_MOC = .moc
+ 
+ # On Windows, put the includes into a .inc file which kmoc will read, if the project
+--- a/src/declarative/qml/qdeclarativeboundsignal.cpp
++++ b/src/declarative/qml/qdeclarativeboundsignal.cpp
+@@ -325,4 +325,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <qdeclarativeboundsignal.kmoc>
++#include <qdeclarativeboundsignal.moc>
+--- a/src/declarative/qml/qdeclarativewatcher.cpp
++++ b/src/declarative/qml/qdeclarativewatcher.cpp
+@@ -185,4 +185,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <qdeclarativewatcher.kmoc>
++#include <qdeclarativewatcher.moc>
+--- a/src/declarative/qml/qdeclarativexmlhttprequest.cpp
++++ b/src/declarative/qml/qdeclarativexmlhttprequest.cpp
+@@ -1747,4 +1747,4 @@
+ 
+ #endif // QT_NO_XMLSTREAMREADER
+ 
+-#include <qdeclarativexmlhttprequest.kmoc>
++#include <qdeclarativexmlhttprequest.moc>
+--- a/src/declarative/qml/qdeclarativeworkerscript.cpp
++++ b/src/declarative/qml/qdeclarativeworkerscript.cpp
+@@ -749,5 +749,5 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <qdeclarativeworkerscript.kmoc>
++#include <qdeclarativeworkerscript.moc>
+ 
+--- a/src/declarative/util/qdeclarativepixmapcache.cpp
++++ b/src/declarative/util/qdeclarativepixmapcache.cpp
+@@ -1116,4 +1116,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <qdeclarativepixmapcache.kmoc>
++#include <qdeclarativepixmapcache.moc>
+--- a/src/declarative/util/qdeclarativetransition.cpp
++++ b/src/declarative/util/qdeclarativetransition.cpp
+@@ -342,4 +342,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <qdeclarativetransition.kmoc>
++#include <qdeclarativetransition.moc>
+--- a/src/declarative/util/qdeclarativefontloader.cpp
++++ b/src/declarative/util/qdeclarativefontloader.cpp
+@@ -335,4 +335,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <qdeclarativefontloader.kmoc>
++#include <qdeclarativefontloader.moc>
+--- a/src/declarative/util/qdeclarativexmllistmodel.cpp
++++ b/src/declarative/util/qdeclarativexmllistmodel.cpp
+@@ -1154,4 +1154,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <qdeclarativexmllistmodel.kmoc>
++#include <qdeclarativexmllistmodel.moc>
+--- a/src/declarative/util/qdeclarativestateoperations.cpp
++++ b/src/declarative/util/qdeclarativestateoperations.cpp
+@@ -1587,7 +1587,7 @@
+     d->toHeight = d->target->height();
+ }
+ 
+-#include <qdeclarativestateoperations.kmoc>
++#include <qdeclarativestateoperations.moc>
+ #include <kmoc_qdeclarativestateoperations_p.cpp>
+ 
+ KQT_END_NAMESPACE
+--- a/src/declarative/debugger/qpacketprotocol.cpp
++++ b/src/declarative/debugger/qpacketprotocol.cpp
+@@ -554,4 +554,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <qpacketprotocol.kmoc>
++#include <qpacketprotocol.moc>
+--- a/src/declarative/debugger/qdeclarativedebugclient.cpp
++++ b/src/declarative/debugger/qdeclarativedebugclient.cpp
+@@ -289,4 +289,4 @@
+ 
+ KQT_END_NAMESPACE
+ 
+-#include <qdeclarativedebugclient.kmoc>
++#include <qdeclarativedebugclient.moc>
+--- a/src/declarative/graphicsitems/qdeclarativevisualitemmodel.cpp
++++ b/src/declarative/graphicsitems/qdeclarativevisualitemmodel.cpp
+@@ -1424,4 +1424,4 @@
+ 
+ KQML_DECLARE_TYPE(KQListModelInterface)
+ 
+-#include <qdeclarativevisualitemmodel.kmoc>
++#include <qdeclarativevisualitemmodel.moc>

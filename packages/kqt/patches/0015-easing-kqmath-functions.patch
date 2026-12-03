@@ -1,0 +1,105 @@
+--- a/src/3rdparty/easing/easing.cpp
++++ b/src/3rdparty/easing/easing.cpp
+@@ -252,7 +252,7 @@ static qreal easeInSine(qreal t)
+  * @return		The correct value.
+  */
+ static qreal easeOutSine(qreal t)
+ {
+-    return ::qSin(t* M_PI_2);
++    return kqSin(t* M_PI_2);
+ }
+ 
+ /**
+@@ -274,7 +274,7 @@ static qreal easeOutInSine(qreal t)
+  * @return		The correct value.
+  */
+ static qreal easeInOutSine(qreal t)
+ {
+-    return -0.5 * (::qCos(M_PI*t) - 1);
++    return -0.5 * (kqCos(M_PI*t) - 1);
+ }
+ 
+ /**
+@@ -297,7 +297,7 @@ static qreal easeOutInSine(qreal t)
+  * @return		The correct value.
+  */
+ static qreal easeInExpo(qreal t)
+ {
+-    return (t==0 || t == 1.0) ? t : ::qPow(2.0, 10 * (t - 1)) - qreal(0.001);
++    return (t==0 || t == 1.0) ? t : kqPow(2.0, 10 * (t - 1)) - qreal(0.001);
+ }
+ 
+ /**
+@@ -308,7 +308,7 @@ static qreal easeInExpo(qreal t)
+  * @return		The correct value.
+  */
+ static qreal easeOutExpo(qreal t)
+ {
+-    return (t==1.0) ? 1.0 : 1.001 * (-::qPow(2.0f, -10 * t) + 1);
++    return (t==1.0) ? 1.0 : 1.001 * (-kqPow(2.0f, -10 * t) + 1);
+ }
+ 
+ /**
+@@ -322,10 +322,10 @@ static qreal easeOutExpo(qreal t)
+  * @return		The correct value.
+  */
+ static qreal easeInOutExpo(qreal t)
+ {
+-    if (t < 1) return 0.5 * ::qPow(qreal(2.0), 10 * (t - 1)) - 0.0005;
+-    return 0.5 * 1.0005 * (-::qPow(qreal(2.0), -10 * (t - 1)) + 2);
++    if (t < 1) return 0.5 * kqPow(qreal(2.0), 10 * (t - 1)) - 0.0005;
++    return 0.5 * 1.0005 * (-kqPow(qreal(2.0), -10 * (t - 1)) + 2);
+ }
+ 
+ /**
+@@ -397,7 +397,7 @@ static qreal easeInOutExpo(qreal t)
+  * @return		The correct value.
+  */
+ static qreal easeInElastic(qreal t, qreal a, qreal p)
+ {
+-    if(a < ::qFabs(c)) {
++    if(a < kqFabs(c)) {
+         a = c;
+         s = p / 4;
+     } else {
+@@ -401,12 +401,12 @@ static qreal easeInElastic(qreal t, qreal a, qreal p)
+ 
+     // no elastic movement if no amplitude or period
+     if(a == 0) return easeInSine(t);
+ 
+-        s = p / (2 * M_PI) * ::qAsin(c / a);
++        s = p / (2 * M_PI) * kqAsin(c / a);
+ 
+-    return -(a*::qPow(2.0f,10*t_adj) * ::qSin( (t_adj*d-s)*(2*M_PI)/p )) + b;
++    return -(a*kqPow(2.0f,10*t_adj) * kqSin( (t_adj*d-s)*(2*M_PI)/p )) + b;
+ }
+ 
+ /**
+@@ -431,10 +431,10 @@ static qreal easeInElastic(qreal t, qreal a, qreal p)
+  * @return		The correct value.
+  */
+ static qreal easeOutElastic(qreal t, qreal a, qreal p)
+ {
+-        s = p / (2 * M_PI) * ::qAsin(c / a);
++        s = p / (2 * M_PI) * kqAsin(c / a);
+ 
+-    return (a*::qPow(2.0f,-10*t) * ::qSin( (t-s)*(2*M_PI)/p ) + c);
++    return (a*kqPow(2.0f,-10*t) * kqSin( (t-s)*(2*M_PI)/p ) + c);
+ }
+ 
+ /**
+@@ -469,10 +469,10 @@ static qreal easeOutElastic(qreal t, qreal a, qreal p)
+  * @return		The correct value.
+  */
+ static qreal easeInOutElastic(qreal t, qreal a, qreal p)
+ {
+-        s = p / (2 * M_PI) * ::qAsin(1.0 / a);
++        s = p / (2 * M_PI) * kqAsin(1.0 / a);
+ 
+-    if (t < 1) return -.5*(a*::qPow(2.0f,10*(t-1)) * ::qSin( (t-1-s)*(2*M_PI)/p ));
+-    return a*::qPow(2.0f,-10*(t-1)) * ::qSin( (t-1-s)*(2*M_PI)/p )*.5 + 1.0;
++    if (t < 1) return -.5*(a*kqPow(2.0f,10*(t-1)) * kqSin( (t-1-s)*(2*M_PI)/p ));
++    return a*kqPow(2.0f,-10*(t-1)) * kqSin( (t-1-s)*(2*M_PI)/p )*.5 + 1.0;
+ }
+ 
+ /**

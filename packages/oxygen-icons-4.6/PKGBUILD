@@ -1,0 +1,40 @@
+# Maintainer: Kuaternity Build <builder@kuaternity.local>
+pkgname=kuaternity-oxygen-icons-4.6
+pkgver=4.6.0
+pkgrel=1
+pkgdesc="Kuaternity KDE 4.6.0 Oxygen icon theme (from an openSUSE 11.4 install) with missing standard KDE 4 icons filled from default Oxygen"
+arch=('any')
+url="https://download.kde.org/Attic/4.6.0/src/"
+license=('LGPL')
+depends=('kuaternity-kdelibs')
+source=()
+# The icon payload is derived at build time from two inputs that live in the
+# repository working tree and are therefore not part of the source list:
+#   /workspace/icons.zip                              (KDE 4.6.0 Oxygen theme)
+#   /workspace/sources/oxygen-icons-14.12.3.tar.xz    (default Oxygen gap fill)
+options=(strip !libtool !staticlibs !debug)
+
+build() {
+  python3 "$startdir/build_oxygen_46.py" \
+    --out "$srcdir/oxygen-4.6" \
+    --report "$startdir/build-report.txt" \
+    --zip /workspace/icons.zip \
+    --default-oxygen /workspace/sources/oxygen-icons-14.12.3.tar.xz \
+    --system-oxygen /usr/share/icons/oxygen
+}
+
+package() {
+  install -dm755 "$pkgdir/opt/kuaternity/share/icons"
+  cp -a "$srcdir/oxygen-4.6" "$pkgdir/opt/kuaternity/share/icons/oxygen-4.6"
+  find "$pkgdir/opt/kuaternity/share/icons/oxygen-4.6" -type d -exec chmod 755 {} \;
+  find "$pkgdir/opt/kuaternity/share/icons/oxygen-4.6" -type f -exec chmod 644 {} \;
+
+  # Kuaternity: make Oxygen 4.6 the default icon theme for new sessions.  KDE's
+  # <prefix>/share/config is the *global* (lowest precedence) config layer, so a
+  # user's own kdeglobals still wins.  The value must be the theme's directory
+  # name - KIconTheme looks up "<icon dir>/<Theme>/index.theme" and silently
+  # falls back to defaultThemeName() == "oxygen" otherwise.
+  install -dm755 "$pkgdir/opt/kuaternity/share/config"
+  install -Dm644 "$startdir/config/kdeglobals" \
+    "$pkgdir/opt/kuaternity/share/config/kdeglobals"
+}

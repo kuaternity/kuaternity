@@ -1,0 +1,15 @@
+--- a/configure
++++ b/configure
+@@ -4984,6 +4984,12 @@
+         setBootstrapVariable KQMAKE_CFLAGS
+         setBootstrapVariable KQMAKE_CXXFLAGS
+         setBootstrapVariable KQMAKE_LFLAGS
++        # Qt 4 configure reads bootstrap flags from the mkspec and ignores the
++        # environment values cached above. Re-apply them here so kqmake is
++        # built with the requested arch/standard/linker flags.
++        [ -n "$CFLAGS" ] && echo "KQMAKE_CFLAGS += $CFLAGS" >> "$mkfile"
++        [ -n "$CXXFLAGS" ] && echo "KQMAKE_CXXFLAGS += $CXXFLAGS" >> "$mkfile"
++        [ -n "$LDFLAGS" ] && echo "KQMAKE_LFLAGS += $LDFLAGS" >> "$mkfile"
+ 
+         if [ $KQT_EDITION = "KQT_EDITION_OPENSOURCE" ]; then
+             EXTRA_CFLAGS="$EXTRA_CFLAGS -DKQMAKE_OPENSOURCE_EDITION"

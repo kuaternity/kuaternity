@@ -1,0 +1,14 @@
+--- a/kde4automoc.cpp
++++ b/kde4automoc.cpp
+@@ -323,7 +323,10 @@
+     }
+     */
+ 
+-    foreach (const KQString &absFilename, sourceFiles) {
++    // Kuaternity: KQt's foreach helper stops after the first element of this
++    // QStringList, which silently skipped almost every source file.
++    for (int _kq_automoc_i = 0; _kq_automoc_i < sourceFiles.size(); ++_kq_automoc_i) {
++        const KQString &absFilename = sourceFiles.at(_kq_automoc_i);
+         //qDebug() << absFilename;
+         const KQFileInfo sourceFileInfo(absFilename);
+         if (absFilename.endsWith(".cpp") || absFilename.endsWith(".cc") ||

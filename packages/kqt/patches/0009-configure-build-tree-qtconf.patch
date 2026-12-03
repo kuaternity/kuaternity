@@ -1,0 +1,18 @@
+--- a/configure
++++ b/configure
+@@ -5174,6 +5174,15 @@
+     [ "$KQMAKE_BUILD_ERROR" = "yes" ] && exit 2
+ fi # Build kqmake
+ 
++# The bootstrap kqmake needs an explicit build-tree qt.conf. Without it the
++# renamed QLibraryInfo path lookup falls back to an unusable relative prefix,
++# which corrupts every generated install path.
++mkdir -p "$outpath/bin"
++cat > "$outpath/bin/qt.conf" <<EOF
++[Paths]
++Prefix = $KQT_INSTALL_PREFIX
++EOF
++
+ #-------------------------------------------------------------------------------
+ # write out device config before we run the test.
+ #-------------------------------------------------------------------------------

@@ -1,0 +1,42 @@
+--- a/kqmake/generators/makefile.cpp
++++ b/kqmake/generators/makefile.cpp
+@@ -1554,18 +1554,18 @@
+         const KQString var = ret.mid(rep + 2, reg_var.matchedLength() - 3);
+         bool filePath = false;
+         if(val.isEmpty() && var.startsWith(KQLatin1String("KQMAKE_VAR_"))) {
+-            const KQString varname = var.mid(10);
++            const KQString varname = var.mid(11);
+             val += project->values(varname);
+         }
+         if(val.isEmpty() && var.startsWith(KQLatin1String("KQMAKE_VAR_FIRST_"))) {
+-            const KQString varname = var.mid(16);
++            const KQString varname = var.mid(17);
+             val += project->first(varname);
+         }
+ 
+         if(val.isEmpty() && !in.isEmpty()) {
+             if(var.startsWith(KQLatin1String("KQMAKE_FUNC_FILE_IN_"))) {
+                 filePath = true;
+-                const KQString funcname = var.mid(19);
++                const KQString funcname = var.mid(20);
+                 val += project->expand(funcname, KQList<KQStringList>() << in);
+             } else if(var == KQLatin1String("KQMAKE_FILE_BASE") || var == KQLatin1String("KQMAKE_FILE_IN_BASE")) {
+                 //filePath = true;
+@@ -1603,7 +1603,7 @@
+         if(val.isEmpty() && !out.isEmpty()) {
+             if(var.startsWith(KQLatin1String("KQMAKE_FUNC_FILE_OUT_"))) {
+                 filePath = true;
+-                const KQString funcname = var.mid(20);
++                const KQString funcname = var.mid(21);
+                 val += project->expand(funcname, KQList<KQStringList>() << out);
+             } else if(var == KQLatin1String("KQMAKE_FILE_OUT")) {
+                 filePath = true;
+@@ -1621,7 +1621,7 @@
+             }
+         }
+         if(val.isEmpty() && var.startsWith(KQLatin1String("KQMAKE_FUNC_"))) {
+-            const KQString funcname = var.mid(11);
++            const KQString funcname = var.mid(12);
+             val += project->expand(funcname, KQList<KQStringList>() << in << out);
+         }
+ 

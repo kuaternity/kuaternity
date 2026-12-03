@@ -1,0 +1,37 @@
+--- a/configure
++++ b/configure
+@@ -705,6 +705,34 @@
+ fi'`
+     eval "$cmd"
+ done
++# Generate forwarding headers for untouched bundled 3rdparty code that still
++# includes <QtCore/QFoo> or <QtCore/qfoo.h>. The Kqt tree itself only exposes
++# KQt*/KQ* names; these shims live outside include/ and are never installed.
++KQT_COMPAT_INCLUDE="$outpath/compat/include"
++mkdir -p "$KQT_COMPAT_INCLUDE"
++for srcdir in "$relpath"/include/KQt*; do
++    [ -d "$srcdir" ] || continue
++    modname=`basename "$srcdir"`
++    compatmod=`echo "$modname" | sed 's/^K//'`
++    mkdir -p "$KQT_COMPAT_INCLUDE/$compatmod"
++    for header in "$srcdir"/*; do
++        [ -f "$header" ] || continue
++        name=`basename "$header"`
++        case "$name" in
++            KQ*)
++                target=`echo "$name" | sed 's/^K//'`
++                printf '#include "../../../include/%s/%s"\n' "$modname" "$name" \
++                    > "$KQT_COMPAT_INCLUDE/$compatmod/$target"
++                ;;
++            *)
++                ln -sf "../../../include/$modname/$name" \
++                    "$KQT_COMPAT_INCLUDE/$compatmod/$name"
++                ;;
++        esac
++    done
++done
++KQMakeVar add KQMAKE_CXXFLAGS "-I$KQT_COMPAT_INCLUDE"
++
+ # Use CC/CXX to run config.tests
+ mkdir -p "$outpath/config.tests"
+ rm -f "$outpath/config.tests/.kqmake.cache"

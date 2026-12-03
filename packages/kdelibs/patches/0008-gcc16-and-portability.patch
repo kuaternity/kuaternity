@@ -1,0 +1,457 @@
+--- a/kdecore/localization/klocale_kde.cpp
++++ b/kdecore/localization/klocale_kde.cpp
+@@ -2438,8 +2438,8 @@
+ 
+ bool KLocalePrivate::use12Clock() const
+ {
+-    if ((timeFormat().contains(KQString::fromLatin1("%I")) > 0) ||
+-        (timeFormat().contains(KQString::fromLatin1("%l")) > 0)) {
++    if (timeFormat().contains(KQString::fromLatin1("%I")) ||
++        timeFormat().contains(KQString::fromLatin1("%l"))) {
+         return true;
+     } else {
+         return false;
+--- a/kio/kfile/kpropertiesdialog.cpp
++++ b/kio/kfile/kpropertiesdialog.cpp
+@@ -3306,7 +3306,7 @@
+ 
+     if (preferredTerminal == "konsole")
+     {
+-        terminalCloseBool = (d->m_terminalOptionStr.contains( "--noclose" ) > 0);
++        terminalCloseBool = d->m_terminalOptionStr.contains( "--noclose" );
+         w.terminalCloseCheck->setChecked(terminalCloseBool);
+         d->m_terminalOptionStr.remove( "--noclose");
+     }
+--- a/kio/kssl/ksslutils.cpp
++++ b/kio/kssl/ksslutils.cpp
+@@ -40,8 +40,8 @@
+ KQDate qdate;
+ KQTime qtime;
+  
+-  i = tm->length;
+-  v = (char *)tm->data;
++  i = ASN1_STRING_length(tm);
++  v = (char *)ASN1_STRING_get0_data(tm);
+  
+   if (i < 10) goto auq_err;
+   if (v[i-1] == 'Z') gmt=1;
+--- a/kio/kssl/ksslcertificate.cpp
++++ b/kio/kssl/ksslcertificate.cpp
+@@ -210,8 +210,8 @@
+     const ASN1_BIT_STRING *sig;
+     const X509_ALGOR *alg;
+     X509_get0_signature(&sig, &alg, d->m_cert);
+-    n = sig->length;
+-    s = (char*)sig->data;
++    n = ASN1_STRING_length(sig);
++    s = (char*)ASN1_STRING_get0_data(sig);
+ 
+     for (i = 0; i < n; ++i) {
+         if (i%20 != 0) {
+--- a/kio/kssl/kopenssl.cpp
++++ b/kio/kssl/kopenssl.cpp
+@@ -233,7 +233,7 @@
+ 
+ const SSL_METHOD *KOpenSSLProxy::TLSv1_client_method()
+ {
+-    return ::TLSv1_client_method();
++    return ::TLS_client_method();
+ }
+ 
+ const SSL_METHOD *KOpenSSLProxy::SSLv23_client_method()
+@@ -318,12 +318,12 @@
+ 
+ X509_NAME *KOpenSSLProxy::X509_get_subject_name(X509 *a)
+ {
+-    return ::X509_get_subject_name(a);
++    return const_cast<X509_NAME *>(::X509_get_subject_name(a));
+ }
+ 
+ X509_NAME *KOpenSSLProxy::X509_get_issuer_name(X509 *a)
+ {
+-    return ::X509_get_issuer_name(a);
++    return const_cast<X509_NAME *>(::X509_get_issuer_name(a));
+ }
+ 
+ X509_LOOKUP *KOpenSSLProxy::X509_STORE_add_lookup(X509_STORE *v, X509_LOOKUP_METHOD *m)
+@@ -599,7 +599,7 @@
+ 
+ X509_EXTENSION *KOpenSSLProxy::X509_get_ext(X509 *x, int loc)
+ {
+-    return ::X509_get_ext(x, loc);
++    return const_cast<X509_EXTENSION *>(::X509_get_ext(x, loc));
+ }
+ 
+ X509_EXTENSION *KOpenSSLProxy::X509_delete_ext(X509 *x, int loc)
+@@ -898,7 +898,7 @@
+ 
+ unsigned char *KOpenSSLProxy::ASN1_STRING_data(ASN1_STRING *x)
+ {
+-    return ::ASN1_STRING_data(x);
++    return const_cast<unsigned char *>(::ASN1_STRING_get0_data(x));
+ }
+ 
+ int KOpenSSLProxy::ASN1_STRING_length(ASN1_STRING *x)
+--- a/kjsembed/kjsembed/KQBrush_bind.cpp
++++ b/kjsembed/kjsembed/KQBrush_bind.cpp
+@@ -1,4 +1,4 @@
+-#include "QBrush_bind.h"
++#include "KQBrush_bind.h"
+ #include <KQtGui/KQBrush>
+ #include <value_binding.h>
+ #include <object_binding.h>
+--- a/kjsembed/kjsembed/test/KQByteArray_bind.cpp
++++ b/kjsembed/kjsembed/test/KQByteArray_bind.cpp
+@@ -1,4 +1,4 @@
+-#include "QByteArray_bind.h"
++#include "KQByteArray_bind.h"
+ #include <KQtCore/KQByteArray>
+ #include <variant_binding.h>
+ #include <value_binding.h>
+--- a/kimgio/CMakeLists.txt
++++ b/kimgio/CMakeLists.txt
+@@ -18,17 +18,19 @@
+ set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${KDE4_ENABLE_EXCEPTIONS}")
+ 
+ 
+-if(JASPER_FOUND)
+-
+-    include_directories( ${JASPER_INCLUDE_DIR} )
+-    set(kimg_jp2_LIB_SRCS jp2.cpp)
+-    kde4_add_plugin(kimg_jp2 ${kimg_jp2_LIB_SRCS})
+-    target_link_libraries(kimg_jp2  ${KDE4_KDECORE_LIBS} ${KQT_QTGUI_LIBRARY} ${JASPER_LIBRARIES} )
+-
+-    install(TARGETS kimg_jp2  DESTINATION ${PLUGIN_INSTALL_DIR}/plugins/imageformats/ )
+-    install( FILES jp2.desktop DESTINATION  ${SERVICES_INSTALL_DIR}/qimageioplugins/ )
+-
+-endif(JASPER_FOUND)
++# Kuaternity: JasPer 2.x removed the jp2_encode() API used by jp2.cpp;
++# the kimg_jp2 plugin is disabled.
++# if(JASPER_FOUND)
++#
++#     include_directories( ${JASPER_INCLUDE_DIR} )
++#     set(kimg_jp2_LIB_SRCS jp2.cpp)
++#     kde4_add_plugin(kimg_jp2 ${kimg_jp2_LIB_SRCS})
++#     target_link_libraries(kimg_jp2  ${KDE4_KDECORE_LIBS} ${KQT_QTGUI_LIBRARY} ${JASPER_LIBRARIES} )
++#
++#     install(TARGETS kimg_jp2  DESTINATION ${PLUGIN_INSTALL_DIR}/plugins/imageformats/ )
++#     install( FILES jp2.desktop DESTINATION  ${SERVICES_INSTALL_DIR}/qimageioplugins/ )
++#
++# endif(JASPER_FOUND)
+ 
+ ##################################
+ 
+--- a/kimgio/jp2.cpp
++++ b/kimgio/jp2.cpp
+@@ -103,16 +103,16 @@
+         stream->bufmode_ |= bufmode & JAS_STREAM_BUFMODEMASK;
+ }
+ 
+-static int qiodevice_read(jas_stream_obj_t *obj, char *buf, int cnt)
++static ssize_t qiodevice_read(jas_stream_obj_t *obj, char *buf, size_t cnt)
+ {
+         KQIODevice *io = (KQIODevice*) obj;
+-        return io->read(buf, cnt);
+-}
+-
+-static int qiodevice_write(jas_stream_obj_t *obj, char *buf, int cnt)
++        return (ssize_t)io->read(buf, cnt);
++}
++
++static ssize_t qiodevice_write(jas_stream_obj_t *obj, const char *buf, size_t cnt)
+ {
+         KQIODevice *io = (KQIODevice*) obj;
+-        return io->write(buf, cnt);
++        return (ssize_t)io->write(buf, cnt);
+ }
+ 
+ static long qiodevice_seek(jas_stream_obj_t *obj, long offset, int origin)
+--- a/kio/bookmarks/kbookmarkimporter.cc
++++ b/kio/bookmarks/kbookmarkimporter.cc
+@@ -98,4 +98,3 @@
+     return 0;
+ }
+ 
+-#include <kbookmarkimporter.kmoc>
+--- a/kio/kfile/kopenwithdialog.cpp
++++ b/kio/kfile/kopenwithdialog.cpp
+@@ -713,7 +713,7 @@
+         // ### indicate that default value was restored
+         d->terminal->setChecked(d->curService->terminal());
+         KQString terminalOptions = d->curService->terminalOptions();
+-        d->nocloseonexit->setChecked((terminalOptions.contains(KQLatin1String("--noclose")) > 0));
++        d->nocloseonexit->setChecked(terminalOptions.contains(KQLatin1String("--noclose")));
+         d->m_terminaldirty = false; // slotTerminalToggled changed it
+     }
+ }
+--- a/kdeui/kernel/kglobalsettings.cpp
++++ b/kdeui/kernel/kglobalsettings.cpp
+@@ -45,7 +45,6 @@
+ #include <KQtDBus/KQtDBus>
+ #include <KQtGui/KQStyleFactory>
+ #include <KQDesktopServices>
+-#include "qplatformdefs.h"
+ 
+ // next two needed so we can set their palettes
+ #include <KQtGui/KQToolTip>
+--- a/kinit/klauncher.cpp
++++ b/kinit/klauncher.cpp
+@@ -38,7 +38,6 @@
+ #endif
+ 
+ #include <KQtCore/KQFile>
+-#include <qplatformdefs.h>
+ 
+ #include <kconfig.h>
+ #include <kdebug.h>
+@@ -182,7 +181,7 @@
+ ssize_t kde_safe_write(int fd, const void *buf, size_t count)
+ {
+     ssize_t ret = 0;
+-    K_EINTR_LOOP(ret, KQT_WRITE(fd, buf, count));
++    K_EINTR_LOOP(ret, ::write(fd, buf, count));
+     if (ret < 0)
+         kqWarning() << "write failed:" << strerror(errno);
+     return ret;
+--- a/dnssd/servicemodel.cpp
++++ b/dnssd/servicemodel.cpp
+@@ -87,9 +87,11 @@
+ 		case Host: return srv[index.row()]->hostName();
+ 		case Port: return srv[index.row()]->port();
+ 	    }
+-	case ServicePtrRole: KQVariant ret;
+-			     ret.setValue(srv[index.row()]);
+-			    return ret;
++	case (int)ServicePtrRole: {
++		KQVariant ret;
++			ret.setValue(srv[index.row()]);
++			return ret;
++	}
+     }
+     return KQVariant();
+ }
+--- a/kdecore/kconfig_compiler/kconfig_compiler.cpp
++++ b/kdecore/kconfig_compiler/kconfig_compiler.cpp
+@@ -485,9 +485,9 @@
+      if (s[i].unicode() > 127) isAscii = false;
+ 
+   if (isAscii)
+-     return KQString::fromLatin1("QLatin1String( ") + quoteString(s) + KQString::fromLatin1(" )");
++     return KQString::fromLatin1("KQLatin1String( ") + quoteString(s) + KQString::fromLatin1(" )");
+   else
+-     return KQString::fromLatin1("QString::fromUtf8( ") + quoteString(s) + KQString::fromLatin1(" )");
++     return KQString::fromLatin1("KQString::fromUtf8( ") + quoteString(s) + KQString::fromLatin1(" )");
+ }
+ 
+ static KQString dumpNode(const KQDomNode &node)
+@@ -539,7 +539,7 @@
+       if( type == "UrlList" ) {
+         cpp << "  KUrl::List default" << name << ";" << endl;
+       } else {
+-        cpp << "  QStringList default" << name << ";" << endl;
++        cpp << "  KQStringList default" << name << ";" << endl;
+       }
+       const KQStringList defaults = defaultValue.split(KQLatin1Char(','));
+       KQStringList::ConstIterator it;
+@@ -548,7 +548,7 @@
+         if( type == "UrlList" ) {
+           cpp << "KUrl(";
+         }
+-        cpp << "QString::fromUtf8( \"" << *it << "\" ) ";
++        cpp << "KQString::fromUtf8( \"" << *it << "\" ) ";
+         if( type == KQLatin1String("UrlList") ) {
+           cpp << ") ";
+         }
+@@ -560,11 +560,11 @@
+       KQRegExp colorRe(KQLatin1String("\\d+,\\s*\\d+,\\s*\\d+(,\\s*\\d+)?"));
+       if (colorRe.exactMatch(defaultValue))
+       {
+-        defaultValue = KQLatin1String("QColor( ") + defaultValue + KQLatin1String(" )");
++        defaultValue = KQLatin1String("KQColor( ") + defaultValue + KQLatin1String(" )");
+       }
+       else
+       {
+-        defaultValue = KQLatin1String("QColor( \"") + defaultValue + KQLatin1String("\" )");
++        defaultValue = KQLatin1String("KQColor( \"") + defaultValue + KQLatin1String("\" )");
+       }
+ 
+     } else if ( type == KQLatin1String("Enum") ) {
+@@ -584,7 +584,7 @@
+       if (!code.isEmpty())
+          cpp << endl;
+ 
+-      cpp << "  QList<int> default" << name << ";" << endl;
++      cpp << "  KQList<int> default" << name << ";" << endl;
+       if (!defaultValue.isEmpty())
+       {
+         const KQStringList defaults = defaultValue.split( KQLatin1Char(',') );
+@@ -901,7 +901,7 @@
+     else if ( type == "datetime" )    return "const KQDateTime &";
+     else if ( type == "longlong" )    return "qint64";
+     else if ( type == "ulonglong" )   return "quint64";
+-    else if ( type == "intlist" )     return "const QList<int> &";
++    else if ( type == "intlist" )     return "const KQList<int> &";
+     else if ( type == "enum" )        return "int";
+     else if ( type == "path" )        return "const KQString &";
+     else if ( type == "pathlist" )    return "const KQStringList &";
+@@ -934,7 +934,7 @@
+     else if ( type == "datetime" )    return "KQDateTime";
+     else if ( type == "longlong" )    return "qint64";
+     else if ( type == "ulonglong" )   return "quint64";
+-    else if ( type == "intlist" )     return "QList<int>";
++    else if ( type == "intlist" )     return "KQList<int>";
+     else if ( type == "enum" )        return "int";
+     else if ( type == "path" )        return "KQString";
+     else if ( type == "pathlist" )    return "KQStringList";
+@@ -951,23 +951,23 @@
+ {
+     const KQString type = t.toLower();
+     if ( type == "string" )           return "\"\""; // Use empty string, not null string!
+-    else if ( type == "stringlist" )  return "QStringList()";
+-    else if ( type == "font" )        return "QFont()";
+-    else if ( type == "rect" )        return "QRect()";
+-    else if ( type == "size" )        return "QSize()";
+-    else if ( type == "color" )       return "QColor(128, 128, 128)";
+-    else if ( type == "point" )       return "QPoint()";
++    else if ( type == "stringlist" )  return "KQStringList()";
++    else if ( type == "font" )        return "KQFont()";
++    else if ( type == "rect" )        return "KQRect()";
++    else if ( type == "size" )        return "KQSize()";
++    else if ( type == "color" )       return "KQColor(128, 128, 128)";
++    else if ( type == "point" )       return "KQPoint()";
+     else if ( type == "int" )         return "0";
+     else if ( type == "uint" )        return "0";
+     else if ( type == "bool" )        return "false";
+     else if ( type == "double" )      return "0.0";
+-    else if ( type == "datetime" )    return "QDateTime()";
++    else if ( type == "datetime" )    return "KQDateTime()";
+     else if ( type == "longlong" )    return "0";
+     else if ( type == "ulonglong" )   return "0";
+-    else if ( type == "intlist" )     return "QList<int>()";
++    else if ( type == "intlist" )     return "KQList<int>()";
+     else if ( type == "enum" )        return "0";
+     else if ( type == "path" )        return "\"\""; // Use empty string, not null string!
+-    else if ( type == "pathlist" )    return "QStringList()";
++    else if ( type == "pathlist" )    return "KQStringList()";
+     else if ( type == "password" )    return "\"\""; // Use empty string, not null string!
+     else if ( type == "url" )         return "KUrl()";
+     else if ( type == "urllist" )     return "KUrl::List()";
+@@ -1093,9 +1093,9 @@
+      }
+   }
+   if (arguments.isEmpty())
+-    return "QLatin1String( \""+group+"\" )";
+-
+-  return "QString( QLatin1String( \""+paramString+"\" ) )"+arguments;
++    return "KQLatin1String( \""+group+"\" )";
++
++  return "KQString( KQLatin1String( \""+paramString+"\" ) )"+arguments;
+ }
+ 
+ /* int i is the value of the parameter */
+@@ -1200,12 +1200,12 @@
+     out << "}" << endl << endl;
+   }
+ 
+-  out << "if (!" << This << "isImmutable( QString::fromLatin1( \"";
++  out << "if (!" << This << "isImmutable( KQString::fromLatin1( \"";
+   if (!e->param().isEmpty())
+   {
+     out << e->paramName().replace("$("+e->param()+")", "%1") << "\" ).arg( ";
+     if ( e->paramType() == "Enum" ) {
+-      out << "QLatin1String( ";
++      out << "KQLatin1String( ";
+ 
+       if (cfg.globalEnums)
+         out << enumName(e->param()) << "ToString[i]";
+@@ -1613,8 +1613,8 @@
+     if (cfgFileNameArg)
+     {
+         if(cfg.forceStringFilename)
+-            h << " const QString &cfgfilename"
+-                << (parameters.isEmpty() ? " = QString()" : ", ");
++            h << " const KQString &cfgfilename"
++                << (parameters.isEmpty() ? " = KQString()" : ", ");
+         else
+             h << " KSharedConfig::Ptr config"
+                 << (parameters.isEmpty() ? " = KGlobal::config()" : ", ");
+@@ -1631,7 +1631,7 @@
+     h << "    static " << cfg.className << " *self();" << endl;
+     if (cfgFileNameArg)
+     {
+-      h << "    static void instance(const QString& cfgfilename);" << endl;
++      h << "    static void instance(const KQString& cfgfilename);" << endl;
+     }
+   }
+ 
+@@ -1999,7 +1999,7 @@
+     cpp << "}" << endl << endl;
+ 
+     if ( cfgFileNameArg ) {
+-      cpp << "void " << cfg.className << "::instance(const QString& cfgfilename)" << endl;
++      cpp << "void " << cfg.className << "::instance(const KQString& cfgfilename)" << endl;
+       cpp << "{" << endl;
+       cpp << "  if (s_global" << cfg.className << "->q) {" << endl;
+       cpp << "     kDebug() << \"" << cfg.className << "::instance called after the first use - ignoring\";" << endl;
+@@ -2020,7 +2020,7 @@
+     if ( !cfg.singleton && ! cfg.forceStringFilename)
+       cpp << " KSharedConfig::Ptr config";
+     else
+-      cpp << " const QString& config";
++      cpp << " const KQString& config";
+     cpp << (parameters.isEmpty() ? " " : ", ");
+   }
+ 
+@@ -2034,7 +2034,7 @@
+   cpp << " )" << endl;
+ 
+   cpp << "  : " << cfg.inherits << "(";
+-  if ( !cfgFileName.isEmpty() ) cpp << " QLatin1String( \"" << cfgFileName << "\" ";
++  if ( !cfgFileName.isEmpty() ) cpp << " KQLatin1String( \"" << cfgFileName << "\" ";
+   if ( cfgFileNameArg ) cpp << " config ";
+   if ( !cfgFileName.isEmpty() ) cpp << ") ";
+   cpp << ")" << endl;
+@@ -2060,7 +2060,7 @@
+   // Needed in case the singleton class is used as baseclass for
+   // another singleton.
+   if (cfg.singleton) {
+-    cpp << "  Q_ASSERT(!s_global" << cfg.className << "->q);" << endl;
++    cpp << "  KQ_ASSERT(!s_global" << cfg.className << "->q);" << endl;
+     cpp << "  s_global" << cfg.className << "->q = this;" << endl;
+   }
+ 
+@@ -2078,14 +2078,14 @@
+       cpp << (*itEntry)->code() << endl;
+     }
+     if ( (*itEntry)->type() == "Enum" ) {
+-      cpp << "  QList<"+cfg.inherits+"::ItemEnum::Choice2> values"
++      cpp << "  KQList<"+cfg.inherits+"::ItemEnum::Choice2> values"
+           << (*itEntry)->name() << ";" << endl;
+       const KQList<CfgEntry::Choice> choices = (*itEntry)->choices().choices;
+       KQList<CfgEntry::Choice>::ConstIterator it;
+       for( it = choices.constBegin(); it != choices.constEnd(); ++it ) {
+         cpp << "  {" << endl;
+         cpp << "    "+cfg.inherits+"::ItemEnum::Choice2 choice;" << endl;
+-        cpp << "    choice.name = QLatin1String(\"" << (*it).name << "\");" << endl;
++        cpp << "    choice.name = KQLatin1String(\"" << (*it).name << "\");" << endl;
+         if ( cfg.setUserTexts ) {
+           if ( !(*it).label.isEmpty() ) {
+             cpp << "    choice.label = ";
+@@ -2137,7 +2137,7 @@
+       cpp << "  addItem( " << itemPath( *itEntry, cfg );
+       KQString quotedName = (*itEntry)->name();
+       addQuotes( quotedName );
+-      if ( quotedName != key ) cpp << ", QLatin1String( \"" << (*itEntry)->name() << "\" )";
++      if ( quotedName != key ) cpp << ", KQLatin1String( \"" << (*itEntry)->name() << "\" )";
+       cpp << " );" << endl;
+     }
+     else
+@@ -2166,7 +2166,7 @@
+         // param name. The check for isImmutable in the set* functions doesn't have the param
+         // name available, just the corresponding enum value (int), so we need to store the
+         // param names in a separate static list!.
+-        cpp << "  addItem( " << itemVarStr << ", QLatin1String( \"";
++        cpp << "  addItem( " << itemVarStr << ", KQLatin1String( \"";
+         if ( (*itEntry)->paramType()=="Enum" )
+           cpp << (*itEntry)->paramName().replace( "$("+(*itEntry)->param()+')', "%1").arg((*itEntry)->paramValues()[i] );
+         else

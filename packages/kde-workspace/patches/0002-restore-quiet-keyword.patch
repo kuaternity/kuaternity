@@ -1,0 +1,194 @@
+--- a/cmake/modules/FindCkConnector.cmake
++++ b/cmake/modules/FindCkConnector.cmake
+@@ -25,7 +25,7 @@
+     IF (PKG_CONFIG_FOUND)
+       # use pkg-config to get the directories and then use these values
+       # in the FIND_PATH() and FIND_LIBRARY() calls
+-      pkg_check_modules(_CKCONNECTOR_PC KQUIET ck-connector)
++      pkg_check_modules(_CKCONNECTOR_PC QUIET ck-connector)
+     ENDIF (PKG_CONFIG_FOUND)
+   ENDIF (NOT WIN32)
+ 
+--- a/cmake/modules/FindDBus.cmake
++++ b/cmake/modules/FindDBus.cmake
+@@ -25,7 +25,7 @@
+     IF (PKG_CONFIG_FOUND)
+       # use pkg-config to get the directories and then use these values
+       # in the FIND_PATH() and FIND_LIBRARY() calls
+-      pkg_check_modules(_DBUS_PC KQUIET dbus-1)
++      pkg_check_modules(_DBUS_PC QUIET dbus-1)
+     ENDIF (PKG_CONFIG_FOUND)
+   ENDIF (NOT WIN32)
+ 
+--- a/cmake/modules/FindQJSON.cmake
++++ b/cmake/modules/FindQJSON.cmake
+@@ -11,7 +11,7 @@
+ # For details see the accompanying COPYING-CMAKE-SCRIPTS file.
+ 
+ # KQJSON v0.7.2+ provides a KQJSONConfig.cmake, which should be used if found.
+-find_package(KQJSON KQUIET NO_MODULE)
++find_package(KQJSON QUIET NO_MODULE)
+ 
+ if (KQJSON_FOUND)
+     set(REQUIRED_LIBS KQJSON_CONFIG)
+--- a/cmake/modules/FindWayland.cmake
++++ b/cmake/modules/FindWayland.cmake
+@@ -27,7 +27,7 @@
+   # Use pkg-config to get the directories and then use these values
+   # in the FIND_PATH() and FIND_LIBRARY() calls
+   FIND_PACKAGE(PkgConfig)
+-  PKG_CHECK_MODULES(PKG_WAYLAND KQUIET wayland-client wayland-server wayland-egl)
++  PKG_CHECK_MODULES(PKG_WAYLAND QUIET wayland-client wayland-server wayland-egl)
+ 
+   SET(WAYLAND_DEFINITIONS ${PKG_WAYLAND_CFLAGS})
+ 
+--- a/cmake/modules/FindX11_XCB.cmake
++++ b/cmake/modules/FindX11_XCB.cmake
+@@ -17,7 +17,7 @@
+   # use pkg-config to get the directories and then use these values
+   # in the FIND_PATH() and FIND_LIBRARY() calls
+   FIND_PACKAGE(PkgConfig)
+-  PKG_CHECK_MODULES(PKG_X11_XCB KQUIET x11-xcb)
++  PKG_CHECK_MODULES(PKG_X11_XCB QUIET x11-xcb)
+ 
+   SET(X11_XCB_DEFINITIONS ${PKG_X11_XCB_CFLAGS})
+ 
+--- a/cmake/modules/FindXCB.cmake
++++ b/cmake/modules/FindXCB.cmake
+@@ -38,7 +38,7 @@
+   # Use pkg-config to get the directories and then use these values
+   # in the FIND_PATH() and FIND_LIBRARY() calls
+   FIND_PACKAGE(PkgConfig)
+-  PKG_CHECK_MODULES(PKG_XCB KQUIET xcb xcb-util xcb-composite xcb-xfixes xcb-damage xcb-render xcb-randr
++  PKG_CHECK_MODULES(PKG_XCB QUIET xcb xcb-util xcb-composite xcb-xfixes xcb-damage xcb-render xcb-randr
+                                   xcb-shape xcb-dri2 xcb-glx xcb-shm xcb-xv xcb-sync
+                                   xcb-xtest xcb-icccm xcb-ewmh xcb-image xcb-renderutil xcb-keysyms)
+ 
+--- a/startkde.cmake
++++ b/startkde.cmake
+@@ -21,10 +21,28 @@
+ if [ -n "$bindir" ]; then
+   qbindir=`$bindir/kde4-config --qt-binaries`
+   qdbus=$qbindir/qdbus
+-  case $PATH in
+-    $bindir|$bindir:*|*:$bindir|*:$bindir:*) ;;
+-    *) PATH=$bindir:$PATH; export PATH;;
+-  esac
++  # Kuaternity: /opt/kuaternity/bin must be FIRST, not merely present.
++  # Upstream skips the prepend when $bindir already appears anywhere in
++  # PATH, so a host that exports it after /usr/bin keeps launching host
++  # Plasma 6 binaries (dolphin, konsole, gwenview).  Strip all occurrences
++  # and re-prepend unconditionally.
++  _knewpath=
++  _ksaveifs=$IFS
++  IFS=:
++  for _kp in $PATH
++  do
++    if test -n "$_kp" && test "$_kp" != "$bindir"; then
++      if test -z "$_knewpath"; then
++        _knewpath=$_kp
++      else
++        _knewpath=$_knewpath:$_kp
++      fi
++    fi
++  done
++  IFS=$_ksaveifs
++  PATH=$bindir:$_knewpath
++  export PATH
++  unset _knewpath _ksaveifs _kp
+ else
+   qdbus=qdbus
+ fi
+@@ -105,7 +123,9 @@
+     fi
+ fi
+ 
+-. krandrstartup
++if command -v krandrstartup >/dev/null 2>&1; then
++    . krandrstartup
++fi
+ 
+ if test "$kcmfonts_general_forcefontdpi" -ne 0; then
+     xrdb -quiet -merge -nocpp <<EOF
+@@ -165,6 +185,11 @@
+ 
+ # Set the path for KQt plugins provided by KDE
+ KQT_PLUGIN_PATH=${KQT_PLUGIN_PATH+$KQT_PLUGIN_PATH:}`kde4-config --path qtplugins`
++_kqt_qt_plugins=`kqmake -query KQT_INSTALL_PLUGINS 2>/dev/null`
++if [ -n "$_kqt_qt_plugins" ]; then
++    KQT_PLUGIN_PATH=${KQT_PLUGIN_PATH+$KQT_PLUGIN_PATH:}$_kqt_qt_plugins
++fi
++unset _kqt_qt_plugins
+ export KQT_PLUGIN_PATH
+ 
+ # Activate the kde font directories.
+@@ -267,6 +292,69 @@
+     XDG_DATA_DIRS="@SHARE_INSTALL_PREFIX@:$XDG_DATA_DIRS"
+ fi
+ export XDG_DATA_DIRS
++
++# Kuaternity: GTK2/GTK3 theme defaults so native GTK applications
++# (nm-applet, Firefox, Steam, GIMP, ...) follow the Oxygen widget theme
++# installed by kuaternity-oxygen-gtk2 / kuaternity-oxygen-gtk3.
++if test -z "$GTK2_RC_FILES"; then
++    GTK2_RC_FILES="@CMAKE_INSTALL_PREFIX@/share/themes/oxygen-gtk/gtk-2.0/gtkrc:@CMAKE_INSTALL_PREFIX@/etc/gtk-2.0/gtkrc:/etc/gtk-2.0/gtkrc:$HOME/.gtkrc-2.0"
++else
++    GTK2_RC_FILES="@CMAKE_INSTALL_PREFIX@/share/themes/oxygen-gtk/gtk-2.0/gtkrc:$GTK2_RC_FILES"
++fi
++export GTK2_RC_FILES
++
++if test -z "$GTK_RC_FILES"; then
++    GTK_RC_FILES="$GTK2_RC_FILES"
++else
++    GTK_RC_FILES="@CMAKE_INSTALL_PREFIX@/share/themes/oxygen-gtk/gtk-2.0/gtkrc:$GTK_RC_FILES"
++fi
++export GTK_RC_FILES
++
++# GTK3 modules are auto-loaded, but the theme and the icon theme still
++# need an explicit hint; GTK_A11Y/GTK_CSD stay off for a Oxygen look.
++export GTK_THEME=oxygen-gtk
++export GTK2_THEME=oxygen-gtk
++
++# Kuaternity: THE critical bit for the engines.  GTK2 and GTK3 resolve a
++# theming engine from <GTK_EXE_PREFIX>/lib/gtk-<major>/<binver>/{engines,
++# theming-engines} - that path is compiled in as /usr/lib on Arch, so a
++# module installed under /opt/kuaternity is invisible to a stock GTK app
++# (GTK_PATH does NOT cover engines).  Pointing the exe prefix at the
++# Kuaternity tree is what makes
++#   /opt/kuaternity/lib/gtk-2.0/2.10.0/engines/liboxygen-gtk.so
++#   /opt/kuaternity/lib/gtk-3.0/3.0.0/theming-engines/liboxygen-gtk.so
++# load for nm-applet, Firefox, Steam and GIMP.  Verified with
++# tests/verify-gtk2.sh (Oxygen colours only appear with this exported).
++export GTK_EXE_PREFIX=@CMAKE_INSTALL_PREFIX@
++
++# Kuaternity: same treatment for XDG_CONFIG_DIRS.  Upstream startkde never
++# exported it, so KStandardDirs fell back to its /etc/xdg default and the
++# host Plasma 6 /etc/xdg/autostart entries (plasmashell, powerdevil,
++# xembedsniproxy - all OnlyShowIn=KDE) were picked up by klauncher's
++# autostart phase on a shared machine.  @SYSCONF_INSTALL_PREFIX@/xdg holds our own
++# menus plus the autostart shadow entries installed by ksmserver, so it has
++# to come first.
++if test -z "$XDG_CONFIG_DIRS"; then
++    XDG_CONFIG_DIRS="@SYSCONF_INSTALL_PREFIX@/xdg:/etc/xdg:/usr/etc/xdg"
++else
++    XDG_CONFIG_DIRS="@SYSCONF_INSTALL_PREFIX@/xdg:$XDG_CONFIG_DIRS"
++fi
++export XDG_CONFIG_DIRS
++
++# Kuaternity: the QML1 import plugins (kde-runtime plasma/declarativeimports).
++# KQt's renamed qdeclarativeimport.cpp reads KQML_IMPORT_PATH (rename
++# collateral: the literal "QML_IMPORT_PATH" was renamed like a Qt type
++# name), anything built against unmodified Qt reads QML_IMPORT_PATH -
++# export both so every declarative engine finds the plugins.
++for qmlvar in KQML_IMPORT_PATH QML_IMPORT_PATH; do
++    eval qmlcurrent=\$$qmlvar
++    if test -z "$qmlcurrent"; then
++        eval $qmlvar="@CMAKE_INSTALL_PREFIX@/lib/kde4/imports:@CMAKE_INSTALL_PREFIX@/lib/kqt4/imports:@CMAKE_INSTALL_PREFIX@/imports"
++    else
++        eval $qmlvar="@CMAKE_INSTALL_PREFIX@/lib/kde4/imports:@CMAKE_INSTALL_PREFIX@/lib/kqt4/imports:@CMAKE_INSTALL_PREFIX@/imports:$qmlcurrent"
++    fi
++    eval export $qmlvar
++done
+ 
+ # Make sure that D-Bus is running
+ # D-Bus autolaunch is broken

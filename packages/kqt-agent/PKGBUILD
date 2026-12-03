@@ -1,0 +1,98 @@
+# Maintainer: Kuaternity Build <builder@kuaternity.local>
+# kqt-agent is a leftover agent-scratch copy of packages/kqt (patches/ and the
+# tarball are symlinks into it).  It is NOT one of the 8 released packages;
+# the pkgname is kept distinct so a stray scratch build can never collide with
+# kuaternity-kqt in pacman.
+pkgname=kuaternity-kqt-agent
+pkgver=4.8.7
+pkgrel=1
+pkgdesc="Isolated Kqt fork of Qt 4.8.7 for Kuaternity/KDE 4"
+arch=('x86_64')
+url="https://download.qt.io/archive/qt/4.8/4.8.7/"
+license=('LGPL2.1' 'GPL3')
+options=(strip docs !libtool !staticlibs emptydirs zipman purge !debug)
+
+# Local, repo-owned patches.  They are applied from patches/ in prepare() so
+# makepkg never has to copy (or checksum) them into $srcdir.
+_patch_files=(
+  0001-configure-bootstrap-flags.patch
+  0002-configure-qconfig-instdate-size.patch
+  0003-configure-3rdparty-compat-headers.patch
+  0004-configure-bootstrap-compat-include.patch
+  0005-configure-3rdparty-namespace-compat.patch
+  0006-configure-namespace-macro-mirror.patch
+  0007-configure-3rdparty-helper-aliases.patch
+  0008-kqmake-renamed-file-paths.patch
+  0009-configure-build-tree-qtconf.patch
+  0010-kqmake-relative-mkspec-conf.patch
+  0011-kmoc-generated-name-prefix.patch
+  0012-renamed-tool-header-includes.patch
+  0013-kqmake-kq-object-moc-detection.patch
+  0014-kqmake-renamed-variable-prefix-offsets.patch
+  0015-easing-kqmath-functions.patch
+  0016-qbuffer-kmoc-include.patch
+  0017-kmocsource-moc-extension.patch
+  0018-kmoc-meta-object-codegen.patch
+  0019-kmoc-keywords-kq-lexemes.patch
+  0020-kmoc-generated-kq-types.patch
+  0021-system-zlib-kqt-config.patch
+  0022-openssl4-opaque-api.patch
+  0023-renamed-x11-header-includes.patch
+  0024-fix-qfiledialog-ui-kq-prefix.patch
+  0025-kuic-krcc-generated-kq-code.patch
+  0026-gcc16-foreach-portable-branch.patch
+)
+
+source=(
+  "qt-everywhere-opensource-src-4.8.7.tar.gz"
+)
+
+sha256sums=(
+  'e2882295097e47fe089f8ac741a95fef47e0a73a3f3cdf21b56990638f626ea0'
+)
+
+prepare() {
+  cd "$srcdir/qt-everywhere-opensource-src-4.8.7"
+
+  msg2 "Applying deterministic Kqt rename"
+  python3 "$startdir/../../scripts/rename_kqt.py" "$PWD"
+
+  local patchfile
+  for patchfile in "${_patch_files[@]}"; do
+    msg2 "Applying $patchfile"
+    patch -p1 --forward -i "$startdir/patches/$patchfile"
+  done
+}
+
+build() {
+  cd "$srcdir/qt-everywhere-opensource-src-4.8.7"
+
+  export CC="gcc"
+  export CXX="g++"
+  export CXXFLAGS="${CXXFLAGS/-std=gnu++14/-std=gnu++17 -fpermissive}"
+
+  ./configure \
+    -prefix /opt/kuaternity \
+    -opensource -confirm-license \
+    -release -shared \
+    -platform linux-g++ \
+    -x11 -opengl -dbus -svg -xmlpatterns \
+    -no-script -no-scripttools -no-declarative \
+    -openssl-linked \
+    -system-zlib -system-libpng -system-libjpeg -system-freetype \
+    -no-webkit -no-qt3support -no-phonon -no-multimedia -no-javascript-jit \
+    -no-gtkstyle -no-pch \
+    -nomake examples -nomake demos -nomake docs -nomake tests \
+    -continue
+
+  # -j6 (not nproc): full cold rebuilds with 16 parallel g++ OOM-killed the
+  # container (15 GB RAM); mold already keeps link memory low.
+  make -j6
+}
+
+package() {
+  cd "$srcdir/qt-everywhere-opensource-src-4.8.7"
+
+  make INSTALL_ROOT="$pkgdir" install
+  install -Dm644 bin/qt.conf "$pkgdir/opt/kuaternity/bin/qt.conf"
+}

@@ -1,0 +1,50 @@
+--- a/configure
++++ b/configure
+@@ -842,6 +842,47 @@
+ #ifndef qTan
+ #define qTan kqTan
+ #endif
++#ifndef QString
++#define QString KQString
++#endif
++#ifndef QStringList
++#define QStringList KQStringList
++#endif
++#ifndef QLatin1String
++#define QLatin1String KQLatin1String
++#endif
++#ifndef QLatin1Char
++#define QLatin1Char KQLatin1Char
++#endif
++#ifndef QByteArray
++#define QByteArray KQByteArray
++#endif
++#ifndef QVector
++#define QVector KQVector
++#endif
++#ifndef QDir
++#define QDir KQDir
++#endif
++#ifndef QFile
++#define QFile KQFile
++#endif
++#ifndef QFileInfo
++#define QFileInfo KQFileInfo
++#endif
++#ifndef QIODevice
++#define QIODevice KQIODevice
++#endif
++#ifndef QDateTime
++#define QDateTime KQDateTime
++#endif
++#ifndef QTime
++#define QTime KQTime
++#endif
++#ifndef QCryptographicHash
++#define QCryptographicHash KQCryptographicHash
++#endif
++namespace KQt {}
++namespace Qt = KQt;
+ #endif
+ EOF
+ KQMakeVar add KQMAKE_CXXFLAGS "-I$KQT_COMPAT_INCLUDE"

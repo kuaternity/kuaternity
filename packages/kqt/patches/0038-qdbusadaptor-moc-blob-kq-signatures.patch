@@ -1,0 +1,26 @@
+--- a/src/dbus/qdbusabstractadaptor.cpp
++++ b/src/dbus/qdbusabstractadaptor.cpp
+@@ -331,18 +331,18 @@
+        0,    0, // enums/sets
+ 
+  // slots: signature, parameters, type, tag, flags
+-     106,   22,   22,   22, 0x0a,
+-     118,   22,   22,   22, 0x0a,
++     110,   24,   23,   23, 0x0a,
++     122,   24,   23,   23, 0x0a,
+ 
+  // signals: signature, parameters, type, tag, flags
+-      47,   23,   22,   22, 0x05,
++      48,   24,   23,   23, 0x05,
+ 
+        0        // eod
+ };
+ 
+ static const char kqt_meta_stringdata_QDBusAdaptorConnector[] = {
+-    "QDBusAdaptorConnector\0\0obj,metaobject,sid,args\0"
+-    "relaySignal(QObject*,const QMetaObject*,int,QVariantList)\0\0relaySlot()\0"
++    "KQDBusAdaptorConnector\0\0obj,metaobject,sid,args\0"
++    "relaySignal(KQObject*,const KQMetaObject*,int,KQVariantList)\0\0relaySlot()\0"
+     "polish()\0"
+ };
+ 

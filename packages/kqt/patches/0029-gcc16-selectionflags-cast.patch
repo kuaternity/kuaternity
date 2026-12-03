@@ -1,0 +1,11 @@
+--- a/src/plugins/accessible/widgets/itemviews.cpp
++++ b/src/plugins/accessible/widgets/itemviews.cpp
+@@ -393,7 +393,7 @@
+     KQModelIndex index = view()->model()->index(0, column, view()->rootIndex());
+     if (!index.isValid() || view()->selectionMode() & KQAbstractItemView::NoSelection)
+         return false;
+-    view()->selectionModel()->select(index, KQItemSelectionModel::Columns & KQItemSelectionModel::Deselect);
++    view()->selectionModel()->select(index, KQItemSelectionModel::SelectionFlags(KQItemSelectionModel::Columns) & KQItemSelectionModel::Deselect);
+     return true;
+ }
+ 

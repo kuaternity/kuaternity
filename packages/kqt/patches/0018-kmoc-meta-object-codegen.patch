@@ -1,0 +1,252 @@
+--- a/src/tools/kmoc/kmoc.cpp
++++ b/src/tools/kmoc/kmoc.cpp
+@@ -798,23 +798,23 @@
+     if (mustIncludeQMetaTypeH)
+         fprintf(out, "#include <KQtCore/qmetatype.h>\n");
+ 
+-    fprintf(out, "#if !defined(Q_MOC_OUTPUT_REVISION)\n"
+-            "#error \"The header file '%s' doesn't include <QObject>.\"\n", (const char *)fn);
+-    fprintf(out, "#elif Q_MOC_OUTPUT_REVISION != %d\n", mocOutputRevision);
+-    fprintf(out, "#error \"This file was generated using the moc from %s."
++    fprintf(out, "#if !defined(KQ_MOC_OUTPUT_REVISION) && !defined(Q_MOC_OUTPUT_REVISION)\n"
++            "#error \"The header file '%s' doesn't include <KQObject>.\"\n", (const char *)fn);
++    fprintf(out, "#elif defined(KQ_MOC_OUTPUT_REVISION) ? (KQ_MOC_OUTPUT_REVISION != %d) : (Q_MOC_OUTPUT_REVISION != %d)\n", mocOutputRevision, mocOutputRevision);
++    fprintf(out, "#error \"This file was generated using the kmoc from %s."
+             " It\"\n#error \"cannot be used with the include files from"
+             " this version of KQt.\"\n#error \"(The kmoc has changed too"
+             " much.)\"\n", KQT_VERSION_STR);
+     fprintf(out, "#endif\n\n");
+ 
+-    fprintf(out, "QT_BEGIN_MOC_NAMESPACE\n");
++    fprintf(out, "KQT_BEGIN_MOC_NAMESPACE\n");
+ 
+     for (i = 0; i < classList.size(); ++i) {
+         Generator generator(&classList[i], metaTypes, out);
+         generator.generateCode();
+     }
+ 
+-    fprintf(out, "QT_END_MOC_NAMESPACE\n");
++    fprintf(out, "KQT_END_MOC_NAMESPACE\n");
+ }
+ 
+ 
+--- a/src/tools/kmoc/generator.cpp
++++ b/src/tools/kmoc/generator.cpp
+@@ -314,7 +314,7 @@
+         }
+     }
+     if (!extraList.isEmpty()) {
+-        fprintf(out, "#ifdef Q_NO_DATA_RELOCATION\n");
++        fprintf(out, "#ifdef KQ_NO_DATA_RELOCATION\n");
+         fprintf(out, "static const KQMetaObjectAccessor kqt_meta_extradata_%s[] = {\n    ", qualifiedClassNameIdentifier.constData());
+         for (int i = 0; i < extraList.count(); ++i) {
+             fprintf(out, "    %s::getStaticMetaObject,\n", extraList.at(i).constData());
+@@ -324,13 +324,13 @@
+         for (int i = 0; i < extraList.count(); ++i) {
+             fprintf(out, "    &%s::staticMetaObject,\n", extraList.at(i).constData());
+         }
+-        fprintf(out, "#endif //Q_NO_DATA_RELOCATION\n");
++        fprintf(out, "#endif //KQ_NO_DATA_RELOCATION\n");
+         fprintf(out, "    0\n};\n\n");
+     }
+ 
+     bool hasExtraData = (cdef->hasQObject && !isQt) || !extraList.isEmpty();
+     if (hasExtraData) {
+-        fprintf(out, "const QMetaObjectExtraData %s::staticMetaObjectExtraData = {\n    ",
++        fprintf(out, "const KQMetaObjectExtraData %s::staticMetaObjectExtraData = {\n    ",
+                 cdef->qualified.constData());
+         if (extraList.isEmpty())
+             fprintf(out, "0, ");
+@@ -348,9 +348,9 @@
+ // Finally create and initialize the static meta object
+ //
+     if (isQt)
+-        fprintf(out, "const QMetaObject QObject::staticQtMetaObject = {\n");
++        fprintf(out, "const KQMetaObject KQObject::staticQtMetaObject = {\n");
+     else
+-        fprintf(out, "const QMetaObject %s::staticMetaObject = {\n", cdef->qualified.constData());
++        fprintf(out, "const KQMetaObject %s::staticMetaObject = {\n", cdef->qualified.constData());
+ 
+     if (isQObject)
+         fprintf(out, "    { 0, ");
+@@ -372,14 +372,14 @@
+ //
+ // Generate static meta object accessor (needed for symbian, because DLLs do not support data imports.
+ //
+-    fprintf(out, "\n#ifdef Q_NO_DATA_RELOCATION\n");
+-    fprintf(out, "const QMetaObject &%s::getStaticMetaObject() { return staticMetaObject; }\n", cdef->qualified.constData());
+-    fprintf(out, "#endif //Q_NO_DATA_RELOCATION\n");
++    fprintf(out, "\n#ifdef KQ_NO_DATA_RELOCATION\n");
++    fprintf(out, "const KQMetaObject &%s::getStaticMetaObject() { return staticMetaObject; }\n", cdef->qualified.constData());
++    fprintf(out, "#endif //KQ_NO_DATA_RELOCATION\n");
+ 
+     if (!cdef->hasQObject)
+         return;
+ 
+-    fprintf(out, "\nconst QMetaObject *%s::metaObject() const\n{\n    return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;\n}\n",
++    fprintf(out, "\nconst KQMetaObject *%s::metaObject() const\n{\n    return KQObject::d_ptr->metaObject ? KQObject::d_ptr->metaObject : &staticMetaObject;\n}\n",
+             cdef->qualified.constData());
+ 
+ //
+@@ -658,7 +658,7 @@
+ 
+     if (methodList.size()) {
+         needElse = true;
+-        fprintf(out, "if (_c == QMetaObject::InvokeMetaMethod) {\n");
++        fprintf(out, "if (_c == KQMetaObject::InvokeMetaMethod) {\n");
+         fprintf(out, "        if (_id < %d)\n", methodList.size());
+         fprintf(out, "            kqt_static_metacall(this, _c, _id, _a);\n");
+         fprintf(out, "        _id -= %d;\n    }", methodList.size());
+@@ -689,11 +689,11 @@
+             needEditable |= p.editable.endsWith(')');
+             needUser |= p.user.endsWith(')');
+         }
+-        fprintf(out, "\n#ifndef QT_NO_PROPERTIES\n     ");
++        fprintf(out, "\n#ifndef KQT_NO_PROPERTIES\n     ");
+ 
+         if (needElse)
+             fprintf(out, " else ");
+-        fprintf(out, "if (_c == QMetaObject::ReadProperty) {\n");
++        fprintf(out, "if (_c == KQMetaObject::ReadProperty) {\n");
+         if (needGet) {
+             if (needTempVarForGet)
+                 fprintf(out, "        void *_v = _a[0];\n");
+@@ -728,7 +728,7 @@
+                 "    }", cdef->propertyList.count());
+ 
+         fprintf(out, " else ");
+-        fprintf(out, "if (_c == QMetaObject::WriteProperty) {\n");
++        fprintf(out, "if (_c == KQMetaObject::WriteProperty) {\n");
+ 
+         if (needSet) {
+             fprintf(out, "        void *_v = _a[0];\n");
+@@ -758,7 +758,7 @@
+                 "    }", cdef->propertyList.count());
+ 
+         fprintf(out, " else ");
+-        fprintf(out, "if (_c == QMetaObject::ResetProperty) {\n");
++        fprintf(out, "if (_c == KQMetaObject::ResetProperty) {\n");
+         if (needReset) {
+             fprintf(out, "        switch (_id) {\n");
+             for (int propindex = 0; propindex < cdef->propertyList.size(); ++propindex) {
+@@ -780,7 +780,7 @@
+                 "    }", cdef->propertyList.count());
+ 
+         fprintf(out, " else ");
+-        fprintf(out, "if (_c == QMetaObject::QueryPropertyDesignable) {\n");
++        fprintf(out, "if (_c == KQMetaObject::QueryPropertyDesignable) {\n");
+         if (needDesignable) {
+             fprintf(out, "        bool *_b = reinterpret_cast<bool*>(_a[0]);\n");
+             fprintf(out, "        switch (_id) {\n");
+@@ -798,7 +798,7 @@
+                 "    }", cdef->propertyList.count());
+ 
+         fprintf(out, " else ");
+-        fprintf(out, "if (_c == QMetaObject::QueryPropertyScriptable) {\n");
++        fprintf(out, "if (_c == KQMetaObject::QueryPropertyScriptable) {\n");
+         if (needScriptable) {
+             fprintf(out, "        bool *_b = reinterpret_cast<bool*>(_a[0]);\n");
+             fprintf(out, "        switch (_id) {\n");
+@@ -816,7 +816,7 @@
+                 "    }", cdef->propertyList.count());
+ 
+         fprintf(out, " else ");
+-        fprintf(out, "if (_c == QMetaObject::QueryPropertyStored) {\n");
++        fprintf(out, "if (_c == KQMetaObject::QueryPropertyStored) {\n");
+         if (needStored) {
+             fprintf(out, "        bool *_b = reinterpret_cast<bool*>(_a[0]);\n");
+             fprintf(out, "        switch (_id) {\n");
+@@ -834,7 +834,7 @@
+                 "    }", cdef->propertyList.count());
+ 
+         fprintf(out, " else ");
+-        fprintf(out, "if (_c == QMetaObject::QueryPropertyEditable) {\n");
++        fprintf(out, "if (_c == KQMetaObject::QueryPropertyEditable) {\n");
+         if (needEditable) {
+             fprintf(out, "        bool *_b = reinterpret_cast<bool*>(_a[0]);\n");
+             fprintf(out, "        switch (_id) {\n");
+@@ -853,7 +853,7 @@
+ 
+ 
+         fprintf(out, " else ");
+-        fprintf(out, "if (_c == QMetaObject::QueryPropertyUser) {\n");
++        fprintf(out, "if (_c == KQMetaObject::QueryPropertyUser) {\n");
+         if (needUser) {
+             fprintf(out, "        bool *_b = reinterpret_cast<bool*>(_a[0]);\n");
+             fprintf(out, "        switch (_id) {\n");
+@@ -871,7 +871,7 @@
+                 "    }", cdef->propertyList.count());
+ 
+ 
+-        fprintf(out, "\n#endif // QT_NO_PROPERTIES");
++        fprintf(out, "\n#endif // KQT_NO_PROPERTIES");
+     }
+     if (methodList.size() || cdef->signalList.size() || cdef->propertyList.size())
+         fprintf(out, "\n    ");
+@@ -887,7 +887,7 @@
+     bool isUsed_a = false;
+ 
+     if (!cdef->constructorList.isEmpty()) {
+-        fprintf(out, "    if (_c == QMetaObject::CreateInstance) {\n");
++        fprintf(out, "    if (_c == KQMetaObject::CreateInstance) {\n");
+         fprintf(out, "        switch (_id) {\n");
+         for (int ctorindex = 0; ctorindex < cdef->constructorList.count(); ++ctorindex) {
+             fprintf(out, "        case %d: { %s *_r = new %s(", ctorindex,
+@@ -901,7 +901,7 @@
+                 fprintf(out, "(*reinterpret_cast< %s>(_a[%d]))", a.typeNameForCast.constData(), offset++);
+             }
+             fprintf(out, ");\n");
+-            fprintf(out, "            if (_a[0]) *reinterpret_cast<QObject**>(_a[0]) = _r; } break;\n");
++            fprintf(out, "            if (_a[0]) *reinterpret_cast<KQObject**>(_a[0]) = _r; } break;\n");
+         }
+         fprintf(out, "        }\n");
+         fprintf(out, "    }");
+@@ -919,9 +919,9 @@
+             fprintf(out, " else ");
+         else
+             fprintf(out, "    ");
+-        fprintf(out, "if (_c == QMetaObject::InvokeMetaMethod) {\n");
++        fprintf(out, "if (_c == KQMetaObject::InvokeMetaMethod) {\n");
+ #ifndef KQT_NO_DEBUG
+-        fprintf(out, "        Q_ASSERT(staticMetaObject.cast(_o));\n");
++        fprintf(out, "        KQ_ASSERT(staticMetaObject.cast(_o));\n");
+ #endif
+         fprintf(out, "        %s *_t = static_cast<%s *>(_o);\n", cdef->classname.constData(), cdef->classname.constData());
+         fprintf(out, "        switch (_id) {\n");
+@@ -960,14 +960,14 @@
+         fprintf(out, "\n");
+ 
+     if (methodList.isEmpty()) {
+-        fprintf(out, "    Q_UNUSED(_o);\n");
++        fprintf(out, "    KQ_UNUSED(_o);\n");
+         if (cdef->constructorList.isEmpty()) {
+-            fprintf(out, "    Q_UNUSED(_id);\n");
+-            fprintf(out, "    Q_UNUSED(_c);\n");
++            fprintf(out, "    KQ_UNUSED(_id);\n");
++            fprintf(out, "    KQ_UNUSED(_c);\n");
+         }
+     }
+     if (!isUsed_a)
+-        fprintf(out, "    Q_UNUSED(_a);\n");
++        fprintf(out, "    KQ_UNUSED(_a);\n");
+ 
+     fprintf(out, "}\n\n");
+ }
+@@ -991,7 +991,7 @@
+ 
+     if (def->arguments.isEmpty() && def->normalizedType.isEmpty()) {
+         fprintf(out, ")%s\n{\n"
+-                "    QMetaObject::activate(%s, &staticMetaObject, %d, 0);\n"
++                "    KQMetaObject::activate(%s, &staticMetaObject, %d, 0);\n"
+                 "}\n", constQualifier, thisPtr.constData(), index);
+         return;
+     }
+@@ -1023,7 +1023,7 @@
+         else
+             fprintf(out, ", const_cast<void*>(reinterpret_cast<const void*>(&_t%d))", i);
+     fprintf(out, " };\n");
+-    fprintf(out, "    QMetaObject::activate(%s, &staticMetaObject, %d, _a);\n", thisPtr.constData(), index);
++    fprintf(out, "    KQMetaObject::activate(%s, &staticMetaObject, %d, _a);\n", thisPtr.constData(), index);
+     if (def->normalizedType.size())
+         fprintf(out, "    return _t0;\n");
+     fprintf(out, "}\n");

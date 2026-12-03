@@ -1,0 +1,1504 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,9 +1,13 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(kdeplasma-addons)
+ 
+ set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake ${CMAKE_MODULE_PATH})
+ 
+ find_package(KDE4 REQUIRED)
+ include (KDE4Defaults)
++# Kuaternity: lancelot-datamodels links the bare name kactivities.
++link_directories(${LIB_INSTALL_DIR})
+ include(MacroLibrary)
+ include(MacroOptionalDependPackage)
+ 
+@@ -13,12 +17,12 @@
+ macro_optional_find_package(KQCA2)
+ macro_log_feature(KQCA2_FOUND "KQCA2" "KQt Cryptographic Architecture" "http://delta.affinix.com/qca" FALSE "2.0.0" "Needed for building microblog dataengine")
+ 
+-macro_optional_find_package(KdepimLibs)
++set(KdepimLibs_FOUND FALSE CACHE BOOL "" FORCE)
+ macro_log_feature(KDEPIMLIBS_FOUND "kdepimlibs" "KDE PIM libraries" "http://www.kde.org" FALSE "" "Needed for building several Plasma plugins")
+ find_package(Boost)
+ 
+ set(LIBATTICA_MIN_VERSION "0.1.1")
+-macro_optional_find_package(LibAttica)
++set(LibAttica_FOUND FALSE CACHE BOOL "" FORCE)
+ macro_log_feature(LIBATTICA_FOUND "libattica" "Attica Library" "http://websvn.kde.org/trunk/kdesupport/attica/" FALSE "" "Needed for building the Open Collaboration Services plasma dataengine and applets")
+ 
+ macro_optional_find_package(OpenGL)
+@@ -37,7 +41,7 @@
+ 
+ macro_optional_depend_package(Marble "Marble")
+ if (DEPEND_PACKAGE_Marble)
+-  macro_optional_find_package(Marble)
++  set(Marble_FOUND FALSE CACHE BOOL "" FORCE)
+ else (DEPEND_PACKAGE_Marble)
+   set (MARBLE_FOUND FALSE)
+ endif (DEPEND_PACKAGE_Marble)
+@@ -63,7 +67,11 @@
+ add_subdirectory(runners)
+ 
+ add_subdirectory(scriptengines)
++if(KQImageBlitz_FOUND)
+ add_subdirectory(wallpapers)
++else(KQImageBlitz_FOUND)
++  message(STATUS "Kuaternity: qimageblitz unavailable; skipping wallpapers/")
++endif(KQImageBlitz_FOUND)
+ add_subdirectory(containments)
+ add_subdirectory(cmake)
+ 
+--- a/applets/CMakeLists.txt
++++ b/applets/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ # this works also for the weatherutils include dir, but should be done properly, Alex
+ include_directories(${PLASMACLOCK_INCLUDE_DIR})
+@@ -14,7 +16,7 @@
+   add_subdirectory(fuzzy-clock)
+   add_subdirectory(weather)
+   if(NOT WIN32 AND DBUSMENUQT_FOUND)
+-    add_subdirectory(icontasks)
++  # Kuaternity: gutted dependency
+  endif(NOT WIN32 AND DBUSMENUQT_FOUND)
+ endif(KDE4WORKSPACE_FOUND)
+ add_subdirectory(blackboard)
+@@ -42,7 +44,7 @@
+ endif(LIBATTICA_FOUND)
+ add_subdirectory(pastebin)
+ add_subdirectory(previewer)
+-add_subdirectory(rememberthemilk)
++# Kuaternity: gutted dependency
+ add_subdirectory(rssnow)
+ add_subdirectory(spellcheck)
+ add_subdirectory(showdashboard)
+@@ -59,7 +61,7 @@
+ endif(KQT_QTWEBKIT_FOUND)
+ 
+ if(PHONON_FOUND)
+-  add_subdirectory(mediaplayer)
++  # Kuaternity: gutted dependency
+ endif(PHONON_FOUND)
+ 
+ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/qalculate/cmake_modules)
+@@ -96,4 +98,4 @@
+    endif (X11_Xrender_FOUND)
+ endif (KQ_WS_X11)
+ 
+-add_subdirectory(webslice)
++# Kuaternity: gutted dependency
+--- a/applets/bball/CMakeLists.txt
++++ b/applets/bball/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(bball)
+ 
+ set(bball_SRCS bball.cpp)
+--- a/applets/binary-clock/CMakeLists.txt
++++ b/applets/binary-clock/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(binaryclock)
+ 
+ set(binaryclock_SRCS binaryclock.cpp)
+--- a/applets/blackboard/CMakeLists.txt
++++ b/applets/blackboard/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ # Project needs a name of course
+ project(blackboard)
+--- a/applets/bookmarks/CMakeLists.txt
++++ b/applets/bookmarks/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project( plasma-bookmarks )
+ 
+ set( bookmarks_SRCS
+--- a/applets/bubblemon/CMakeLists.txt
++++ b/applets/bubblemon/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-applet-bubblemon)
+ 
+ add_subdirectory(src)
+--- a/applets/bubblemon/images/CMakeLists.txt
++++ b/applets/bubblemon/images/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ install(FILES bubble.svg DESTINATION ${DATA_INSTALL_DIR}/desktoptheme/default/bubblemon)
+--- a/applets/bubblemon/src/CMakeLists.txt
++++ b/applets/bubblemon/src/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(bubblemon_SRCS
+     bubble.cpp
+     )
+--- a/applets/calculator/CMakeLists.txt
++++ b/applets/calculator/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-calculator)
+ 
+ install(DIRECTORY package/
+--- a/applets/charselect/CMakeLists.txt
++++ b/applets/charselect/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(charselect)
+ 
+ set(charselect_SRCS charselect.cpp)
+--- a/applets/comic/CMakeLists.txt
++++ b/applets/comic/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-comic)
+ 
+ if(HAVE_NEPOMUK)
+@@ -27,7 +29,7 @@
+ )
+ 
+ kde4_add_plugin(plasma_applet_comic ${comic_SRCS})
+-target_link_libraries(plasma_applet_comic ${KDE4_KDEUI_LIBS} ${KDE4_PLASMA_LIBS} ${KDE4_SOLID_LIBS} ${KDE4_KIO_LIBS} ${KDE4_KNEWSTUFF3_LIBS} ${KQT_QTDECLARATIVE_LIBRARY})
++target_link_libraries(plasma_applet_comic ${KDE4_KDEUI_LIBS} ${KDE4_PLASMA_LIBS} ${KDE4_SOLID_LIBS} ${KDE4_KIO_LIBS} ${KQT_QTDECLARATIVE_LIBRARY})
+ 
+ if(HAVE_NEPOMUK)
+   target_link_libraries(plasma_applet_comic ${NEPOMUK_LIBRARIES} ${NEPOMUK_UTILS_LIBRARIES} ${SOPRANO_LIBRARIES})
+--- a/applets/comic/configwidget.cpp
++++ b/applets/comic/configwidget.cpp
+@@ -25,77 +25,24 @@
+ #include <KQtGui/KQSortFilterProxyModel>
+ 
+ #include <KConfigDialog>
+-#include <KNS3/DownloadDialog>
+-#include <knewstuff3/downloadmanager.h>
+-
+-ComicUpdater::ComicUpdater( KQObject *parent )
+-  : KQObject( parent ),
+-    mDownloadManager( 0 ),
+-    mUpdateIntervall( 3 ),
+-    m_updateTimer( 0 )
+-{
+-}
+-
+-ComicUpdater::~ComicUpdater()
+-{
+-}
+-
+-void ComicUpdater::init(const KConfigGroup &group)
+-{
+-    mGroup = group;
+-}
+-
+-void ComicUpdater::load()
+-{
+-    //check when the last update happened and update if necessary
+-    mUpdateIntervall = mGroup.readEntry( "updateIntervall", 3 );
+-    if ( mUpdateIntervall ) {
+-        mLastUpdate = mGroup.readEntry( "lastUpdate", KQDateTime() );
+-        checkForUpdate();
+-    }
+-}
+-
+-void ComicUpdater::save()
+-{
+-    mGroup.writeEntry( "updateIntervall", mUpdateIntervall );
+-}
+-
+-void ComicUpdater::applyConfig( ConfigWidget *widget )
+-{
+-    mUpdateIntervall = widget->updateIntervall();
+-}
+-
+-void ComicUpdater::checkForUpdate()
+-{
+-    //start a timer to check each hour, if KNS3 should look for updates
+-    if ( !m_updateTimer ) {
+-        m_updateTimer = new KQTimer(this);
+-        connect(m_updateTimer, SIGNAL(timeout()), this, SLOT(checkForUpdate()));
+-        m_updateTimer->start( 1 * 60 * 60 * 1000 );
+-    }
+-
+-    if ( !mLastUpdate.isValid() || ( mLastUpdate.addDays( mUpdateIntervall ) < KQDateTime::currentDateTime() ) ) {
+-        mGroup.writeEntry( "lastUpdate", KQDateTime::currentDateTime() );
+-        downloadManager()->checkForUpdates();
+-    }
+-}
+-
+-void ComicUpdater::slotUpdatesFound( const KNS3::Entry::List &entries )
+-{
+-    for ( int i = 0; i < entries.count(); ++i ) {
+-        downloadManager()->installEntry( entries[ i ] );
+-    }
+-}
+-
+-KNS3::DownloadManager *ComicUpdater::downloadManager()
+-{
+-    if ( !mDownloadManager ) {
+-        mDownloadManager = new KNS3::DownloadManager( "comic.knsrc", this );
+-        connect(mDownloadManager, SIGNAL(searchResult(KNS3::Entry::List)), this, SLOT(slotUpdatesFound(KNS3::Entry::List)));
+-    }
+-
+-    return mDownloadManager;
+-}
++
++// Kuaternity: KNS3 implementation gutted
++
++// Kuaternity: KNS3 implementation gutted
++
++// Kuaternity: KNS3 implementation gutted
++
++// Kuaternity: KNS3 implementation gutted
++
++// Kuaternity: KNS3 implementation gutted
++
++// Kuaternity: KNS3 implementation gutted
++
++// Kuaternity: KNS3 implementation gutted
++
++// Kuaternity: KNS3 implementation gutted
++
++// Kuaternity: KNS3 implementation gutted
+ 
+ 
+ ConfigWidget::ConfigWidget( Plasma::DataEngine *engine, ComicModel *model, KQSortFilterProxyModel *proxy, KConfigDialog *parent )
+@@ -111,7 +58,7 @@
+     advancedSettings = new KQWidget();
+     advancedUi.setupUi( advancedSettings );
+ 
+-    connect( comicUi.pushButton_GHNS, SIGNAL(clicked()), this, SLOT(getNewStuff()) );
++    // Kuaternity: knewstuff3 gutted, GHNS button disconnected
+ 
+     comicUi.listView_comic->setModel( mProxyModel );
+     comicUi.listView_comic->resizeColumnToContents( 0 );
+@@ -141,10 +88,7 @@
+ 
+ void ConfigWidget::getNewStuff()
+ {
+-    if (!mNewStuffDialog) {
+-        mNewStuffDialog = new KNS3::DownloadDialog( "comic.knsrc", this );
+-    }
+-    mNewStuffDialog->show();
++    // Kuaternity: gutted
+ }
+ 
+ void ConfigWidget::dataUpdated(const KQString &name, const Plasma::DataEngine::Data &data)
+--- a/applets/comic/configwidget.h
++++ b/applets/comic/configwidget.h
+@@ -28,7 +28,6 @@
+ #include <KQtGui/KQWidget>
+ #include <KQTime>
+ 
+-#include <KNS3/Entry>
+ #include <Plasma/DataEngine>
+ 
+ class ComicModel;
+@@ -50,36 +49,17 @@
+ 
+ class ComicUpdater : public KQObject
+ {
+-    KQ_OBJECT
+-
+     public:
+-        explicit ComicUpdater( KQObject *parent = 0 );
+-        ~ComicUpdater();
+-
+-        void init( const KConfigGroup &group );
+-
+-        void load();
+-        void save();
+-        void applyConfig( ConfigWidget *widget );
+-
+-    private slots:
+-         /**
+-          * Will check if an update is needed, if so will search
+-          * for updates and do them automatically
+-          */
+-        void checkForUpdate();
+-        void slotUpdatesFound( const KNS3::Entry::List &entries );
+-
+-    private:
+-        KNS3::DownloadManager *downloadManager();
+-
+-    private:
+-        KNS3::DownloadManager *mDownloadManager;
+-        KConfigGroup mGroup;
+-        int mUpdateIntervall;
+-        KQDateTime mLastUpdate;
+-        KQTimer *m_updateTimer;
+-
++        explicit ComicUpdater( KQObject *parent = 0 ) : KQObject( parent ) {}
++        ~ComicUpdater() {}
++        void init( const KConfigGroup & ) {}
++        void load() {}
++        void save() {}
++        void applyConfig( ConfigWidget * ) {}
++        void checkForUpdate() {}
++        void checkForUpdates() {}
++        void slotUpdatesFound() {}
++        void configChanged() {}
+ };
+ 
+ class ConfigWidget : public KQWidget
+--- a/applets/community/CMakeLists.txt
++++ b/applets/community/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-opendesktop)
+ 
+ set(opendesktop_SRCS
+--- a/applets/dict/CMakeLists.txt
++++ b/applets/dict/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-dict)
+ 
+ INCLUDE_DIRECTORIES(
+--- a/applets/eyes/CMakeLists.txt
++++ b/applets/eyes/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(eyes)
+ 
+  
+--- a/applets/fifteenPuzzle/CMakeLists.txt
++++ b/applets/fifteenPuzzle/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-fifteenPuzzle)
+ 
+ add_subdirectory(icons)
+--- a/applets/fifteenPuzzle/icons/CMakeLists.txt
++++ b/applets/fifteenPuzzle/icons/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ kde4_install_icons( ${ICON_INSTALL_DIR} )
+--- a/applets/fileWatcher/CMakeLists.txt
++++ b/applets/fileWatcher/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-fileWatcher)
+ include_directories( ${KDE4_INCLUDES} )
+ 
+--- a/applets/frame/CMakeLists.txt
++++ b/applets/frame/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-frame)
+ 
+ macro_optional_find_package(Kexiv2)
+--- a/applets/fuzzy-clock/CMakeLists.txt
++++ b/applets/fuzzy-clock/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(fuzzy-clock)
+ 
+ set(fuzzyclock_SRCS fuzzyClock.cpp)
+--- a/applets/icontasks/CMakeLists.txt
++++ b/applets/icontasks/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(tasks_SRCS
+     windowtaskitem.cpp tasks.cpp taskitemlayout.cpp abstracttaskitem.cpp taskgroupitem.cpp applauncheritem.cpp
+     jobmanager.cpp dockmanager.cpp dockitem.cpp dockhelper.cpp dockconfig.cpp mediabuttons.cpp unity.cpp unityitem.cpp 
+--- a/applets/incomingmsg/CMakeLists.txt
++++ b/applets/incomingmsg/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Project Needs a name ofcourse
+ project(plasma-incomingmsg)
+ 
+--- a/applets/kdeobservatory/CMakeLists.txt
++++ b/applets/kdeobservatory/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-kdeobservatory)
+ 
+ set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules ${CMAKE_MODULE_PATH})
+--- a/applets/kdeobservatory/icons/CMakeLists.txt
++++ b/applets/kdeobservatory/icons/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ kde4_install_icons(${ICON_INSTALL_DIR})
+--- a/applets/kimpanel/CMakeLists.txt
++++ b/applets/kimpanel/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ include_directories(${KDE4_INCLUDES} 
+    ${PLASMA_INCLUDE_DIR} 
+--- a/applets/kimpanel/backend/CMakeLists.txt
++++ b/applets/kimpanel/backend/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ macro_optional_add_subdirectory(scim)
+ macro_optional_add_subdirectory(ibus)--- a/applets/kimpanel/backend/ibus/CMakeLists.txt
++++ b/applets/kimpanel/backend/ibus/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ find_package(IBus)
+ find_package(GLIB2)
+ find_package(GIO)
+--- a/applets/kimpanel/backend/scim/CMakeLists.txt
++++ b/applets/kimpanel/backend/scim/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ find_package(SCIM)
+ if(SCIM_FOUND)
+     include_directories(${SCIM_INCLUDE_DIR})
+--- a/applets/kimpanel/src/CMakeLists.txt
++++ b/applets/kimpanel/src/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-applet-kimpanel)
+ 
+ include_directories(${X11_X11_INCLUDE_PATH})
+--- a/applets/kimpanel/tests/CMakeLists.txt
++++ b/applets/kimpanel/tests/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # no tests now
+--- a/applets/knowledgebase/CMakeLists.txt
++++ b/applets/knowledgebase/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Project Needs a name ofcourse
+ project(plasma-knowledgebase)
+  
+--- a/applets/kolourpicker/CMakeLists.txt
++++ b/applets/kolourpicker/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-kolourpicker)
+ 
+ set(KOLOURPICKER_X11_LIB FALSE)
+--- a/applets/konqprofiles/CMakeLists.txt
++++ b/applets/konqprofiles/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(konqprofiles)
+ 
+ install(DIRECTORY package/
+--- a/applets/konsoleprofiles/CMakeLists.txt
++++ b/applets/konsoleprofiles/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(konsoleprofiles)
+ 
+ install(DIRECTORY package/
+--- a/applets/lancelot/CMakeLists.txt
++++ b/applets/lancelot/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ find_package(KDE4 REQUIRED)
+ 
+ set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake ${CMAKE_MODULE_PATH})
+--- a/applets/lancelot/application/CMakeLists.txt
++++ b/applets/lancelot/application/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(LancelotMenu)
+ 
+ #########################################################
+--- a/applets/lancelot/application/KQtDisplay.cpp
++++ b/applets/lancelot/application/KQtDisplay.cpp
+@@ -17,7 +17,7 @@
+  *   51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+  */
+ 
+-#include "QtDisplay.h"
++#include "KQtDisplay.h"
+ 
+ #include <config-lancelot.h>
+ 
+--- a/applets/lancelot/application/LancelotApplication.cpp
++++ b/applets/lancelot/application/LancelotApplication.cpp
+@@ -37,7 +37,7 @@
+ #include "LancelotWindow.h"
+ #include "lancelotadaptor.h"
+ 
+-#include "QtDisplay.h"
++#include "KQtDisplay.h"
+ 
+ LancelotApplication * LancelotApplication::m_application = NULL;
+ 
+--- a/applets/lancelot/application/LancelotWindow.cpp
++++ b/applets/lancelot/application/LancelotWindow.cpp
+@@ -62,7 +62,7 @@
+ #include <Lancelot/Models/Applications>
+ #include <Lancelot/Models/Runner>
+ #include <Lancelot/Models/SystemActions>
+-#include <Lancelot/Models/ContactsKopete>
++
+ #include <Lancelot/Models/MessagesKmail>
+ #include <Lancelot/Models/BaseMergedModel>
+ #include <Lancelot/Models/Logger>
+@@ -647,7 +647,7 @@
+     // Contacts IM
+     plugins = m_mainConfig.readEntry("imPlugins", KQString());
+     if (plugins.isEmpty()) {
+-        m_models["Contacts"]          = new Lancelot::Models::ContactsKopete();
++
+         MergedAddModel(m_modelGroups["ContactsRight"], "Contacts", m_models["Contacts"], i18n("Online contacts"));
+     } else if (plugins != "disabled") {
+         Lancelot::ActionListModel * model;
+--- a/applets/lancelot/cmake/CMakeLists.txt
++++ b/applets/lancelot/cmake/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ ## install the cmake files
+ 
+ # set(module_install_dir ${DATA_INSTALL_DIR}/cmake/modules )
+--- a/applets/lancelot/icons/CMakeLists.txt
++++ b/applets/lancelot/icons/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ kde4_install_icons( ${ICON_INSTALL_DIR} )
+--- a/applets/lancelot/launcher/CMakeLists.txt
++++ b/applets/lancelot/launcher/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(LancelotMenu)
+ 
+ include_directories(
+--- a/applets/lancelot/parts/CMakeLists.txt
++++ b/applets/lancelot/parts/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(LancelotMenu)
+ 
+ include_directories(
+--- a/applets/lancelot/parts/PartsMergedModel.cpp
++++ b/applets/lancelot/parts/PartsMergedModel.cpp
+@@ -37,7 +37,7 @@
+ #include <Lancelot/Models/FavoriteApplications>
+ #include <Lancelot/Models/Applications>
+ #include <Lancelot/Models/Runner>
+-#include <Lancelot/Models/ContactsKopete>
++
+ #include <Lancelot/Models/MessagesKmail>
+ #include <Lancelot/Models/SystemActions>
+ #include <Lancelot/Models/Serializator>
+@@ -298,7 +298,7 @@
+ 
+             } else if (modelID =="Contacts") {
+                 addModel(modelID, KQIcon(), i18n("Online contacts"),
+-                        model = new Lancelot::Models::ContactsKopete());
++                        model = 0);
+                 m_models.append(model);
+ 
+             } else if (modelID == "FavoriteApplications") {
+--- a/applets/lancelot/themes/Androbit/CMakeLists.txt
++++ b/applets/lancelot/themes/Androbit/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ FILE(GLOB lancelot_svgs *.svgz)
+ install( FILES ${lancelot_svgs}  DESTINATION ${DATA_INSTALL_DIR}/desktoptheme/Androbit/lancelot/ )
+ 
+--- a/applets/lancelot/themes/Aya/CMakeLists.txt
++++ b/applets/lancelot/themes/Aya/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ FILE(GLOB lancelot_svgs *.svgz)
+ install( FILES ${lancelot_svgs}  DESTINATION ${DATA_INSTALL_DIR}/desktoptheme/Aya/lancelot/ )
+ 
+--- a/applets/lancelot/themes/CMakeLists.txt
++++ b/applets/lancelot/themes/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory(oxygen)
+ add_subdirectory(slim-glow)
+ add_subdirectory(Aya)
+--- a/applets/lancelot/themes/Produkt/CMakeLists.txt
++++ b/applets/lancelot/themes/Produkt/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ FILE(GLOB lancelot_svgs *.svgz)
+ install( FILES ${lancelot_svgs}  DESTINATION ${DATA_INSTALL_DIR}/desktoptheme/Produkt/lancelot/ )
+ 
+--- a/applets/lancelot/themes/Tibanna/CMakeLists.txt
++++ b/applets/lancelot/themes/Tibanna/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ FILE(GLOB lancelot_svgs *.svgz)
+ install( FILES ${lancelot_svgs}  DESTINATION ${DATA_INSTALL_DIR}/desktoptheme/Tibanna/lancelot/ )
+ 
+--- a/applets/lancelot/themes/air/CMakeLists.txt
++++ b/applets/lancelot/themes/air/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ FILE(GLOB lancelot_svgs *.svgz)
+ install( FILES ${lancelot_svgs}  DESTINATION ${DATA_INSTALL_DIR}/desktoptheme/default/lancelot/ )
+ 
+--- a/applets/lancelot/themes/oxygen/CMakeLists.txt
++++ b/applets/lancelot/themes/oxygen/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ FILE(GLOB lancelot_svgs *.svgz)
+ install( FILES ${lancelot_svgs}  DESTINATION ${DATA_INSTALL_DIR}/desktoptheme/oxygen/lancelot/ )
+ 
+--- a/applets/lancelot/themes/slim-glow/CMakeLists.txt
++++ b/applets/lancelot/themes/slim-glow/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ FILE(GLOB lancelot_svgs *.svgz)
+ install( FILES ${lancelot_svgs}  DESTINATION ${DATA_INSTALL_DIR}/desktoptheme/slim-glow/lancelot/ )
+ 
+--- a/applets/lancelot/tools/CMakeLists.txt
++++ b/applets/lancelot/tools/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory(puck)
+ 
+--- a/applets/lancelot/tools/puck/CMakeLists.txt
++++ b/applets/lancelot/tools/puck/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set (KDE_PLASMA_UIC_EXECUTABLE ${CMAKE_CURRENT_SOURCE_DIR}/puck.py
+    CACHE STRING "Puck Location")
+ 
+--- a/applets/leavenote/CMakeLists.txt
++++ b/applets/leavenote/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Project Needs a name ofcourse
+ project(plasma-leavenote)
+ 
+--- a/applets/life/CMakeLists.txt
++++ b/applets/life/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(life)
+ 
+ set(life_SRCS life.cpp)
+--- a/applets/luna/CMakeLists.txt
++++ b/applets/luna/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(luna)
+ 
+ set(luna_SRCS luna.cpp)
+--- a/applets/magnifique/CMakeLists.txt
++++ b/applets/magnifique/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Project Needs a name ofcourse
+ project(plasma-magnifique)
+  
+--- a/applets/mediaplayer/CMakeLists.txt
++++ b/applets/mediaplayer/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-mediaplayer)
+ 
+ # We add our source code here
+--- a/applets/microblog/CMakeLists.txt
++++ b/applets/microblog/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-microblog)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR} )
+ 
+--- a/applets/news/CMakeLists.txt
++++ b/applets/news/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-news)
+ 
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR} )
+--- a/applets/notes/CMakeLists.txt
++++ b/applets/notes/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-notes)
+ 
+ add_definitions (${KQT_DEFINITIONS} ${KDE4_DEFINITIONS})
+--- a/applets/nowplaying/CMakeLists.txt
++++ b/applets/nowplaying/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(nowplaying)
+ 
+ install(DIRECTORY package/
+--- a/applets/paste/CMakeLists.txt
++++ b/applets/paste/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-paste)
+ 
+ set(paste_SRCS
+--- a/applets/pastebin/CMakeLists.txt
++++ b/applets/pastebin/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-pastebin)
+ 
+ set(pastebin_SRCS
+@@ -6,7 +8,7 @@
+ kde4_add_ui_files(pastebin_SRCS pastebinConfig.ui)
+ 
+ kde4_add_plugin(plasma_applet_pastebin ${pastebin_SRCS})
+-target_link_libraries(plasma_applet_pastebin ${KDE4_PLASMA_LIBS} ${KDE4_KDEUI_LIBS} ${KDE4_KIO_LIBS} ${KDE4_KNEWSTUFF3_LIBS})
++target_link_libraries(plasma_applet_pastebin ${KDE4_PLASMA_LIBS} ${KDE4_KDEUI_LIBS} ${KDE4_KIO_LIBS})
+ 
+ install(TARGETS plasma_applet_pastebin DESTINATION ${PLUGIN_INSTALL_DIR})
+ install(FILES plasma-applet-pastebin.desktop DESTINATION ${SERVICES_INSTALL_DIR})
+--- a/applets/pastebin/pastebin.cpp
++++ b/applets/pastebin/pastebin.cpp
+@@ -37,7 +37,6 @@
+ #include <Plasma/Theme>
+ #include <Plasma/Service>
+ #include <Plasma/ServiceJob>
+-#include <KNS3/DownloadDialog>
+ 
+ #include <KQApplication>
+ #include <KQClipboard>
+@@ -433,26 +432,12 @@
+ 
+ void Pastebin::getNewStuff()
+ {
+-    if (!m_newStuffDialog) {
+-        KQString ghns("pastebin.knsrc");
+-        m_newStuffDialog = new KNS3::DownloadDialog( ghns );
+-        connect(m_newStuffDialog, SIGNAL(accepted()),
+-                this, SLOT(newStuffFinished()));
+-    }
+-    m_newStuffDialog->show();
++    // Kuaternity: gutted
+ }
+ 
+ void Pastebin::newStuffFinished()
+ {
+-    if ( m_newStuffDialog->changedEntries().count() ) {
+-        // refresh the options of config dialog
+-        refreshConfigDialog();
+-
+-        // setup the config dialog to last options
+-        KConfigGroup cg = config();
+-        uiConfig.textServer->setCurrentItem(cg.readEntry("TextProvider", ""));
+-        uiConfig.imageServer->setCurrentItem(cg.readEntry("ImageProvider", ""));
+-    }
++    // Kuaternity: gutted
+ }
+ 
+ void Pastebin::refreshConfigDialog()
+--- a/applets/plasmaboard/CMakeLists.txt
++++ b/applets/plasmaboard/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Project Needs a name ofcourse
+ project(plasmaboard)
+ 
+--- a/applets/plasmaboard/layouts/CMakeLists.txt
++++ b/applets/plasmaboard/layouts/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ install( FILES basic.xml extended.xml full.xml tablet.xml mid.xml DESTINATION ${DATA_INSTALL_DIR}/plasmaboard )
+  
+--- a/applets/previewer/CMakeLists.txt
++++ b/applets/previewer/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Project Needs a name ofcourse
+ project(previewer)
+  
+--- a/applets/qalculate/CMakeLists.txt
++++ b/applets/qalculate/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-qalculate)
+ 
+ set(CMAKE_CXX_FLAGS "${KDE4_ENABLE_EXCEPTIONS} -Wno-deprecated")	
+--- a/applets/qalculate/icons/CMakeLists.txt
++++ b/applets/qalculate/icons/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ kde4_install_icons( ${ICON_INSTALL_DIR} ) 
+--- a/applets/rememberthemilk/CMakeLists.txt
++++ b/applets/rememberthemilk/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(rememberthemilk-plasmoid)
+ 
+ include_directories(
+--- a/applets/rssnow/CMakeLists.txt
++++ b/applets/rssnow/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-rssnow)
+ set(news_SRCS
+     news.cpp
+--- a/applets/showdashboard/CMakeLists.txt
++++ b/applets/showdashboard/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(showdashboard)
+ 
+ add_definitions (${KQT_DEFINITIONS} ${KDE4_DEFINITIONS})
+--- a/applets/showdesktop/CMakeLists.txt
++++ b/applets/showdesktop/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-showdesktop)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR} )
+ 
+--- a/applets/social-news/CMakeLists.txt
++++ b/applets/social-news/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-opendesktop-activities)
+ 
+ 
+--- a/applets/spellcheck/CMakeLists.txt
++++ b/applets/spellcheck/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(spellcheck_SRCS SpellCheck.cpp)
+ 
+ kde4_add_plugin(plasma_applet_spellcheck ${spellcheck_SRCS})
+--- a/applets/systemloadviewer/CMakeLists.txt
++++ b/applets/systemloadviewer/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(systemloadviewer)
+ 
+ # building separately or as part of kdebase ?
+--- a/applets/timer/CMakeLists.txt
++++ b/applets/timer/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ # Project needs a name of course
+ project(timer)
+--- a/applets/unitconverter/CMakeLists.txt
++++ b/applets/unitconverter/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Project Needs a name ofcourse
+ project(UnitConverter)
+ 
+--- a/applets/weather/CMakeLists.txt
++++ b/applets/weather/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(weatherapplet)
+ 
+ set(weatherapplet_SRCS
+--- a/applets/weatherstation/CMakeLists.txt
++++ b/applets/weatherstation/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-weatherstation)
+ 
+ set(weatherstation_SRCS
+--- a/applets/webslice/CMakeLists.txt
++++ b/applets/webslice/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(webslice)
+ 
+ include_directories( ${KQT_INCLUDES} )
+--- a/applets/webslice/plasma/CMakeLists.txt
++++ b/applets/webslice/plasma/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-webslice)
+ 
+ include_directories( ${KDE4_INCLUDES} ${KQT_INCLUDES} ${CMAKE_CURRENT_SOURCE_DIR}/.. )
+--- a/cmake/CMakeLists.txt
++++ b/cmake/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ ## install the cmake files
+ 
+ set(module_install_dir ${DATA_INSTALL_DIR}/cmake/modules )
+--- a/containments/CMakeLists.txt
++++ b/containments/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory(groupingdesktop)
+--- a/containments/groupingdesktop/CMakeLists.txt
++++ b/containments/groupingdesktop/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(groupingdesktop)
+ 
+ add_subdirectory(lib)
+--- a/containments/groupingdesktop/desktop/CMakeLists.txt
++++ b/containments/groupingdesktop/desktop/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ set(groupingdesktop_SRCS groupingdesktop.cpp)
+ 
+--- a/containments/groupingdesktop/griddesktop/CMakeLists.txt
++++ b/containments/groupingdesktop/griddesktop/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ set(griddesktop_SRCS griddesktop.cpp)
+ 
+--- a/containments/groupingdesktop/lib/CMakeLists.txt
++++ b/containments/groupingdesktop/lib/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ set(groupingcontainment_SRCS
+         abstractgroup.cpp
+--- a/containments/groupingdesktop/panel/CMakeLists.txt
++++ b/containments/groupingdesktop/panel/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ set(groupingpanel_SRCS groupingpanel.cpp)
+ 
+--- a/dataengines/CMakeLists.txt
++++ b/dataengines/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory(comic)
+ 
+ if (KQCA2_FOUND AND KQJSON_FOUND AND KQTOAUTH_FOUND)
+@@ -9,7 +11,7 @@
+ endif(LIBATTICA_FOUND)
+ 
+ add_subdirectory(potd)
+-add_subdirectory(rememberthemilk)
++# Kuaternity: gutted dependency
+ add_subdirectory(kdeobservatory)
+ add_subdirectory(kimpanel)
+ add_subdirectory(konsoleprofiles)
+--- a/dataengines/comic/CMakeLists.txt
++++ b/dataengines/comic/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma_comic_dataengine)
+ set(comic_engine_SRCS
+     cachedprovider.cpp
+--- a/dataengines/kdecommits/CMakeLists.txt
++++ b/dataengines/kdecommits/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-kdecommitsengine)
+  
+ find_package(KDE4 REQUIRED)
+--- a/dataengines/kdeobservatory/CMakeLists.txt
++++ b/dataengines/kdeobservatory/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-kdeobservatoryengine)
+  
+ find_package(KDE4 REQUIRED)
+--- a/dataengines/kimpanel/CMakeLists.txt
++++ b/dataengines/kimpanel/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-dataengine-kimpanel)
+ 
+ set(plasma_engine_kimpanel_SRCS
+--- a/dataengines/konqprofiles/CMakeLists.txt
++++ b/dataengines/konqprofiles/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(konqprofilesengine_SRCS
+     konqprofilesengine.cpp
+     konqprofilesservice.cpp
+--- a/dataengines/konsoleprofiles/CMakeLists.txt
++++ b/dataengines/konsoleprofiles/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(konsoleprofilesengine_SRCS
+     konsoleprofilesengine.cpp
+     konsoleprofilesservice.cpp
+--- a/dataengines/microblog/CMakeLists.txt
++++ b/dataengines/microblog/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ include_directories(${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR} ${KDE4_INCLUDES}
+ ${KQT_QTNETWORK_INCLUDES} ${KQT_QTXML_INCLUDES} ${KQCA2_INCLUDE_DIR}
+--- a/dataengines/ocs/CMakeLists.txt
++++ b/dataengines/ocs/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ find_package(LibAttica REQUIRED)
+ 
+--- a/dataengines/potd/CMakeLists.txt
++++ b/dataengines/potd/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(potd_engine_SRCS
+ 	cachedprovider.cpp
+ 	potd.cpp
+@@ -45,14 +47,10 @@
+ install( TARGETS plasma_potd_apodprovider DESTINATION ${PLUGIN_INSTALL_DIR} )
+ install( FILES apodprovider.desktop DESTINATION ${SERVICES_INSTALL_DIR} )
+ 
+-set( potd_natgeo_provider_SRCS
+-	natgeoprovider.cpp
+-)
+ 
+-kde4_add_plugin( plasma_potd_natgeoprovider ${potd_natgeo_provider_SRCS} )
+-target_link_libraries( plasma_potd_natgeoprovider plasmapotdprovidercore ${KDE4_KIO_LIBS} ${KQT_QTGUI_LIBRARY} ${KDE4_KDECORE_LIBS} ${KDE4_KDEWEBKIT_LIBRARY})
+-install( TARGETS plasma_potd_natgeoprovider DESTINATION ${PLUGIN_INSTALL_DIR} )
+-install( FILES natgeoprovider.desktop DESTINATION ${SERVICES_INSTALL_DIR} )
++
++
++
+ 
+ 
+ set( potd_epod_provider_SRCS
+--- a/dataengines/rememberthemilk/CMakeLists.txt
++++ b/dataengines/rememberthemilk/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-engine-rtm) 
+ 
+ #find_package(RTM REQUIRED) # Will be needed again later
+--- a/libs/CMakeLists.txt
++++ b/libs/CMakeLists.txt
+@@ -1,6 +1,8 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ add_subdirectory(plasmaweather)
+-add_subdirectory(rtm)
++# Kuaternity: gutted dependency
+ 
+ if(${KDE_PLATFORM_PROFILE} STREQUAL "Desktop")
+     add_subdirectory(lancelot)
+--- a/libs/lancelot/CMakeLists.txt
++++ b/libs/lancelot/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(liblancelot)
+ 
+ find_package(KDE4 REQUIRED)
+--- a/libs/lancelot-datamodels/CMakeLists.txt
++++ b/libs/lancelot-datamodels/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(liblancelot-datamodels)
+ 
+ find_package(KDE4 REQUIRED)
+@@ -57,7 +59,7 @@
+    FORCE)
+ 
+ include_directories(
+-   ${Boost_INCLUDE_DIR}
++
+    ${CMAKE_SOURCE_DIR}
+    ${CMAKE_BINARY_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}
+@@ -75,7 +77,7 @@
+    Applications.cpp
+    BaseMergedModel.cpp
+    BaseModel.cpp
+-   ContactsKopete.cpp
++   
+    Devices.cpp
+    FavoriteApplications.cpp
+    FolderModel.cpp
+@@ -103,7 +105,7 @@
+ if (NOT EXISTS ${kopete_xml})
+    set(kopete_xml external/org.kde.Kopete.xml)
+ endif (NOT EXISTS ${kopete_xml})
+-qt4_add_dbus_interface(lancelot_datamodels_LIB_SRCS ${kopete_xml} kopete_interface)
++# Kuaternity: the Kopete D-Bus interface needs KWebPage (kdewebkit gutted)
+ 
+ 
+ kde4_add_library(lancelot-datamodels SHARED ${lancelot_datamodels_LIB_SRCS})
+--- a/libs/plasmaweather/CMakeLists.txt
++++ b/libs/plasmaweather/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(plasmaweather_LIB_SRCS
+     weatherpopupapplet.cpp
+     weathervalidator.cpp
+@@ -20,7 +22,7 @@
+ 
+ kde4_add_library(plasmaweather SHARED ${plasmaweather_LIB_SRCS})
+ 
+-target_link_libraries(plasmaweather ${KDE4_PLASMA_LIBS} ${KDE4_KDEUI_LIBS} ${KDE4_KUNITCONVERSION_LIBS} ${KDE4WORKSPACE_WEATHERION_LIBRARY} ${KDE4_KNEWSTUFF3_LIBS})
++target_link_libraries(plasmaweather ${KDE4_PLASMA_LIBS} ${KDE4_KDEUI_LIBS} ${KDE4_KUNITCONVERSION_LIBS} ${KDE4WORKSPACE_WEATHERION_LIBRARY})
+ set_target_properties(plasmaweather PROPERTIES VERSION ${GENERIC_LIB_VERSION} SOVERSION ${GENERIC_LIB_SOVERSION})
+ install(TARGETS plasmaweather ${INSTALL_TARGETS_DEFAULT_ARGS})
+ # nothing outside of kdeplasma-addons uses this library, and the API is not stable -> do not install headers!
+--- a/libs/plasmaweather/weatherconfig.cpp
++++ b/libs/plasmaweather/weatherconfig.cpp
+@@ -27,7 +27,6 @@
+ #include <kpixmapsequencewidget.h>
+ //#include <KPixmapSequenceWidget>
+ 
+-#include <KNS3/DownloadDialog>
+ #include <KUnitConversion/Converter>
+ 
+ #include "weathervalidator.h"
+@@ -167,9 +166,7 @@
+ 
+ void WeatherConfig::getNewStuff()
+ {
+-    KNS3::DownloadDialog dialog(KQLatin1String( "kmediafactory.knsrc" ), this);
+-    dialog.exec();
+-    KNS3::Entry::List entries = dialog.changedEntries();
++    // Kuaternity: gutted
+ }
+ 
+ void WeatherConfig::setDataEngine(Plasma::DataEngine* dataengine)
+--- a/libs/rtm/CMakeLists.txt
++++ b/libs/rtm/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(librtm)
+ 
+ set( rtm_LIB_HEADERS
+--- a/libs/rtm/tests/CMakeLists.txt
++++ b/libs/rtm/tests/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../)
+ 
+--- a/runners/CMakeLists.txt
++++ b/runners/CMakeLists.txt
+@@ -1,12 +1,14 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory(audioplayercontrol)
+ add_subdirectory(browserhistory)
+ add_subdirectory(converter)
+ add_subdirectory(datetime)
+ add_subdirectory(katesessions)
+ add_subdirectory(konquerorsessions)
+-add_subdirectory(kopete)
++# Kuaternity: gutted dependency
+ add_subdirectory(mediawiki)
+-add_subdirectory(spellchecker)
++# Kuaternity: gutted dependency
+ add_subdirectory(characters)
+ add_subdirectory(dictionary)
+ 
+--- a/runners/audioplayercontrol/CMakeLists.txt
++++ b/runners/audioplayercontrol/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(krunner_audioplayercontrol_SRCS
+     imageiconengine.cpp
+     audioplayercontrolrunner.cpp
+--- a/runners/browserhistory/CMakeLists.txt
++++ b/runners/browserhistory/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(krunner_browserhistory_SRCS
+     browserhistory.cpp
+ )
+--- a/runners/characters/CMakeLists.txt
++++ b/runners/characters/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(CharacterRunner)
+ 
+ # We add our source code here
+--- a/runners/contacts/CMakeLists.txt
++++ b/runners/contacts/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(krunner_contacts_SRCS
+     contactsrunner.cpp
+     imageiconengine.cpp
+--- a/runners/converter/CMakeLists.txt
++++ b/runners/converter/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasmaconverter)
+ 
+ set(krunner_converter_SRCS
+--- a/runners/datetime/CMakeLists.txt
++++ b/runners/datetime/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(datetimerunner)
+ 
+ set(plasma_runner_datetime_SRCS
+--- a/runners/dictionary/CMakeLists.txt
++++ b/runners/dictionary/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(dictionaryrunner_SRCS dictionaryrunner.cpp dictionarymatchengine.cpp)
+ set(kcm_dictionaryrunner_SRCS dictionaryrunner_config.cpp)
+ 
+--- a/runners/events/CMakeLists.txt
++++ b/runners/events/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-events)
+ 
+ find_package(KdepimLibs REQUIRED)
+--- a/runners/katesessions/CMakeLists.txt
++++ b/runners/katesessions/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(krunner_katesessions_SRCS
+     katesessions.cpp
+ )
+--- a/runners/konquerorsessions/CMakeLists.txt
++++ b/runners/konquerorsessions/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(krunner_konquerorsessions_SRCS
+     konquerorsessions.cpp
+ )
+--- a/runners/konsolesessions/CMakeLists.txt
++++ b/runners/konsolesessions/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(krunner_konsolesessions_SRCS
+     konsolesessions.cpp
+ )
+--- a/runners/kopete/CMakeLists.txt
++++ b/runners/kopete/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ find_package(KDE4 REQUIRED)
+ include(KDE4Defaults)
+ 
+--- a/runners/mediawiki/CMakeLists.txt
++++ b/runners/mediawiki/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(krunner_mediawiki_SRCS
+     mediawikirunner.cpp
+     mediawiki.cpp
+--- a/runners/spellchecker/CMakeLists.txt
++++ b/runners/spellchecker/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(krunner_spellcheckrunner_SRCS
+     spellcheck.cpp
+ )
+--- a/runners/translator/CMakeLists.txt
++++ b/runners/translator/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(${KQJSON_INCLUDE_DIR})
+ 
+ set (krunner_translator_SRCS
+--- a/runners/youtube/CMakeLists.txt
++++ b/runners/youtube/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(${KQJSON_INCLUDE_DIR} ${qjson_INCLUDE_DIR})
+ 
+ set(krunner_youtube_SRCS
+--- a/runners/youtube/icons/CMakeLists.txt
++++ b/runners/youtube/icons/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ kde4_install_icons( ${ICON_INSTALL_DIR} )--- a/scriptengines/CMakeLists.txt
++++ b/scriptengines/CMakeLists.txt
+@@ -0,0 +1,2 @@
++cmake_minimum_required(VERSION 3.10)
++
+--- a/wallpapers/CMakeLists.txt
++++ b/wallpapers/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory(mandelbrot)
+ add_subdirectory(pattern)
+ add_subdirectory(potd)
+@@ -6,6 +8,6 @@
+ add_subdirectory(qmlwallpapers)
+ 
+ if(MARBLE_FOUND)
+-    add_subdirectory(marble)
++# Kuaternity: gutted dependency
+ endif(MARBLE_FOUND)
+ 
+--- a/wallpapers/mandelbrot/CMakeLists.txt
++++ b/wallpapers/mandelbrot/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ find_package(Eigen2 2.0.3)
+ macro_log_feature(EIGEN2_FOUND "Eigen2" "Eigen2 enables the Mandelbrot wallpaper plugin." "http://eigen.tuxfamily.org" FALSE "2.0.3")
+ 
+--- a/wallpapers/marble/CMakeLists.txt
++++ b/wallpapers/marble/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-wallpaper-marble)
+ 
+ include_directories(${MARBLE_INCLUDE_DIR})
+--- a/wallpapers/pattern/CMakeLists.txt
++++ b/wallpapers/pattern/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-wallpaper-pattern)
+ 
+ find_package(KQImageBlitz REQUIRED)
+--- a/wallpapers/potd/CMakeLists.txt
++++ b/wallpapers/potd/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-wallpaper-potd)
+ 
+ set(potd_SRCS
+--- a/wallpapers/qmlwallpapers/CMakeLists.txt
++++ b/wallpapers/qmlwallpapers/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-wallpaper-qml)
+ 
+ kde4_add_ui_files(qmlwp_SRCS viewconfig.ui)
+--- a/wallpapers/qmlwallpapers/wallpapers/CMakeLists.txt
++++ b/wallpapers/qmlwallpapers/wallpapers/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ install(DIRECTORY animals/ DESTINATION ${DATA_INSTALL_DIR}/plasma/wallpapers/org.kde.animals)
+ install(DIRECTORY haenau/ DESTINATION ${DATA_INSTALL_DIR}/plasma/wallpapers/org.kde.haenau)
+ install(DIRECTORY hunyango/ DESTINATION ${DATA_INSTALL_DIR}/plasma/wallpapers/org.kde.hunyango)
+--- a/wallpapers/virus/CMakeLists.txt
++++ b/wallpapers/virus/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-cmake_minimum_required(VERSION 2.6)
++cmake_minimum_required(VERSION 3.10)
+ project(plasma-wallpaper-virus)
+ 
+ set(virus_SRCS
+--- a/wallpapers/weather/CMakeLists.txt
++++ b/wallpapers/weather/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-wallpaper-weather)
+ 
+ set(weather_SRCS

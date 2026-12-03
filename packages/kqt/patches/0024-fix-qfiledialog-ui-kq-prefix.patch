@@ -1,0 +1,31 @@
+--- a/src/gui/dialogs/qfiledialog_p.h
++++ b/src/gui/dialogs/qfiledialog_p.h
+@@ -91,7 +91,7 @@ class KQFileDialogLineEdit;
+ class KQGridLayout;
+ class KQCompleter;
+ class KQHBoxLayout;
+-class Ui_QFileDialog;
++class Ui_KQFileDialog;
+ 
+ 
+ struct KQFileDialogArgs
+@@ -318,7 +318,7 @@ class KQFileDialogPrivate : public KQObjectPrivate
+     void mac_nativeDialogModalHelp();
+ #endif
+ 
+-    KQScopedPointer<Ui_QFileDialog> kqFileDialogUi;
++    KQScopedPointer<Ui_KQFileDialog> kqFileDialogUi;
+ 
+     KQString acceptLabel;
+ 
+--- a/src/gui/dialogs/qfiledialog.cpp
++++ b/src/gui/dialogs/qfiledialog.cpp
+@@ -2320,7 +2320,7 @@ namespace KQt {
+             q, SLOT(_q_rowsInserted(KQModelIndex)));
+     model->setReadOnly(false);
+ 
+-    kqFileDialogUi.reset(new Ui_QFileDialog());
++    kqFileDialogUi.reset(new Ui_KQFileDialog());
+     kqFileDialogUi->setupUi(q);
+ 
+     KQList<KQUrl> initialBookmarks;

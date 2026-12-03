@@ -1,0 +1,42 @@
+--- a/src/dbus/qdbusmessage.cpp
++++ b/src/dbus/qdbusmessage.cpp
+@@ -142,21 +142,31 @@
+         }
+         break;
+     case DBUS_MESSAGE_TYPE_ERROR:
+-        // error name can't be empty.  Kuaternion (kqt): the validation must run
+-        // even when parametersValidated is set - QDBusMessage::createErrorReply()
+-        // presets that flag because the built-in KQDBusError names are assumed
+-        // valid, and libdbus aborts the process (assertion in
+-        // dbus_message_set_error_name) when it is handed anything else.
+-        if (!KQDBusUtil::checkErrorName(d_ptr->name, KQDBusUtil::EmptyNotAllowed, error))
+-            return 0;
++    {   // braced block: C++ forbids jumping over the KQString initialisation
++        // below into another case label
++        // The error name can't be empty.  Kuaturity (kqt, patch 0039): an
++        // *invalid* name must never reach q_dbus_message_set_error_name() -
++        // libdbus aborts the whole process there ("arguments to
++        // dbus_message_set_error_name() were incorrect").  Patch 0037 used to
++        // reject such messages outright (return 0), but a rejected message can
++        // never be sent: the D-Bus caller waits for a reply that never
++        // arrives (default timeout 25s) and only gets the kqWarning.  So the
++        // name is sanitized to a well-known valid one and the error reply is
++        // delivered with that name instead.
++        // The check runs even when parametersValidated is set, because
++        // QDBusMessage::createErrorReply() presets that flag.
++        KQString errorName = d_ptr->name;
++        if (!KQDBusUtil::isValidErrorName(errorName))
++            errorName = KQLatin1String("org.freedesktop.DBus.Error.Failed");
+ 
+         msg = q_dbus_message_new(DBUS_MESSAGE_TYPE_ERROR);
+-        q_dbus_message_set_error_name(msg, d_ptr->name.toUtf8());
++        q_dbus_message_set_error_name(msg, errorName.toUtf8());
+         if (!d_ptr->localMessage) {
+             q_dbus_message_set_destination(msg, q_dbus_message_get_sender(d_ptr->reply));
+             q_dbus_message_set_reply_serial(msg, q_dbus_message_get_serial(d_ptr->reply));
+         }
+         break;
++    }
+     case DBUS_MESSAGE_TYPE_SIGNAL:
+         // nothing can be empty here
+         if (!d_ptr->parametersValidated) {

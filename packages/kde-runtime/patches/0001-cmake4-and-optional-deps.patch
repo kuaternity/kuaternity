@@ -1,0 +1,289 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ project(KDEBASE_RUNTIME)
+ 
+-cmake_minimum_required(VERSION 2.8.9)
++cmake_minimum_required(VERSION 3.10)
+ 
+ # where to look first for cmake modules, before ${CMAKE_ROOT}/Modules/ is checked
+ set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules ${CMAKE_MODULE_PATH})
+@@ -18,12 +18,13 @@
+ 
+ #search packages used by KDE
+ find_package(KDE4 4.9.95 REQUIRED)
++option(WITH_KDOCTOOLS "Build the DocBook toolchain (needs DocBook DTD/XSL)" OFF)
+ include(KDE4Defaults)
+ 
+-find_package(KDeclarative KQUIET CONFIG)
++find_package(KDeclarative QUIET CONFIG)
+ set_package_properties(KDeclarative PROPERTIES DESCRIPTION "KDE Declarative (KQML) support from kdelibs"
+                        URL "http://www.kde.org"
+-                       TYPE REQUIRED
++                       TYPE OPTIONAL
+                        PURPOSE "Required by corebindingsplugin (org.kde.plasma.core)"
+                       )
+ 
+@@ -43,7 +44,7 @@
+ find_package(LibAttica 0.1.4)
+ set_package_properties(LibAttica PROPERTIES DESCRIPTION "A library to access Open Collaboration Service providers"
+                        URL "https://projects.kde.org/attica"
+-                       TYPE REQUIRED
++                       TYPE OPTIONAL
+                        PURPOSE "Attica is needed for the Get Hot New Stuff support"
+                       )
+ 
+@@ -53,7 +54,7 @@
+                        TYPE OPTIONAL
+                       )
+ 
+-find_package(LibGcrypt 1.5.0 REQUIRED KQUIET)
++find_package(LibGcrypt 1.5.0 REQUIRED QUIET)
+ set_package_properties(LibGcrypt PROPERTIES DESCRIPTION "Libgcrypt is a general purpose cryptographic library based on the code from GnuPG."
+                        URL "http://www.gnu.org/software/libgcrypt/"
+                        TYPE REQUIRED
+@@ -109,7 +110,7 @@
+ macro_optional_add_subdirectory(renamedlgplugins)
+ 
+ # UI Helper applications
+-macro_optional_add_subdirectory(drkonqi)
++message(STATUS "Kuaternity: drkonqi disabled (needs gutted kdewebkit KWebView)")
+ add_subdirectory(kcmshell)
+ add_subdirectory(kdebugdialog)
+ macro_optional_add_subdirectory(khelpcenter)
+@@ -137,7 +138,10 @@
+ add_subdirectory(kquitapp)
+ add_subdirectory(menu)
+ if ( NOT WINCE )
+-    add_subdirectory(plasma)
++    # Kuaternity: keep plasma/ but build only declarativeimports +
++# scriptengines (see the plasma/CMakeLists.txt edit below).
++add_subdirectory(plasma)
++
+ endif ( NOT WINCE )
+ add_subdirectory(solid-hardware)
+ 
+@@ -149,7 +153,11 @@
+ add_subdirectory(localization)
+ if(NOT WINCE)
+   add_subdirectory(kde-menu)
+-macro_optional_add_subdirectory(doc)
++if(WITH_KDOCTOOLS)
++  macro_optional_add_subdirectory(doc)
++else(WITH_KDOCTOOLS)
++  message(STATUS "Kuaternity: DocBook toolchain gutted; skipping doc")
++endif(WITH_KDOCTOOLS)
+ endif(NOT WINCE)
+ 
+ # Artwork
+--- a/drkonqi/CMakeLists.txt
++++ b/drkonqi/CMakeLists.txt
+@@ -22,7 +22,9 @@
+ 
+ add_subdirectory( data )
+ add_subdirectory( parser )
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ if ( WIN32 )
+     add_subdirectory( kdbgwin )
+ endif ( WIN32 )
+--- a/drkonqi/tests/CMakeLists.txt
++++ b/drkonqi/tests/CMakeLists.txt
+@@ -1,3 +1,9 @@
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(crashtest)
++endif(KDE4_BUILD_TESTS)
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(backtraceparsertest)
++endif(KDE4_BUILD_TESTS)
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(bugzillalibtest)
++endif(KDE4_BUILD_TESTS)
+--- a/kcontrol/icons/CMakeLists.txt
++++ b/kcontrol/icons/CMakeLists.txt
+@@ -1,5 +1,7 @@
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ ########### next target ###############
+ 
+@@ -9,7 +11,7 @@
+ kde4_add_plugin(kcm_icons ${kcm_icons_PART_SRCS})
+ 
+ 
+-target_link_libraries(kcm_icons ${KDE4_KIO_LIBS} ${KDE4_KNEWSTUFF3_LIBS})
++target_link_libraries(kcm_icons ${KDE4_KIO_LIBS})
+ 
+ install(TARGETS kcm_icons  DESTINATION ${PLUGIN_INSTALL_DIR} )
+ 
+--- a/keditfiletype/CMakeLists.txt
++++ b/keditfiletype/CMakeLists.txt
+@@ -1,4 +1,6 @@
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ 
+ set(libfiletypes_SRCS
+--- a/khelpcenter/CMakeLists.txt
++++ b/khelpcenter/CMakeLists.txt
+@@ -1,6 +1,8 @@
+ add_subdirectory( plugins )
+ add_subdirectory( searchhandlers )
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ ########### next target ###############
+ 
+--- a/kioslave/archive/CMakeLists.txt
++++ b/kioslave/archive/CMakeLists.txt
+@@ -1,4 +1,6 @@
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ ########### kio_archive ###############
+ 
+--- a/kioslave/desktop/CMakeLists.txt
++++ b/kioslave/desktop/CMakeLists.txt
+@@ -1,5 +1,7 @@
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ ########### next target ###############
+ 
+--- a/kioslave/man/CMakeLists.txt
++++ b/kioslave/man/CMakeLists.txt
+@@ -1,4 +1,6 @@
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ ########### next target ###############
+ 
+--- a/kioslave/remote/CMakeLists.txt
++++ b/kioslave/remote/CMakeLists.txt
+@@ -1,7 +1,9 @@
+ 
+ 
+ add_subdirectory( kdedmodule ) 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests ) 
++endif(KDE4_BUILD_TESTS)
+ 
+ 
+ 
+--- a/kioslave/trash/CMakeLists.txt
++++ b/kioslave/trash/CMakeLists.txt
+@@ -1,4 +1,6 @@
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ set (trashcommon_PART_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/trashimpl.cpp
+                            ${CMAKE_CURRENT_SOURCE_DIR}/discspaceutil.cpp
+--- a/kpasswdserver/CMakeLists.txt
++++ b/kpasswdserver/CMakeLists.txt
+@@ -1,4 +1,6 @@
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ set(kded_kpasswdserver_SRCS kpasswdserver.cpp )
+ 
+--- a/kuiserver/CMakeLists.txt
++++ b/kuiserver/CMakeLists.txt
+@@ -1,4 +1,6 @@
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ include_directories( ${KDE4_KIO_INCLUDES} )
+ 
+--- a/kurifilter-plugins/CMakeLists.txt
++++ b/kurifilter-plugins/CMakeLists.txt
+@@ -2,4 +2,6 @@
+ add_subdirectory( ikws ) 
+ add_subdirectory( shorturi ) 
+ add_subdirectory( fixhost ) 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests ) 
++endif(KDE4_BUILD_TESTS)
+--- a/kwalletd/CMakeLists.txt
++++ b/kwalletd/CMakeLists.txt
+@@ -86,5 +86,9 @@
+ install( FILES kwalletd.notifyrc DESTINATION  ${DATA_INSTALL_DIR}/kwalletd )
+ install( FILES kwallet-4.13.upd DESTINATION ${DATA_INSTALL_DIR}/kconf_update)
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(autotests)
++endif(KDE4_BUILD_TESTS)
+--- a/kwalletd/backend/CMakeLists.txt
++++ b/kwalletd/backend/CMakeLists.txt
+@@ -36,4 +36,6 @@
+ set_target_properties(kwalletbackend PROPERTIES VERSION ${GENERIC_LIB_VERSION} SOVERSION ${GENERIC_LIB_SOVERSION} )
+ install(TARGETS kwalletbackend ${INSTALL_TARGETS_DEFAULT_ARGS})
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+--- a/plasma/declarativeimports/core/CMakeLists.txt
++++ b/plasma/declarativeimports/core/CMakeLists.txt
+@@ -23,14 +23,15 @@
+         ${KDECLARATIVE_INCLUDE_DIR}
+ )
+ 
+-qt4_automoc(${corebindings_SRCS})
+ 
+ 
+ 
+-add_library(corebindingsplugin SHARED ${corebindings_SRCS})
++kde4_add_library(corebindingsplugin MODULE ${corebindings_SRCS})
+ target_link_libraries(corebindingsplugin ${KDE4_PLASMA_LIBS} ${KQT_QTSCRIPT_LIBRARY} ${KQT_QTDECLARATIVE_LIBRARY} ${KDECLARATIVE_LIBRARIES})
+ 
+ install(TARGETS corebindingsplugin DESTINATION ${IMPORTS_INSTALL_DIR}/org/kde/plasma/core)
+ install(FILES qmldir DESTINATION ${IMPORTS_INSTALL_DIR}/org/kde/plasma/core)
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+--- a/plasma/declarativeimports/qtextracomponents/CMakeLists.txt
++++ b/plasma/declarativeimports/qtextracomponents/CMakeLists.txt
+@@ -2,7 +2,9 @@
+ 
+ include(KDE4Defaults)
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ set(qtextracomponents_SRCS
+     qtextracomponentsplugin.cpp
+@@ -19,10 +21,9 @@
+         ${KDE4_INCLUDES}
+ )
+ 
+-qt4_automoc(${qtextracomponents_SRCS})
+ 
+ 
+-add_library(qtextracomponentsplugin SHARED ${qtextracomponents_SRCS})
++kde4_add_library(qtextracomponentsplugin MODULE ${qtextracomponents_SRCS})
+ target_link_libraries(qtextracomponentsplugin ${KDE4_KDEUI_LIBS} ${KQT_QTCORE_LIBRARY} ${KQT_QTGUI_LIBRARY} ${KQT_QTDECLARATIVE_LIBRARY})
+ 
+ install(TARGETS qtextracomponentsplugin DESTINATION ${IMPORTS_INSTALL_DIR}/org/kde/qtextracomponents)
+--- a/solid-networkstatus/CMakeLists.txt
++++ b/solid-networkstatus/CMakeLists.txt
+@@ -1,2 +1,4 @@
+ add_subdirectory(kded)
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)

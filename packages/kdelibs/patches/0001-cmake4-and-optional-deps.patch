@@ -1,0 +1,587 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-cmake_minimum_required(VERSION 2.8.9 FATAL_ERROR)
++cmake_minimum_required(VERSION 3.10)
+ project(kdelibs)
+ 
+ # where to look first for cmake modules, before ${CMAKE_ROOT}/Modules/ is checked
+@@ -41,6 +41,7 @@
+ 
+ ############### Give the user the option to build the udisks2 solid backend instead of the udisks backend ###############
+ option(WITH_SOLID_UDISKS2 "Enable the udisks2 solid backend instead" "ON")
++option(WITH_KDOCTOOLS "Build kdoctools (needs DocBook DTD/XSL)" OFF)
+ 
+ ############### Give the user the option to build the deprecated WMI solid backend instead of the new win backend ###############
+ option(WITH_SOLID_WMI "Enables the deprecated WMI backend on Windows")
+@@ -88,10 +89,10 @@
+                        PURPOSE "Required by some kioslaves for metadata support"
+                       )
+ 
+-find_package(LibAttica 0.4.2)
++find_package(LibAttica 0.4.2 QUIET)
+ set_package_properties(LibAttica PROPERTIES DESCRIPTION "Support for Get Hot New Stuff"
+                        URL "https://projects.kde.org/attica"
+-                       TYPE REQUIRED
++                       TYPE OPTIONAL
+                       )
+ 
+ #optional features
+@@ -143,7 +144,7 @@
+ find_package(DBusMenuQt)
+ set_package_properties(DBusMenuQt PROPERTIES DESCRIPTION "Support for notification area menus via the DBusMenu protocol"
+                        URL "https://launchpad.net/libdbusmenu-qt"
+-                       TYPE REQUIRED
++                       TYPE OPTIONAL
+                       )
+ 
+ ################# Disallow in-source build #################
+@@ -316,7 +317,12 @@
+ endif (UNIX)
+ if(NOT WINCE)
+ add_subdirectory( kjs )
+-add_subdirectory( kjsembed )
++option(WITH_KJSEMBED "Build kjsembed KJS scripting bindings" OFF)
++if(WITH_KJSEMBED)
++  add_subdirectory( kjsembed )
++else(WITH_KJSEMBED)
++  message(STATUS "Kuaternity: kjsembed disabled (legacy KJS bindings)")
++endif(WITH_KJSEMBED)
+ endif(NOT WINCE)
+ add_subdirectory( kio )
+ add_subdirectory( solid )
+@@ -327,7 +333,11 @@
+ add_subdirectory( kfile )
+ add_subdirectory( kconf_update )
+ if(NOT WINCE)
+-add_subdirectory( kdoctools  )
++if(WITH_KDOCTOOLS)
++  add_subdirectory( kdoctools )
++else(WITH_KDOCTOOLS)
++  message(STATUS "Kuaternity: DocBook toolchain gutted; skipping kdoctools")
++endif(WITH_KDOCTOOLS)
+ endif(NOT WINCE)
+ add_subdirectory( kioslave   )
+ add_subdirectory( knewstuff  )
+@@ -353,14 +363,22 @@
+ add_subdirectory( kross )
+ add_subdirectory( security )
+ if(NOT WINCE)
++set(PLASMA_NO_KDEWEBKIT TRUE)
++set(PLASMA_NO_KNEWSTUFF TRUE)
+ add_subdirectory( plasma )
+ endif(NOT WINCE)
+ add_subdirectory( kunitconversion )
+-add_subdirectory( kdewebkit )
++if(KQT_QTWEBKIT_FOUND)
++  add_subdirectory(kdewebkit)
++else(KQT_QTWEBKIT_FOUND)
++  message(STATUS "Kuaternity: QtWebKit was gutted from Kqt; skipping kdewebkit")
++endif(KQT_QTWEBKIT_FOUND)
+ add_subdirectory( includes )
+ 
+ add_subdirectory( experimental )
+-macro_optional_add_subdirectory( doc  )
++if(WITH_KDOCTOOLS)
++  macro_optional_add_subdirectory( doc  )
++endif(WITH_KDOCTOOLS)
+ 
+ ################# write dependency file which will be installed #################
+ 
+--- a/cmake/modules-tests/TestFindPackage.cmake
++++ b/cmake/modules-tests/TestFindPackage.cmake
+@@ -13,7 +13,7 @@
+ #
+ # This will check XINE_FOUND and then print the variables XINE_VERSION, XINE_INCLUDE_DIR and XINE_LIBRARY.
+ 
+-cmake_minimum_required(VERSION 2.6.2)
++cmake_minimum_required(VERSION 3.10)
+ cmake_policy(SET CMP0000 OLD)
+ 
+ macro(TEST_FIND_PACKAGE package prefix )
+--- a/kdeui/tests/bihash/CMakeLists.txt
++++ b/kdeui/tests/bihash/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ project(bihash_test)
+ 
+-cmake_minimum_required(VERSION 2.6)
++cmake_minimum_required(VERSION 3.10)
+ 
+ find_package(KQt4)
+ 
+--- a/kjsembed/qtonly/FindQJSInternal.cmake
++++ b/kjsembed/qtonly/FindQJSInternal.cmake
+@@ -19,7 +19,7 @@
+ 
+ INCLUDE (MacroEnsureVersion)
+ 
+-cmake_minimum_required(VERSION 2.4.3 FATAL_ERROR)
++cmake_minimum_required(VERSION 3.10)
+ 
+ 
+ option(KDE4_BUILD_TESTS  "Build the tests")
+--- a/knewstuff/CMakeLists.txt
++++ b/knewstuff/CMakeLists.txt
+@@ -2,5 +2,11 @@
+ if(NOT KDE_NO_DEPRECATED)
+   add_subdirectory(knewstuff2)
+ endif(NOT KDE_NO_DEPRECATED)
+-add_subdirectory(knewstuff3)
++if(LIBATTICA_FOUND)
++  add_subdirectory(knewstuff3)
++else(LIBATTICA_FOUND)
++  message(STATUS "Kuaternity: libattica unavailable; skipping knewstuff3")
++endif(LIBATTICA_FOUND)
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+--- a/kio/misc/kpac/CMakeLists.txt
++++ b/kio/misc/kpac/CMakeLists.txt
+@@ -17,6 +17,7 @@
+ 
+ ########### next target ###############
+ 
++if(KQT_QTSCRIPT_LIBRARY)
+ set(kded_proxyscout_PART_SRCS
+    proxyscout.cpp
+    script.cpp
+@@ -34,6 +35,7 @@
+ endif (HAVE_RESOLV_LIBRARY)
+ 
+ install(TARGETS kded_proxyscout  DESTINATION ${PLUGIN_INSTALL_DIR} )
++endif(KQT_QTSCRIPT_LIBRARY)
+ 
+ ########### next target ###############
+ 
+--- a/kdeui/tests/CMakeLists.txt
++++ b/kdeui/tests/CMakeLists.txt
+@@ -26,7 +26,9 @@
+   kselectionproxymodeltestsuite.cpp
+ )
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(proxymodeltestsuite)
++endif(KDE4_BUILD_TESTS)
+ 
+ MACRO(KDEUI_PROXYMODEL_TESTS)
+        FOREACH(_testname ${ARGN})
+@@ -193,5 +195,9 @@
+ target_link_libraries(kcolorutilsdemo ${KDE4_KDEUI_LIBS} ${KDEWIN_LIBRARIES})
+ 
+ 
+-add_subdirectory(proxymodeltestapp)
+-
++if(KDE4_BUILD_TESTS)
++if(KQT_QTSCRIPT_LIBRARY)
++  add_subdirectory(proxymodeltestapp)
++endif(KQT_QTSCRIPT_LIBRARY)
++endif(KDE4_BUILD_TESTS)
++
+--- a/kconf_update/CMakeLists.txt
++++ b/kconf_update/CMakeLists.txt
+@@ -23,7 +23,9 @@
+ 
+ ########### install files ###############
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ 
+ 
+--- a/kde3support/CMakeLists.txt
++++ b/kde3support/CMakeLists.txt
+@@ -14,8 +14,12 @@
+ add_definitions( -DKQT3_SUPPORT -DKDE3_SUPPORT -DIN_KDE3_SUPPORT)
+ 
+ if(UNIX)
++   if(KDE4_BUILD_TESTS)
+    add_subdirectory( kunittest )
++   endif(KDE4_BUILD_TESTS)
++   if(KDE4_BUILD_TESTS)
+    add_subdirectory( tests )
++   endif(KDE4_BUILD_TESTS)
+ endif(UNIX)
+ 
+ 
+--- a/kdecore/CMakeLists.txt
++++ b/kdecore/CMakeLists.txt
+@@ -163,8 +163,12 @@
+ endif (UNIX)
+ 
+ add_subdirectory( kconfig_compiler )
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( sonnet/tests )
++endif(KDE4_BUILD_TESTS)
+ if ( NOT WINCE )
+     add_subdirectory( network/kssld )
+ endif ( NOT WINCE )
+@@ -437,16 +441,16 @@
+ endif(FAM_FOUND)
+ 
+ if(WIN32)
+-  set(kdecore_LINK_INTERFACE_LIBRARIES  ${KQT_QTDBUS_LIBRARY} ${KQT_QTCORE_LIBRARY} ${KDEWIN_LIBRARIES})
++  set(kdecore_INTERFACE_LINK_LIBRARIES  ${KQT_QTDBUS_LIBRARY} ${KQT_QTCORE_LIBRARY} ${KDEWIN_LIBRARIES})
+ else(WIN32)
+   if(APPLE)
+-    set(kdecore_LINK_INTERFACE_LIBRARIES ${KQT_QTDBUS_LIBRARY} ${KQT_QTCORE_LIBRARY} ${CARBON_LIBRARY})
++    set(kdecore_INTERFACE_LINK_LIBRARIES ${KQT_QTDBUS_LIBRARY} ${KQT_QTCORE_LIBRARY} ${CARBON_LIBRARY})
+   else(APPLE)
+-    set(kdecore_LINK_INTERFACE_LIBRARIES ${KQT_QTDBUS_LIBRARY} ${KQT_QTCORE_LIBRARY} )
++    set(kdecore_INTERFACE_LINK_LIBRARIES ${KQT_QTDBUS_LIBRARY} ${KQT_QTCORE_LIBRARY} )
+   endif(APPLE)
+ endif(WIN32)
+ 
+-target_link_libraries(kdecore LINK_PUBLIC ${kdecore_LINK_INTERFACE_LIBRARIES} )
++target_link_libraries(kdecore LINK_PUBLIC ${kdecore_INTERFACE_LINK_LIBRARIES} )
+ 
+ set_target_properties(kdecore PROPERTIES
+                               VERSION ${KDE_NON_GENERIC_LIB_VERSION}
+--- a/kded/CMakeLists.txt
++++ b/kded/CMakeLists.txt
+@@ -1,6 +1,8 @@
+ project(kded)
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ include_directories( ${KDE4_KIO_INCLUDES} )
+ 
+--- a/kdeui/CMakeLists.txt
++++ b/kdeui/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ project(kdeui)
+ 
+-set(KDEUI_NO_ATTICA FALSE)
++set(KDEUI_NO_ATTICA TRUE) # Kuaternity: no Qt4 libattica available
+ if(KDE_PLATFORM_FEATURE_BINARY_COMPATIBLE_FEATURE_REDUCTION)
+     set(KDEUI_NO_ATTICA TRUE)
+ endif(KDE_PLATFORM_FEATURE_BINARY_COMPATIBLE_FEATURE_REDUCTION)
+@@ -31,8 +31,17 @@
+  ${CMAKE_CURRENT_SOURCE_DIR}/windowmanagement
+  ${CMAKE_CURRENT_SOURCE_DIR}/xmlgui
+  ${CMAKE_CURRENT_BINARY_DIR}/util
+- ${DBUSMENUQT_INCLUDE_DIR}
+ )
++
++if(DBUSMENUQT_INCLUDE_DIR)
++  include_directories(${DBUSMENUQT_INCLUDE_DIR})
++endif(DBUSMENUQT_INCLUDE_DIR)
++
++if(DBUSMENUQT_FOUND)
++  add_definitions(-DHAVE_DBUSMENUQT=1)
++else(DBUSMENUQT_FOUND)
++  message(STATUS "Kuaternity: DBusMenuQt unavailable; KStatusNotifierItem uses the plain menu path")
++endif(DBUSMENUQT_FOUND)
+ if(KQCA2_FOUND)
+   include_directories(
+    ${KQCA2_INCLUDE_DIR}
+@@ -60,8 +69,12 @@
+ )
+ 
+ add_subdirectory( about )
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( sonnet/tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ ########### next target ###############
+ set(kdeui_LIB_SRCS
+@@ -380,11 +393,9 @@
+    sonnet/configui.ui
+    )
+ 
+-if (KQ_WS_X11)
+-    set( kdeui_UI ${kdeui_UI} dialogs/kcupsoptionspageswidget.ui
+-                              dialogs/kcupsoptionsjobwidget.ui
+-    )
+-endif (KQ_WS_X11)
++set( kdeui_UI ${kdeui_UI} dialogs/kcupsoptionspageswidget.ui
++                          dialogs/kcupsoptionsjobwidget.ui
++)
+ 
+ kde4_add_ui_files(kdeui_LIB_SRCS ${kdeui_UI} )
+ 
+@@ -427,7 +438,10 @@
+                             ${KQT_QTXML_LIBRARY} ${KDEUI_EXTRA_LIBS} ${KQT_QTNETWORK_LIBRARY})
+ 
+ if(NOT WINCE)
+-target_link_libraries(kdeui  LINK_PRIVATE ${KQT_QTSVG_LIBRARY} ${DBUSMENUQT_LIBRARIES})
++target_link_libraries(kdeui  LINK_PRIVATE ${KQT_QTSVG_LIBRARY})
++if(DBUSMENUQT_FOUND)
++  target_link_libraries(kdeui LINK_PRIVATE ${DBUSMENUQT_LIBRARIES})
++endif(DBUSMENUQT_FOUND)
+ endif(NOT WINCE)
+ 
+ if(MINGW)
+--- a/kdewidgets/CMakeLists.txt
++++ b/kdewidgets/CMakeLists.txt
+@@ -2,7 +2,9 @@
+ project(kdewidgets)
+ 
+ add_subdirectory( pics )
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ include_directories(
+   ${KDE4_KIO_INCLUDES}
+--- a/kdoctools/CMakeLists.txt
++++ b/kdoctools/CMakeLists.txt
+@@ -263,4 +263,6 @@
+   DESTINATION ${DATA_INSTALL_DIR}/ksgmltools2/customization/xsl/ )
+ 
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+--- a/kfile/CMakeLists.txt
++++ b/kfile/CMakeLists.txt
+@@ -9,7 +9,9 @@
+ include_directories(${SOPRANO_INCLUDE_DIR})
+ endif(Soprano_FOUND)
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ set(kfile_LIB_SRCS
+   kdiroperator.cpp
+--- a/khtml/CMakeLists.txt
++++ b/khtml/CMakeLists.txt
+@@ -7,10 +7,12 @@
+ ########svg#########
+ add_definitions(-DENABLE_SVG)
+ add_definitions(-DENABLE_SVG_FONTS)
+-add_definitions(-DWTF_PLATFORM_QT)
++add_definitions(-DWTF_PLATFORM_KQT)
+ ########svg#########
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ find_package(JPEG)
+ set_package_properties(JPEG PROPERTIES DESCRIPTION "JPEG image format support"
+--- a/khtml/java/CMakeLists.txt
++++ b/khtml/java/CMakeLists.txt
+@@ -1,5 +1,7 @@
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests ) 
++endif(KDE4_BUILD_TESTS)
+ 
+ include_directories( ${CMAKE_SOURCE_DIR}/khtml ${CMAKE_SOURCE_DIR}/kio/kssl )
+ include_directories( ${CMAKE_BINARY_DIR}/kio/kssl )
+--- a/kinit/CMakeLists.txt
++++ b/kinit/CMakeLists.txt
+@@ -1,6 +1,8 @@
+ project(kdeinit)
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ include_directories( ${KDE4_KPARTS_INCLUDES} )
+ 
+--- a/kio/CMakeLists.txt
++++ b/kio/CMakeLists.txt
+@@ -71,7 +71,9 @@
+ add_subdirectory( kssl/kssl )
+ add_subdirectory( kssl/kcm )
+ add_subdirectory( misc )
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ if(STRIGI_FOUND)
+    add_subdirectory( kio/dummyanalyzers )
+ endif(STRIGI_FOUND)
+--- a/kioslave/http/CMakeLists.txt
++++ b/kioslave/http/CMakeLists.txt
+@@ -32,7 +32,9 @@
+ include_directories( ${CMAKE_SOURCE_DIR}/interfaces ${CMAKE_SOURCE_DIR}/kio/httpfilter )
+ 
+ add_subdirectory( kcookiejar )
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ ########### next target ###############
+ 
+--- a/kioslave/http/kcookiejar/CMakeLists.txt
++++ b/kioslave/http/kcookiejar/CMakeLists.txt
+@@ -1,5 +1,7 @@
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ # all done by parent dir
+ # include_directories( ${KDE4_KIO_INCLUDES} )
+--- a/kjs/CMakeLists.txt
++++ b/kjs/CMakeLists.txt
+@@ -1,7 +1,9 @@
+ 
+ project(kjs)
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ # Conflict between KJS::HashTable and WTF::HashTable, due to "using namespace" of both namespaces.
+ kde4_no_enable_final(kjs)
+--- a/knotify/CMakeLists.txt
++++ b/knotify/CMakeLists.txt
+@@ -5,5 +5,7 @@
+ include_directories( ${KDE4_KIO_INCLUDES} )
+ 
+ add_subdirectory( config )
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+--- a/kparts/CMakeLists.txt
++++ b/kparts/CMakeLists.txt
+@@ -1,6 +1,8 @@
+ project(kparts)
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ include_directories(${KDE4_KIO_INCLUDES} ${kparts_BINARY_DIR})
+ if(HAVE_NEPOMUK)
+--- a/kpty/CMakeLists.txt
++++ b/kpty/CMakeLists.txt
+@@ -36,4 +36,6 @@
+    install(TARGETS kgrantpty DESTINATION ${LIBEXEC_INSTALL_DIR})
+ endif (NOT HAVE_OPENPTY)
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+--- a/kross/CMakeLists.txt
++++ b/kross/CMakeLists.txt
+@@ -8,12 +8,15 @@
+ add_subdirectory( console )
+ 
+ # unittests and such stuff
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( test )
++endif(KDE4_BUILD_TESTS)
+ 
+ # KDE Javascript using kjs and kjsembed
+ # test kjsembed I think
+ if (NOT WINCE)
+-add_subdirectory( kjs )
++# Kuaternity: kross/kjs requires kjsembed, which is gutted; use kross/qts
++
+ endif(NOT WINCE)
+ 
+ # KQtScript backend
+--- a/kunitconversion/CMakeLists.txt
++++ b/kunitconversion/CMakeLists.txt
+@@ -7,7 +7,9 @@
+ 
+ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/config-kunitconversion.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-kunitconversion.h)
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ set(kunitconversion_LIB_SRCS
+     converter.cpp
+--- a/kutils/kemoticons/CMakeLists.txt
++++ b/kutils/kemoticons/CMakeLists.txt
+@@ -1,2 +1,4 @@
+ add_subdirectory(providers)
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+--- a/nepomuk/CMakeLists.txt
++++ b/nepomuk/CMakeLists.txt
+@@ -207,4 +207,6 @@
+ add_subdirectory(rcgen)
+ add_subdirectory(query)
+ add_subdirectory(utils)
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(test)
++endif(KDE4_BUILD_TESTS)
+--- a/plasma/CMakeLists.txt
++++ b/plasma/CMakeLists.txt
+@@ -62,7 +62,9 @@
+ endif(KQCA2_FOUND)
+ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/config-plasma.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-plasma.h)
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ add_definitions(-DKDE_DEFAULT_DEBUG_AREA=1209)
+ 
+ ########### next target ###############
+@@ -121,7 +123,6 @@
+     framesvg.cpp
+     plasma.cpp
+     popupapplet.cpp
+-    private/animablegraphicswebview.cpp
+     private/applethandle.cpp
+     private/associatedapplicationmanager.cpp
+     private/componentinstaller.cpp
+@@ -211,7 +212,6 @@
+     widgets/textbrowser.cpp
+     widgets/treeview.cpp
+     widgets/textedit.cpp
+-    widgets/webview.cpp
+ 
+     #Temporary KQtJolie branch
+     private/qtjolie-branch/qtjolie/abstractadaptor.cpp
+@@ -275,9 +275,12 @@
+ 
+ kde4_add_library(plasma ${LIBRARY_TYPE} ${plasma_LIB_SRCS})
+ 
+-target_link_libraries(plasma LINK_PRIVATE ${KQT_QTUITOOLS_LIBRARY} ${KQT_QTWEBKIT_LIBRARY}
++target_link_libraries(plasma LINK_PRIVATE ${KQT_QTUITOOLS_LIBRARY}
+                              ${KQT_QTSCRIPT_LIBRARY} ${KQT_QTNETWORK_LIBRARY} ${KQT_QTXML_LIBRARY} ${KQT_QTSQL_LIBRARY} ${KQT_QTDECLARATIVE_LIBRARY}
+                              ${KDE4_KDEUI_LIBS} ${KDE4_KDNSSD_LIBS} ${KDE4_THREADWEAVER_LIBS} ${PLASMA_EXTRA_LIBS})
++if(KQT_QTWEBKIT_LIBRARY)
++  target_link_libraries(plasma LINK_PRIVATE ${KQT_QTWEBKIT_LIBRARY})
++endif(KQT_QTWEBKIT_LIBRARY)
+ 
+ if(KQCA2_FOUND)
+    target_link_libraries(plasma LINK_PRIVATE ${KQCA2_LIBRARIES})
+--- a/plasma/private/qtjolie-branch/CMakeLists.txt
++++ b/plasma/private/qtjolie-branch/CMakeLists.txt
+@@ -2,4 +2,6 @@
+ 
+ add_subdirectory(qtjolie)
+ add_subdirectory(includes)
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+--- a/solid/CMakeLists.txt
++++ b/solid/CMakeLists.txt
+@@ -9,4 +9,6 @@
+ kde4_no_enable_final(solid)
+ 
+ add_subdirectory( solid )
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+--- a/threadweaver/CMakeLists.txt
++++ b/threadweaver/CMakeLists.txt
+@@ -6,7 +6,9 @@
+ # disabled for default kdelibs build:
+ # add_subdirectory(WeaverGui)
+ # add_subdirectory(Experimental)
++ if(KDE4_BUILD_TESTS)
+  add_subdirectory(Tests)
++ endif(KDE4_BUILD_TESTS)
+ # add_subdirectory(Examples)
+ 
+ install(FILES threadweaver_export.h DESTINATION ${INCLUDE_INSTALL_DIR}/threadweaver COMPONENT Devel)

@@ -1,0 +1,154 @@
+--- a/src/tools/krcc/krcc.cpp
++++ b/src/tools/krcc/krcc.cpp
+@@ -39,7 +39,7 @@
+ **
+ ****************************************************************************/
+ 
+-#include "rcc.h"
++#include "krcc.h"
+ 
+ #include <KQtCore/KQByteArray>
+ #include <KQtCore/KQDateTime>
+--- a/src/tools/kuic/cpp/cppextractimages.cpp
++++ b/src/tools/kuic/cpp/cppextractimages.cpp
+@@ -44,7 +44,7 @@
+ #include "driver.h"
+ #include "ui4.h"
+ #include "utils.h"
+-#include "uic.h"
++#include "kuic.h"
+ 
+ #include <KQtCore/KQDataStream>
+ #include <KQtCore/KQTextStream>
+--- a/src/tools/kuic/cpp/cppwritedeclaration.cpp
++++ b/src/tools/kuic/cpp/cppwritedeclaration.cpp
+@@ -46,7 +46,7 @@
+ #include "cppextractimages.h"
+ #include "driver.h"
+ #include "ui4.h"
+-#include "uic.h"
++#include "kuic.h"
+ #include "databaseinfo.h"
+ #include "customwidgetsinfo.h"
+ 
+--- a/src/tools/kuic/cpp/cppwriteicondata.cpp
++++ b/src/tools/kuic/cpp/cppwriteicondata.cpp
+@@ -42,7 +42,7 @@
+ #include "cppwriteicondata.h"
+ #include "driver.h"
+ #include "ui4.h"
+-#include "uic.h"
++#include "kuic.h"
+ 
+ #include <KQtCore/KQTextStream>
+ 
+--- a/src/tools/kuic/cpp/cppwriteicondeclaration.cpp
++++ b/src/tools/kuic/cpp/cppwriteicondeclaration.cpp
+@@ -42,7 +42,7 @@
+ #include "cppwriteicondeclaration.h"
+ #include "driver.h"
+ #include "ui4.h"
+-#include "uic.h"
++#include "kuic.h"
+ 
+ #include <KQtCore/KQTextStream>
+ 
+--- a/src/tools/kuic/cpp/cppwriteiconinitialization.cpp
++++ b/src/tools/kuic/cpp/cppwriteiconinitialization.cpp
+@@ -44,7 +44,7 @@
+ #include "driver.h"
+ #include "ui4.h"
+ #include "utils.h"
+-#include "uic.h"
++#include "kuic.h"
+ 
+ #include <KQtCore/KQTextStream>
+ #include <KQtCore/KQString>
+--- a/src/tools/kuic/cpp/cppwriteincludes.cpp
++++ b/src/tools/kuic/cpp/cppwriteincludes.cpp
+@@ -42,7 +42,7 @@
+ #include "cppwriteincludes.h"
+ #include "driver.h"
+ #include "ui4.h"
+-#include "uic.h"
++#include "kuic.h"
+ #include "databaseinfo.h"
+ 
+ #include <KQtCore/KQDebug>
+--- a/src/tools/kuic/cpp/cppwriteinitialization.cpp
++++ b/src/tools/kuic/cpp/cppwriteinitialization.cpp
+@@ -44,7 +44,7 @@
+ #include "driver.h"
+ #include "ui4.h"
+ #include "utils.h"
+-#include "uic.h"
++#include "kuic.h"
+ #include "databaseinfo.h"
+ #include "globaldefs.h"
+ 
+--- a/src/tools/kuic/driver.cpp
++++ b/src/tools/kuic/driver.cpp
+@@ -40,7 +40,7 @@
+ ****************************************************************************/
+ 
+ #include "driver.h"
+-#include "uic.h"
++#include "kuic.h"
+ #include "ui4.h"
+ 
+ #include <KQtCore/KQRegExp>
+--- a/src/tools/kuic/kuic.cpp
++++ b/src/tools/kuic/kuic.cpp
+@@ -39,7 +39,7 @@
+ **
+ ****************************************************************************/
+ 
+-#include "uic.h"
++#include "kuic.h"
+ #include "ui4.h"
+ #include "driver.h"
+ #include "option.h"
+--- a/src/tools/kuic/main.cpp
++++ b/src/tools/kuic/main.cpp
+@@ -39,7 +39,7 @@
+ **
+ ****************************************************************************/
+ 
+-#include "uic.h"
++#include "kuic.h"
+ #include "option.h"
+ #include "driver.h"
+ #include "../../corelib/global/qconfig.cpp"
+--- a/src/tools/kuic/validator.cpp
++++ b/src/tools/kuic/validator.cpp
+@@ -42,7 +42,7 @@
+ #include "validator.h"
+ #include "driver.h"
+ #include "ui4.h"
+-#include "uic.h"
++#include "kuic.h"
+ 
+ KQT_BEGIN_NAMESPACE
+ 
+--- a/src/tools/uic3/form.cpp
++++ b/src/tools/uic3/form.cpp
+@@ -45,7 +45,7 @@
+ #include "globaldefs.h"
+ 
+ // uic4
+-#include "uic.h"
++#include "kuic.h"
+ #include "ui4.h"
+ #include "driver.h"
+ #include "option.h"
+--- a/src/tools/uic3/kuic.cpp
++++ b/src/tools/uic3/kuic.cpp
+@@ -39,7 +39,7 @@
+ **
+ ****************************************************************************/
+ 
+-#include "uic.h"
++#include "kuic.h"
+ #include "ui4.h"
+ #include "driver.h"
+ #include "option.h"

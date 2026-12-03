@@ -1,0 +1,51 @@
+--- a/configure
++++ b/configure
+@@ -881,6 +881,48 @@
+ #ifndef QCryptographicHash
+ #define QCryptographicHash KQCryptographicHash
+ #endif
++#ifndef QDataStream
++#define QDataStream KQDataStream
++#endif
++#ifndef QChar
++#define QChar KQChar
++#endif
++#ifndef QCoreApplication
++#define QCoreApplication KQCoreApplication
++#endif
++#ifndef QMetaObject
++#define QMetaObject KQMetaObject
++#endif
++#ifndef QMutex
++#define QMutex KQMutex
++#endif
++#ifndef QObject
++#define QObject KQObject
++#endif
++#ifndef QThread
++#define QThread KQThread
++#endif
++#ifndef QThreadStorage
++#define QThreadStorage KQThreadStorage
++#endif
++#ifndef QWaitCondition
++#define QWaitCondition KQWaitCondition
++#endif
++#ifndef Q_CORE_EXPORT
++#define Q_CORE_EXPORT KQ_CORE_EXPORT
++#endif
++#ifndef QT_PREPEND_NAMESPACE
++#define QT_PREPEND_NAMESPACE KQT_PREPEND_NAMESPACE
++#endif
++#ifndef QT_FASTCALL
++#define QT_FASTCALL KQT_FASTCALL
++#endif
++#ifndef Q_GLOBAL_STATIC
++#define Q_GLOBAL_STATIC KQ_GLOBAL_STATIC
++#endif
++#ifndef QT_BUILD_SCRIPT_LIB
++#define QT_BUILD_SCRIPT_LIB 1
++#endif
+ namespace KQt {}
+ namespace Qt = KQt;
+ #endif

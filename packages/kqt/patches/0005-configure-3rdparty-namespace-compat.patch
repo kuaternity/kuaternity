@@ -1,0 +1,33 @@
+--- a/configure
++++ b/configure
+@@ -731,7 +731,22 @@
+         esac
+     done
+ done
++cat > "$KQT_COMPAT_INCLUDE/kqt_3rdparty_compat.h" <<EOF
++#ifndef KQT_3RDPARTY_COMPAT_H
++#define KQT_3RDPARTY_COMPAT_H
++#ifndef QT_BEGIN_NAMESPACE
++#define QT_BEGIN_NAMESPACE namespace KQt {
++#endif
++#ifndef QT_END_NAMESPACE
++#define QT_END_NAMESPACE }
++#endif
++#ifndef QT_USE_NAMESPACE
++#define QT_USE_NAMESPACE using namespace KQt;
++#endif
++#endif
++EOF
+ KQMakeVar add KQMAKE_CXXFLAGS "-I$KQT_COMPAT_INCLUDE"
++KQMakeVar add KQMAKE_CXXFLAGS "-include $KQT_COMPAT_INCLUDE/kqt_3rdparty_compat.h"
+ 
+ # Use CC/CXX to run config.tests
+ mkdir -p "$outpath/config.tests"
+@@ -5019,6 +5034,7 @@
+         [ -n "$CXXFLAGS" ] && echo "KQMAKE_CXXFLAGS += $CXXFLAGS" >> "$mkfile"
+         [ -n "$LDFLAGS" ] && echo "KQMAKE_LFLAGS += $LDFLAGS" >> "$mkfile"
+         [ -n "$KQT_COMPAT_INCLUDE" ] && echo "KQMAKE_CXXFLAGS += -I$KQT_COMPAT_INCLUDE" >> "$mkfile"
++        [ -n "$KQT_COMPAT_INCLUDE" ] && echo "KQMAKE_CXXFLAGS += -include $KQT_COMPAT_INCLUDE/kqt_3rdparty_compat.h" >> "$mkfile"
+ 
+         if [ $KQT_EDITION = "KQT_EDITION_OPENSOURCE" ]; then
+             EXTRA_CFLAGS="$EXTRA_CFLAGS -DKQMAKE_OPENSOURCE_EDITION"

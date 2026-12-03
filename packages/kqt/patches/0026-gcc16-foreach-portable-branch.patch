@@ -1,0 +1,16 @@
+--- a/src/corelib/global/qglobal.h
++++ b/src/corelib/global/qglobal.h
+@@ -2482,8 +2482,11 @@
+ 
+ #endif /* Q_NO_TYPESAFE_FLAGS */
+ 
+-#if defined(KQ_CC_GNU) && !defined(KQ_CC_INTEL) && !defined(KQ_CC_RVCT)
+-/* make use of typeof-extension */
++#if defined(KQ_CC_GNU) && !defined(KQ_CC_INTEL) && !defined(KQ_CC_RVCT) && (__GNUC__ < 13)
++/* make use of typeof-extension.  Disabled for GCC >= 13: there the
++   __extension__ ({ ...; break; }) statement-expression in the for-increment
++   mis-binds, so KQ_FOREACH iterated only once.  GCC >= 13 falls through to
++   the portable function-call branch below, which works correctly. */
+ template <typename T>
+ class KQForeachContainer {
+ public:

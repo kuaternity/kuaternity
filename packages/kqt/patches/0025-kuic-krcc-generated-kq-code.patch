@@ -1,0 +1,1080 @@
+--- a/src/tools/kuic/cpp/cppwriteinitialization.cpp
++++ b/src/tools/kuic/cpp/cppwriteinitialization.cpp
+@@ -5,7 +5,7 @@
+ **
+ ** This file is part of the tools applications of the Qt Toolkit.
+ **
+-** $QT_BEGIN_LICENSE:LGPL$
++** $KQT_BEGIN_LICENSE:LGPL$
+ ** Commercial License Usage
+ ** Licensees holding valid commercial Qt licenses may use this file in
+ ** accordance with the commercial license agreement provided with the
+@@ -35,7 +35,7 @@
+ ** ensure the GNU General Public License version 3.0 requirements will be
+ ** met: http://www.gnu.org/copyleft/gpl.html.
+ **
+-** $QT_END_LICENSE$
++** $KQT_END_LICENSE$
+ **
+ ****************************************************************************/
+ 
+@@ -93,7 +93,7 @@
+     // Write a statement to create a spacer item.
+     void writeSpacerItem(const DomSpacer *node, KQTextStream &output) {
+         const KQHash<KQString, DomProperty *> properties = propertyMap(node->elementProperty());
+-                output << "new QSpacerItem(";
++                output << "new KQSpacerItem(";
+ 
+         if (properties.contains(KQLatin1String("sizeHint"))) {
+             const DomSize *sizeHint = properties.value(KQLatin1String("sizeHint"))->elementSize();
+@@ -105,8 +105,8 @@
+                            properties.value(KQLatin1String("sizeType"))->elementEnum() :
+                            KQString::fromLatin1("Expanding");
+ 
+-        if (!sizeType.startsWith(KQLatin1String("QSizePolicy::")))
+-            sizeType.prepend(KQLatin1String("QSizePolicy::"));
++        if (!sizeType.startsWith(KQLatin1String("KQSizePolicy::")))
++            sizeType.prepend(KQLatin1String("KQSizePolicy::"));
+         // orientation
+         bool isVspacer = false;
+         if (properties.contains(KQLatin1String("orientation"))) {
+@@ -115,9 +115,9 @@
+         }
+ 
+         if (isVspacer)
+-            output << "QSizePolicy::Minimum, " << sizeType << ')';
++            output << "KQSizePolicy::Minimum, " << sizeType << ')';
+         else
+-            output << sizeType << ", QSizePolicy::Minimum)";
++            output << sizeType << ", KQSizePolicy::Minimum)";
+     }
+ 
+ 
+@@ -136,7 +136,7 @@
+ 
+     void writeSetupUIScriptVariableDeclarations(const KQString &indent, KQTextStream &str)  {
+         str << indent << "ScriptContext scriptContext;\n"
+-            << indent << "QWidgetList childWidgets;\n";
++            << indent << "KQWidgetList childWidgets;\n";
+     }
+ 
+     static inline bool iconHasStatePixmaps(const DomResourceIcon *i) {
+@@ -152,7 +152,7 @@
+ 
+     // Check on properties. Filter out empty legacy pixmap/icon properties
+     // as Designer pre 4.4 used to remove missing resource references.
+-    // This can no longer be handled by the code as we have 'setIcon(QIcon())' as well as 'QIcon icon'
++    // This can no longer be handled by the code as we have 'setIcon(KQIcon())' as well as 'KQIcon icon'
+     static bool checkProperty(const KQString &fileName, const DomProperty *p) {
+         switch (p->kind()) {
+         case DomProperty::IconSet:
+@@ -421,7 +421,7 @@
+             bool ifndefMac = (!(m_state[p] & (HasDefaultFunction|HasDefaultValue))
+                              && value == defaultStyleValue);
+             if (ifndefMac)
+-                str << "#ifndef Q_OS_MAC\n";
++                str << "#ifndef KQ_OS_MAC\n";
+             if (p == Margin) { // Use setContentsMargins for numeric values
+                 writeContentsMargins(indent, objectName, value, str);
+             } else {
+@@ -536,7 +536,7 @@
+             continue;
+ 
+         const KQString varConn = connection + KQLatin1String("Connection");
+-        m_output << m_indent << varConn << " = QSqlDatabase::database(" << fixString(connection, m_dindent) << ");\n";
++        m_output << m_indent << varConn << " = KQSqlDatabase::database(" << fixString(connection, m_dindent) << ");\n";
+     }
+ 
+     acceptWidget(node->elementWidget());
+@@ -578,13 +578,13 @@
+         m_output << "\n" << m_delayedInitialization << "\n";
+ 
+     if (m_option.autoConnection)
+-        m_output << "\n" << m_indent << "QMetaObject::connectSlotsByName(" << varName << ");\n";
++        m_output << "\n" << m_indent << "KQMetaObject::connectSlotsByName(" << varName << ");\n";
+ 
+     m_output << m_option.indent << "} // setupUi\n\n";
+ 
+     if (!m_mainFormUsedInRetranslateUi) {
+         m_refreshInitialization += m_indent;
+-        m_refreshInitialization += KQLatin1String("Q_UNUSED(");
++        m_refreshInitialization += KQLatin1String("KQ_UNUSED(");
+         m_refreshInitialization += varName ;
+         m_refreshInitialization += KQLatin1String(");\n");
+     }
+@@ -781,7 +781,7 @@
+             autoTrOutput(ptoolTip->elementString()) << m_indent << parentWidget << "->setItemToolTip("
+                        << parentWidget << "->indexOf(" << varName << "), " << autoTrCall(ptoolTip->elementString()) << ");\n";
+         }
+-#endif // QT_NO_TOOLTIP
++#endif // KQT_NO_TOOLTIP
+     } else if (m_uic->customWidgetsInfo()->extends(parentClass, KQLatin1String("KQTabWidget"))) {
+         KQString icon;
+         if (const DomProperty *picon = attributes.value(KQLatin1String("icon"))) {
+@@ -792,7 +792,7 @@
+         const DomProperty *ptitle = attributes.value(KQLatin1String("title"));
+         DomString *ptitleString = ptitle ? ptitle->elementString() : 0;
+ 
+-        m_output << m_indent << parentWidget << "->addTab(" << varName << icon << ", " << "QString());\n";
++        m_output << m_indent << parentWidget << "->addTab(" << varName << icon << ", " << "KQString());\n";
+ 
+         autoTrOutput(ptitleString, pageDefaultString) << m_indent << parentWidget << "->setTabText("
+                    << parentWidget << "->indexOf(" << varName << "), " << autoTrCall(ptitleString, pageDefaultString) << ");\n";
+@@ -802,13 +802,13 @@
+             autoTrOutput(ptoolTip->elementString()) << m_indent << parentWidget << "->setTabToolTip("
+                        << parentWidget << "->indexOf(" << varName << "), " << autoTrCall(ptoolTip->elementString()) << ");\n";
+         }
+-#endif // QT_NO_TOOLTIP
++#endif // KQT_NO_TOOLTIP
+ #ifndef KQT_NO_WHATSTHIS
+         if (const DomProperty *pwhatsThis = attributes.value(KQLatin1String("whatsThis"))) {
+             autoTrOutput(pwhatsThis->elementString()) << m_indent << parentWidget << "->setTabWhatsThis("
+                        << parentWidget << "->indexOf(" << varName << "), " << autoTrCall(pwhatsThis->elementString()) << ");\n";
+         }
+-#endif // QT_NO_WHATSTHIS
++#endif // KQT_NO_WHATSTHIS
+     } else if (m_uic->customWidgetsInfo()->extends(parentClass, KQLatin1String("KQ3Wizard"))) {
+         const DomProperty *ptitle = attributes.value(KQLatin1String("title"));
+         DomString *ptitleString = ptitle ? ptitle->elementString() : 0;
+@@ -968,7 +968,7 @@
+ 
+     if (isGroupBox) {
+         const KQString tempName = m_driver->unique(KQLatin1String("boxlayout"));
+-        m_output << m_indent << "QBoxLayout *" << tempName << " = qobject_cast<QBoxLayout *>(" <<
++        m_output << m_indent << "KQBoxLayout *" << tempName << " = qobject_cast<KQBoxLayout *>(" <<
+                     m_driver->findOrInsertWidget(m_widgetChain.top()) << "->layout());\n";
+         m_output << m_indent << "if (" << tempName << ")\n";
+         m_output << m_dindent << tempName << "->addLayout(" << varName << ");\n";
+@@ -1070,8 +1070,8 @@
+ static inline KQString formLayoutRole(int column, int colspan)
+ {
+     if (colspan > 1)
+-        return KQLatin1String("QFormLayout::SpanningRole");
+-    return column == 0 ? KQLatin1String("QFormLayout::LabelRole") : KQLatin1String("QFormLayout::FieldRole");
++        return KQLatin1String("KQFormLayout::SpanningRole");
++    return column == 0 ? KQLatin1String("KQFormLayout::LabelRole") : KQLatin1String("KQFormLayout::FieldRole");
+ }
+ 
+ void WriteInitialization::acceptLayoutItem(DomLayoutItem *node)
+@@ -1139,7 +1139,7 @@
+     if (m_actionGroupChain.top())
+         varName = m_driver->findOrInsertActionGroup(m_actionGroupChain.top());
+ 
+-    m_output << m_indent << actionName << " = new QActionGroup(" << varName << ");\n";
++    m_output << m_indent << actionName << " = new KQActionGroup(" << varName << ");\n";
+     writeProperties(actionName, KQLatin1String("KQActionGroup"), node->elementProperty());
+ 
+     m_actionGroupChain.push(node);
+@@ -1159,7 +1159,7 @@
+     if (m_actionGroupChain.top())
+         varName = m_driver->findOrInsertActionGroup(m_actionGroupChain.top());
+ 
+-    m_output << m_indent << actionName << " = new QAction(" << varName << ");\n";
++    m_output << m_indent << actionName << " = new KQAction(" << varName << ");\n";
+     writeProperties(actionName, KQLatin1String("KQAction"), node->elementProperty());
+ }
+ 
+@@ -1212,7 +1212,7 @@
+         DomPropertyMap properties = propertyMap(lst);
+         if (properties.contains(KQLatin1String("control"))) {
+             DomProperty *p = properties.value(KQLatin1String("control"));
+-            m_output << m_indent << varName << "->setControl(QString::fromUtf8("
++            m_output << m_indent << varName << "->setControl(KQString::fromUtf8("
+                    << fixString(toString(p->elementString()), m_dindent) << "));\n";
+         }
+     }
+@@ -1226,7 +1226,7 @@
+     }
+     if (!(flags & WritePropertyIgnoreObjectName))
+         m_output << m_indent << indent << varName
+-                << "->setObjectName(QString::fromUtf8(" << fixString(varName, m_dindent) << "));\n";
++                << "->setObjectName(KQString::fromUtf8(" << fixString(varName, m_dindent) << "));\n";
+ 
+     int leftMargin, topMargin, rightMargin, bottomMargin;
+     leftMargin = topMargin = rightMargin = bottomMargin = -1;
+@@ -1249,7 +1249,7 @@
+                 m_output << m_indent << m_driver->findOrInsertWidget(buttonGroupWidget) << "->insert("
+                          << varName << ", " << p->elementNumber() << ");\n";
+             continue;
+-        } else if (propertyName == KQLatin1String("currentRow") // QListWidget::currentRow
++        } else if (propertyName == KQLatin1String("currentRow") // KQListWidget::currentRow
+                     && m_uic->customWidgetsInfo()->extends(className, KQLatin1String("KQListWidget"))) {
+             m_delayedOut << m_indent << varName << "->setCurrentRow("
+                        << p->elementNumber() << ");\n";
+@@ -1282,14 +1282,14 @@
+         } else if (propertyName == KQLatin1String("orientation")
+                     && m_uic->customWidgetsInfo()->extends(className, KQLatin1String("Line"))) {
+             // Line support
+-            KQString shape = KQLatin1String("QFrame::HLine");
++            KQString shape = KQLatin1String("KQFrame::HLine");
+             if (p->elementEnum() == KQLatin1String("KQt::Vertical"))
+-                shape = KQLatin1String("QFrame::VLine");
++                shape = KQLatin1String("KQFrame::VLine");
+ 
+             m_output << m_indent << varName << "->setFrameShape(" << shape << ");\n";
+-            // QFrame Default is 'Plain'. Make the line 'Sunken' unless otherwise specified
++            // KQFrame Default is 'Plain'. Make the line 'Sunken' unless otherwise specified
+             if (!frameShadowEncountered)
+-                m_output << m_indent << varName << "->setFrameShadow(QFrame::Sunken);\n";
++                m_output << m_indent << varName << "->setFrameShadow(KQFrame::Sunken);\n";
+             continue;
+         } else if ((flags & WritePropertyIgnoreMargin)  && propertyName == KQLatin1String("margin")) {
+             continue;
+@@ -1324,7 +1324,7 @@
+         } else {
+             setFunction = KQLatin1String("->setProperty(\"");
+             setFunction += propertyName;
+-            setFunction += KQLatin1String("\", QVariant(");
++            setFunction += KQLatin1String("\", KQVariant(");
+         }
+ 
+         KQString varNewName = varName;
+@@ -1344,7 +1344,7 @@
+                 if (stdset)
+                     propertyValue = fixString(p->elementCstring(), m_dindent);
+                 else {
+-                    propertyValue = KQLatin1String("QByteArray(");
++                    propertyValue = KQLatin1String("KQByteArray(");
+                     propertyValue += fixString(p->elementCstring(), m_dindent);
+                     propertyValue += KQLatin1Char(')');
+                 }
+@@ -1385,42 +1385,42 @@
+             const KQString paletteName = m_driver->unique(KQLatin1String("palette"));
+             m_output << m_indent << "KQPalette " << paletteName << ";\n";
+ 
+-            writeColorGroup(pal->elementActive(), KQLatin1String("QPalette::Active"), paletteName);
+-            writeColorGroup(pal->elementInactive(), KQLatin1String("QPalette::Inactive"), paletteName);
+-            writeColorGroup(pal->elementDisabled(), KQLatin1String("QPalette::Disabled"), paletteName);
++            writeColorGroup(pal->elementActive(), KQLatin1String("KQPalette::Active"), paletteName);
++            writeColorGroup(pal->elementInactive(), KQLatin1String("KQPalette::Inactive"), paletteName);
++            writeColorGroup(pal->elementDisabled(), KQLatin1String("KQPalette::Disabled"), paletteName);
+ 
+             propertyValue = paletteName;
+             break;
+         }
+         case DomProperty::Point: {
+             const DomPoint *po = p->elementPoint();
+-            propertyValue = KQString::fromLatin1("QPoint(%1, %2)")
++            propertyValue = KQString::fromLatin1("KQPoint(%1, %2)")
+                             .arg(po->elementX()).arg(po->elementY());
+             break;
+         }
+         case DomProperty::PointF: {
+             const DomPointF *pof = p->elementPointF();
+-            propertyValue = KQString::fromLatin1("QPointF(%1, %2)")
++            propertyValue = KQString::fromLatin1("KQPointF(%1, %2)")
+                             .arg(pof->elementX()).arg(pof->elementY());
+             break;
+         }
+         case DomProperty::Rect: {
+             const DomRect *r = p->elementRect();
+-            propertyValue = KQString::fromLatin1("QRect(%1, %2, %3, %4)")
++            propertyValue = KQString::fromLatin1("KQRect(%1, %2, %3, %4)")
+                             .arg(r->elementX()).arg(r->elementY())
+                             .arg(r->elementWidth()).arg(r->elementHeight());
+             break;
+         }
+         case DomProperty::RectF: {
+             const DomRectF *rf = p->elementRectF();
+-            propertyValue = KQString::fromLatin1("QRectF(%1, %2, %3, %4)")
++            propertyValue = KQString::fromLatin1("KQRectF(%1, %2, %3, %4)")
+                             .arg(rf->elementX()).arg(rf->elementY())
+                             .arg(rf->elementWidth()).arg(rf->elementHeight());
+             break;
+         }
+         case DomProperty::Locale: {
+              const DomLocale *locale = p->elementLocale();
+-             propertyValue = KQString::fromLatin1("QLocale(QLocale::%1, QLocale::%2)")
++             propertyValue = KQString::fromLatin1("KQLocale(KQLocale::%1, KQLocale::%2)")
+                              .arg(locale->attributeLanguage()).arg(locale->attributeCountry());
+             break;
+         }
+@@ -1435,13 +1435,13 @@
+         }
+         case DomProperty::Size: {
+              const DomSize *s = p->elementSize();
+-              propertyValue = KQString::fromLatin1("QSize(%1, %2)")
++              propertyValue = KQString::fromLatin1("KQSize(%1, %2)")
+                              .arg(s->elementWidth()).arg(s->elementHeight());
+             break;
+         }
+         case DomProperty::SizeF: {
+             const DomSizeF *sf = p->elementSizeF();
+-             propertyValue = KQString::fromLatin1("QSizeF(%1, %2)")
++             propertyValue = KQString::fromLatin1("KQSizeF(%1, %2)")
+                             .arg(sf->elementWidth()).arg(sf->elementHeight());
+             break;
+         }
+@@ -1451,7 +1451,7 @@
+                 if (v == varName)
+                     break;
+ 
+-                // ### qWarning("Deprecated: the property `objectName' is different from the variable name");
++                // ### kqWarning("Deprecated: the property `objectName' is different from the variable name");
+             }
+ 
+             propertyValue = autoTrCall(p->elementString());
+@@ -1465,12 +1465,12 @@
+             propertyValue += KQLatin1Char('u');
+             break;
+         case DomProperty::LongLong:
+-            propertyValue = KQLatin1String("Q_INT64_C(");
++            propertyValue = KQLatin1String("KQ_INT64_C(");
+             propertyValue += KQString::number(p->elementLongLong());
+             propertyValue += KQLatin1Char(')');;
+             break;
+         case DomProperty::ULongLong:
+-            propertyValue = KQLatin1String("Q_UINT64_C(");
++            propertyValue = KQLatin1String("KQ_UINT64_C(");
+             propertyValue += KQString::number(p->elementULongLong());
+             propertyValue += KQLatin1Char(')');
+             break;
+@@ -1482,13 +1482,13 @@
+             break;
+         case DomProperty::Char: {
+             const DomChar *c = p->elementChar();
+-            propertyValue = KQString::fromLatin1("QChar(%1)")
++            propertyValue = KQString::fromLatin1("KQChar(%1)")
+                             .arg(c->elementUnicode());
+             break;
+         }
+         case DomProperty::Date: {
+             const DomDate *d = p->elementDate();
+-            propertyValue = KQString::fromLatin1("QDate(%1, %2, %3)")
++            propertyValue = KQString::fromLatin1("KQDate(%1, %2, %3)")
+                             .arg(d->elementYear())
+                             .arg(d->elementMonth())
+                             .arg(d->elementDay());
+@@ -1496,7 +1496,7 @@
+         }
+         case DomProperty::Time: {
+             const DomTime *t = p->elementTime();
+-            propertyValue = KQString::fromLatin1("QTime(%1, %2, %3)")
++            propertyValue = KQString::fromLatin1("KQTime(%1, %2, %3)")
+                             .arg(t->elementHour())
+                             .arg(t->elementMinute())
+                             .arg(t->elementSecond());
+@@ -1504,7 +1504,7 @@
+         }
+         case DomProperty::DateTime: {
+             const DomDateTime *dt = p->elementDateTime();
+-            propertyValue = KQString::fromLatin1("QDateTime(QDate(%1, %2, %3), QTime(%4, %5, %6))")
++            propertyValue = KQString::fromLatin1("KQDateTime(KQDate(%1, %2, %3), KQTime(%4, %5, %6))")
+                             .arg(dt->elementYear())
+                             .arg(dt->elementMonth())
+                             .arg(dt->elementDay())
+@@ -1514,11 +1514,11 @@
+             break;
+         }
+         case DomProperty::StringList:
+-            propertyValue = KQLatin1String("QStringList()");
++            propertyValue = KQLatin1String("KQStringList()");
+             if (p->elementStringList()->elementString().size()) {
+                 const KQStringList lst = p->elementStringList()->elementString();
+                 for (int i=0; i<lst.size(); ++i) {
+-                    propertyValue += KQLatin1String(" << QString::fromUtf8(");
++                    propertyValue += KQLatin1String(" << KQString::fromUtf8(");
+                     propertyValue += fixString(lst.at(i), m_dindent);
+                     propertyValue += KQLatin1Char(')');
+                 }
+@@ -1527,7 +1527,7 @@
+ 
+         case DomProperty::Url: {
+             const DomUrl* u = p->elementUrl();
+-            propertyValue = KQString::fromLatin1("QUrl(QString::fromUtf8(%1))")
++            propertyValue = KQString::fromLatin1("KQUrl(KQString::fromUtf8(%1))")
+                             .arg(fixString(u->elementString()->text(), m_dindent));
+             break;
+         }
+@@ -1562,7 +1562,7 @@
+ 
+             if (varName == m_mainFormVarName && &o == &m_refreshOut) {
+                 // this is the only place (currently) where we output mainForm name to the retranslateUi().
+-                // Other places output merely instances of a certain class (which cannot be main form, e.g. QListWidget).
++                // Other places output merely instances of a certain class (which cannot be main form, e.g. KQListWidget).
+                 m_mainFormUsedInRetranslateUi = true;
+             }
+         }
+@@ -1603,12 +1603,12 @@
+     m_output << m_indent << "KQSizePolicy " << spName;
+     do {
+         if (sp->hasElementHSizeType() && sp->hasElementVSizeType()) {
+-            m_output << "(static_cast<QSizePolicy::Policy>(" << sp->elementHSizeType()
+-                << "), static_cast<QSizePolicy::Policy>(" << sp->elementVSizeType() << "));\n";
++            m_output << "(static_cast<KQSizePolicy::Policy>(" << sp->elementHSizeType()
++                << "), static_cast<KQSizePolicy::Policy>(" << sp->elementVSizeType() << "));\n";
+             break;
+         }
+         if (sp->hasAttributeHSizeType() && sp->hasAttributeVSizeType()) {
+-                m_output << "(QSizePolicy::" << sp->attributeHSizeType() << ", QSizePolicy::"
++                m_output << "(KQSizePolicy::" << sp->attributeHSizeType() << ", KQSizePolicy::"
+                 << sp->attributeVSizeType() << ");\n";
+             break;
+         }
+@@ -1639,7 +1639,7 @@
+ 
+     m_output << m_indent << "KQFont " << fontName << ";\n";
+     if (f->hasElementFamily() && !f->elementFamily().isEmpty()) {
+-        m_output << m_indent << fontName << ".setFamily(QString::fromUtf8(" << fixString(f->elementFamily(), m_dindent)
++        m_output << m_indent << fontName << ".setFamily(KQString::fromUtf8(" << fixString(f->elementFamily(), m_dindent)
+             << "));\n";
+     }
+     if (f->hasElementPointSize() && f->elementPointSize() > 0) {
+@@ -1673,10 +1673,10 @@
+     }
+     if (f->hasElementAntialiasing()) {
+         m_output << m_indent << fontName << ".setStyleStrategy("
+-            << (f->elementAntialiasing() ? "QFont::PreferDefault" : "QFont::NoAntialias") << ");\n";
++            << (f->elementAntialiasing() ? "KQFont::PreferDefault" : "KQFont::NoAntialias") << ");\n";
+     }
+     if (f->hasElementStyleStrategy()) {
+-         m_output << m_indent << fontName << ".setStyleStrategy(QFont::"
++         m_output << m_indent << fontName << ".setStyleStrategy(KQFont::"
+             << f->elementStyleStrategy() << ");\n";
+     }
+     return  fontName;
+@@ -1689,21 +1689,21 @@
+                               const DomResourceIcon *i)
+ {
+     if (i->hasElementNormalOff())
+-        output << indent << iconName << ".addFile(QString::fromUtf8(" << fixString(i->elementNormalOff()->text(), indent) << "), QSize(), QIcon::Normal, QIcon::Off);\n";
++        output << indent << iconName << ".addFile(KQString::fromUtf8(" << fixString(i->elementNormalOff()->text(), indent) << "), KQSize(), KQIcon::Normal, KQIcon::Off);\n";
+     if (i->hasElementNormalOn())
+-        output << indent << iconName << ".addFile(QString::fromUtf8(" << fixString(i->elementNormalOn()->text(), indent) << "), QSize(), QIcon::Normal, QIcon::On);\n";
++        output << indent << iconName << ".addFile(KQString::fromUtf8(" << fixString(i->elementNormalOn()->text(), indent) << "), KQSize(), KQIcon::Normal, KQIcon::On);\n";
+     if (i->hasElementDisabledOff())
+-        output << indent << iconName << ".addFile(QString::fromUtf8(" << fixString(i->elementDisabledOff()->text(), indent) << "), QSize(), QIcon::Disabled, QIcon::Off);\n";
++        output << indent << iconName << ".addFile(KQString::fromUtf8(" << fixString(i->elementDisabledOff()->text(), indent) << "), KQSize(), KQIcon::Disabled, KQIcon::Off);\n";
+     if (i->hasElementDisabledOn())
+-        output << indent << iconName << ".addFile(QString::fromUtf8(" << fixString(i->elementDisabledOn()->text(), indent) << "), QSize(), QIcon::Disabled, QIcon::On);\n";
++        output << indent << iconName << ".addFile(KQString::fromUtf8(" << fixString(i->elementDisabledOn()->text(), indent) << "), KQSize(), KQIcon::Disabled, KQIcon::On);\n";
+     if (i->hasElementActiveOff())
+-        output << indent << iconName << ".addFile(QString::fromUtf8(" << fixString(i->elementActiveOff()->text(), indent) << "), QSize(), QIcon::Active, QIcon::Off);\n";
++        output << indent << iconName << ".addFile(KQString::fromUtf8(" << fixString(i->elementActiveOff()->text(), indent) << "), KQSize(), KQIcon::Active, KQIcon::Off);\n";
+     if (i->hasElementActiveOn())
+-        output << indent << iconName << ".addFile(QString::fromUtf8(" << fixString(i->elementActiveOn()->text(), indent) << "), QSize(), QIcon::Active, QIcon::On);\n";
++        output << indent << iconName << ".addFile(KQString::fromUtf8(" << fixString(i->elementActiveOn()->text(), indent) << "), KQSize(), KQIcon::Active, KQIcon::On);\n";
+     if (i->hasElementSelectedOff())
+-        output << indent << iconName << ".addFile(QString::fromUtf8(" << fixString(i->elementSelectedOff()->text(), indent) << "), QSize(), QIcon::Selected, QIcon::Off);\n";
++        output << indent << iconName << ".addFile(KQString::fromUtf8(" << fixString(i->elementSelectedOff()->text(), indent) << "), KQSize(), KQIcon::Selected, KQIcon::Off);\n";
+     if (i->hasElementSelectedOn())
+-        output << indent << iconName << ".addFile(QString::fromUtf8(" << fixString(i->elementSelectedOn()->text(), indent) << "), QSize(), QIcon::Selected, QIcon::On);\n";
++        output << indent << iconName << ".addFile(KQString::fromUtf8(" << fixString(i->elementSelectedOn()->text(), indent) << "), KQSize(), KQIcon::Selected, KQIcon::On);\n";
+ }
+ 
+ KQString WriteInitialization::writeIconProperties(const DomResourceIcon *i)
+@@ -1737,19 +1737,19 @@
+                     m_output << "KQString ";
+                     m_firstThemeIcon = false;
+                 }
+-                m_output << themeNameStringVariableC << " = QString::fromUtf8("
++                m_output << themeNameStringVariableC << " = KQString::fromUtf8("
+                          << themeIconName << ");\n";
+-                m_output << m_indent << "if (QIcon::hasThemeIcon("
++                m_output << m_indent << "if (KQIcon::hasThemeIcon("
+                          << themeNameStringVariableC
+                          << ")) {\n"
+-                         << m_dindent << iconName << " = QIcon::fromTheme(" << themeNameStringVariableC << ");\n"
++                         << m_dindent << iconName << " = KQIcon::fromTheme(" << themeNameStringVariableC << ");\n"
+                          << m_indent << "} else {\n";
+                 writeResourceIcon(m_output, iconName, m_dindent, i);
+                 m_output << m_indent << "}\n";
+             } else {
+                 // Theme, but no state pixmaps: Construct from theme directly.
+                 m_output << m_indent << "KQIcon " << iconName
+-                         << "(QIcon::fromTheme(QString::fromUtf8("
++                         << "(KQIcon::fromTheme(KQString::fromUtf8("
+                          << themeIconName << ")));\n";
+             } // Theme, but not state
+         }     // >= 4.4
+@@ -1762,12 +1762,12 @@
+ KQString WriteInitialization::domColor2QString(const DomColor *c)
+ {
+     if (c->hasAttributeAlpha())
+-        return KQString::fromLatin1("QColor(%1, %2, %3, %4)")
++        return KQString::fromLatin1("KQColor(%1, %2, %3, %4)")
+             .arg(c->elementRed())
+             .arg(c->elementGreen())
+             .arg(c->elementBlue())
+             .arg(c->attributeAlpha());
+-    return KQString::fromLatin1("QColor(%1, %2, %3)")
++    return KQString::fromLatin1("KQColor(%1, %2, %3)")
+         .arg(c->elementRed())
+         .arg(c->elementGreen())
+         .arg(c->elementBlue());
+@@ -1784,7 +1784,7 @@
+         const DomColor *color = colors.at(i);
+ 
+         m_output << m_indent << paletteName << ".setColor(" << group
+-            << ", " << "static_cast<QPalette::ColorRole>(" << KQString::number(i) << ')'
++            << ", " << "static_cast<KQPalette::ColorRole>(" << KQString::number(i) << ')'
+             << ", " << domColor2QString(color)
+             << ");\n";
+     }
+@@ -1797,7 +1797,7 @@
+         if (colorRole->hasAttributeRole()) {
+             const KQString brushName = writeBrushInitialization(colorRole->elementBrush());
+             m_output << m_indent << paletteName << ".setBrush(" << group
+-                << ", " << "QPalette::" << colorRole->attributeRole()
++                << ", " << "KQPalette::" << colorRole->attributeRole()
+                 << ", " << brushName << ");\n";
+         }
+     }
+@@ -1861,11 +1861,11 @@
+                 << ", " << gradient->attributeAngle() << ");\n";
+         }
+ 
+-        m_output << m_indent << gradientName << ".setSpread(QGradient::"
++        m_output << m_indent << gradientName << ".setSpread(KQGradient::"
+             << gradient->attributeSpread() << ");\n";
+ 
+         if (gradient->hasAttributeCoordinateMode()) {
+-            m_output << m_indent << gradientName << ".setCoordinateMode(QGradient::"
++            m_output << m_indent << gradientName << ".setCoordinateMode(KQGradient::"
+                 << gradient->attributeCoordinateMode() << ");\n";
+         }
+ 
+@@ -1884,7 +1884,7 @@
+         const DomProperty *property = brush->elementTexture();
+         const KQString iconValue = iconCall(property);
+ 
+-        m_output << m_indent << "KQBrush " << brushName << " = QBrush("
++        m_output << m_indent << "KQBrush " << brushName << " = KQBrush("
+             << iconValue << ");\n";
+     } else {
+         const DomColor *color = brush->elementColor();
+@@ -1928,7 +1928,7 @@
+             continue;
+         }
+ 
+-        m_output << m_indent << "QWidget::setTabOrder(" << lastName << ", " << name << ");\n";
++        m_output << m_indent << "KQWidget::setTabOrder(" << lastName << ", " << name << ");\n";
+ 
+         lastName = name;
+     }
+@@ -2149,7 +2149,7 @@
+     default:
+         kqWarning("%s: Warning: Unknown icon format encountered. The ui-file was generated with a too-recent version of Designer.",
+                  kqPrintable(m_option.messagePrefix()));
+-        return KQLatin1String("QIcon()");
++        return KQLatin1String("KQIcon()");
+         break;
+     }
+     return pixCall(type, s);
+@@ -2166,7 +2166,7 @@
+         if (m_option.extractImages) {
+             const KQString format = image->elementData()->attributeFormat();
+             const KQString extension = format.left(format.indexOf(KQLatin1Char('.'))).toLower();
+-            KQString rc = KQLatin1String("QPixmap(QString::fromUtf8(\":/");
++            KQString rc = KQLatin1String("KQPixmap(KQString::fromUtf8(\":/");
+             rc += m_generatedClass;
+             rc += KQLatin1String("/images/");
+             rc += text;
+@@ -2184,7 +2184,7 @@
+ 
+     KQString pixFunc = m_uic->pixmapFunction();
+     if (pixFunc.isEmpty())
+-        pixFunc = KQLatin1String("QString::fromUtf8");
++        pixFunc = KQLatin1String("KQString::fromUtf8");
+ 
+     type += KQLatin1Char('(');
+     type += pixFunc;
+@@ -2204,7 +2204,7 @@
+     const KQString textProperty = KQLatin1String("text");
+ 
+     m_refreshOut << m_indent << varName << "->clear();\n";
+-    m_refreshOut << m_indent << varName << "->insertStringList(QStringList()" << '\n';
++    m_refreshOut << m_indent << varName << "->insertStringList(KQStringList()" << '\n';
+     const int itemCount = items.size();
+     for (int i = 0; i< itemCount; ++i) {
+         const DomItem *item = items.at(i);
+@@ -2246,7 +2246,7 @@
+         KQTextStream &o = translatable ? m_refreshOut : m_output;
+         if (translatable)
+             o << m_indent << varName << "->clear();\n";
+-        o << m_indent << varName << "->insertItems(0, QStringList()" << '\n';
++        o << m_indent << varName << "->insertItems(0, KQStringList()" << '\n';
+         for (int i = 0; i < list.size(); ++i)
+             o << m_indent << " << " << list.at(i) << "\n";
+         o << m_indent << ");\n";
+@@ -2266,7 +2266,7 @@
+                 m_output << iconValue << ", ";
+ 
+             if (needsTranslation(text->elementString())) {
+-                m_output << "QString());\n";
++                m_output << "KQString());\n";
+                 m_refreshOut << m_indent << varName << "->setItemText(" << i << ", " << trCall(text->elementString()) << ");\n";
+             } else {
+                 m_output << noTrCall(text->elementString()) << ");\n";
+@@ -2301,7 +2301,7 @@
+  * Initializers are just strings containing the function call and need to be prepended
+  * the line indentation and the object they are supposed to initialize.
+  * String initializers come with a preprocessor conditional (ifdef), so the code
+- * compiles with QT_NO_xxx. A null pointer means no conditional. String initializers
++ * compiles with KQT_NO_xxx. A null pointer means no conditional. String initializers
+  * are written to the retranslateUi() function, others to setupUi().
+  */
+ 
+@@ -2589,13 +2589,13 @@
+ KQString WriteInitialization::trCall(const KQString &str, const KQString &commentHint) const
+ {
+     if (str.isEmpty())
+-        return KQLatin1String("QString()");
++        return KQLatin1String("KQString()");
+ 
+     KQString result;
+     const KQString comment = commentHint.isEmpty() ? KQString(KQLatin1Char('0')) : fixString(commentHint, m_dindent);
+ 
+     if (m_option.translateFunction.isEmpty()) {
+-        result = KQLatin1String("QApplication::translate(\"");
++        result = KQLatin1String("KQApplication::translate(\"");
+         result += m_generatedClass;
+         result += KQLatin1Char('"');
+         result += KQLatin1String(", ");
+@@ -2610,7 +2610,7 @@
+ 
+     if (m_option.translateFunction.isEmpty()) {
+         result += KQLatin1String(", ");
+-        result += KQLatin1String("QApplication::UnicodeUTF8");
++        result += KQLatin1String("KQApplication::UnicodeUTF8");
+     }
+ 
+     result += KQLatin1Char(')');
+@@ -2726,7 +2726,7 @@
+         return KQString();
+     if (str)
+         value = str->text();
+-    KQString ret = KQLatin1String("QString::fromUtf8(");
++    KQString ret = KQLatin1String("KQString::fromUtf8(");
+     ret += fixString(value, m_dindent);
+     ret += KQLatin1Char(')');
+     return ret;
+@@ -2773,7 +2773,7 @@
+     if (sender.isEmpty() || receiver.isEmpty())
+         return;
+ 
+-    m_output << m_indent << "QObject::connect("
++    m_output << m_indent << "KQObject::connect("
+         << sender
+         << ", "
+         << "SIGNAL("<<connection->elementSignal()<<')'
+@@ -2841,7 +2841,7 @@
+         }
+         m_output << ";\n";
+     }
+-    m_output << m_indent << "scriptContext.run(QString::fromUtf8("
++    m_output << m_indent << "scriptContext.run(KQString::fromUtf8("
+              << fixString(script, m_dindent) << "), "
+              << m_driver->findOrInsertWidget(node) << ", childWidgets);\n";
+ }
+--- a/src/tools/kuic/cpp/cppwritedeclaration.cpp
++++ b/src/tools/kuic/cpp/cppwritedeclaration.cpp
+@@ -5,7 +5,7 @@
+ **
+ ** This file is part of the tools applications of the Qt Toolkit.
+ **
+-** $QT_BEGIN_LICENSE:LGPL$
++** $KQT_BEGIN_LICENSE:LGPL$
+ ** Commercial License Usage
+ ** Licensees holding valid commercial Qt licenses may use this file in
+ ** accordance with the commercial license agreement provided with the
+@@ -35,7 +35,7 @@
+ ** ensure the GNU General Public License version 3.0 requirements will be
+ ** met: http://www.gnu.org/copyleft/gpl.html.
+ **
+-** $QT_END_LICENSE$
++** $KQT_END_LICENSE$
+ **
+ ****************************************************************************/
+ 
+@@ -85,30 +85,30 @@
+          str << indent << "class ScriptContext\n"
+              << indent << "{\n"
+              << indent << "public:\n"
+-             << indent << "    void run(const QString &script, QWidget *widget, const QWidgetList &childWidgets)\n"
++             << indent << "    void run(const KQString &script, KQWidget *widget, const KQWidgetList &childWidgets)\n"
+              << indent << "    {\n"
+-             << indent << "        QScriptValue widgetObject =  scriptEngine.newQObject(widget);\n"
+-             << indent << "        QScriptValue childWidgetArray = scriptEngine.newArray (childWidgets.size());\n"
++             << indent << "        KQScriptValue widgetObject =  scriptEngine.newQObject(widget);\n"
++             << indent << "        KQScriptValue childWidgetArray = scriptEngine.newArray (childWidgets.size());\n"
+              << indent << "        for (int i = 0; i < childWidgets.size(); i++)\n"
+              << indent << "               childWidgetArray.setProperty(i, scriptEngine.newQObject(childWidgets[i]));\n"
+-             << indent << "        QScriptContext *ctx = scriptEngine.pushContext();\n"
+-             << indent << "        ctx ->activationObject().setProperty(QLatin1String(\"widget\"), widgetObject);\n"
+-             << indent << "        ctx ->activationObject().setProperty(QLatin1String(\"childWidgets\"), childWidgetArray);\n\n"
++             << indent << "        KQScriptContext *ctx = scriptEngine.pushContext();\n"
++             << indent << "        ctx ->activationObject().setProperty(KQLatin1String(\"widget\"), widgetObject);\n"
++             << indent << "        ctx ->activationObject().setProperty(KQLatin1String(\"childWidgets\"), childWidgetArray);\n\n"
+              << indent << "        scriptEngine.evaluate(script);\n"
+              << indent << "        if (scriptEngine.hasUncaughtException ()) {\n"
+-             << indent << "            qWarning() << \"An exception occurred at line \" << scriptEngine.uncaughtExceptionLineNumber()\n"
++             << indent << "            kqWarning() << \"An exception occurred at line \" << scriptEngine.uncaughtExceptionLineNumber()\n"
+              << indent << "                       << \" of the script for \" << widget->objectName() << \": \" << engineError() << '\\n'\n"
+              << indent << "                       << script;\n"
+              << indent << "        }\n\n"
+              << indent << "        scriptEngine.popContext();\n"
+              << indent << "    }\n\n"
+              << indent << "private:\n"
+-             << indent << "    QString engineError()\n"
++             << indent << "    KQString engineError()\n"
+              << indent << "    {\n"
+-             << indent << "        QScriptValue error = scriptEngine.evaluate(\"Error\");\n"
++             << indent << "        KQScriptValue error = scriptEngine.evaluate(\"Error\");\n"
+              << indent << "        return error.toString();\n"
+              << indent << "    }\n\n"
+-             << indent << "    QScriptEngine scriptEngine;\n"
++             << indent << "    KQScriptEngine scriptEngine;\n"
+              << indent << "};\n\n";
+     }
+ }
+@@ -151,7 +151,7 @@
+         || namespaceList[0] == KQLatin1String("qdesigner_internal");
+ 
+     if (needsMacro)
+-        m_output << "QT_BEGIN_NAMESPACE\n\n";
++        m_output << "KQT_BEGIN_NAMESPACE\n\n";
+ 
+     openNameSpaces(namespaceList, m_output);
+ 
+@@ -223,7 +223,7 @@
+     }
+ 
+     if (needsMacro)
+-        m_output << "QT_END_NAMESPACE\n\n";
++        m_output << "KQT_END_NAMESPACE\n\n";
+ }
+ 
+ void WriteDeclaration::acceptWidget(DomWidget *node)
+@@ -239,7 +239,7 @@
+ 
+ void WriteDeclaration::acceptSpacer(DomSpacer *node)
+ {
+-     m_output << m_option.indent << "QSpacerItem *" << m_driver->findOrInsertSpacer(node) << ";\n";
++     m_output << m_option.indent << "KQSpacerItem *" << m_driver->findOrInsertSpacer(node) << ";\n";
+      TreeWalker::acceptSpacer(node);
+ }
+ 
+@@ -256,21 +256,21 @@
+ 
+ void WriteDeclaration::acceptActionGroup(DomActionGroup *node)
+ {
+-    m_output << m_option.indent << "QActionGroup *" << m_driver->findOrInsertActionGroup(node) << ";\n";
++    m_output << m_option.indent << "KQActionGroup *" << m_driver->findOrInsertActionGroup(node) << ";\n";
+ 
+     TreeWalker::acceptActionGroup(node);
+ }
+ 
+ void WriteDeclaration::acceptAction(DomAction *node)
+ {
+-    m_output << m_option.indent << "QAction *" << m_driver->findOrInsertAction(node) << ";\n";
++    m_output << m_option.indent << "KQAction *" << m_driver->findOrInsertAction(node) << ";\n";
+ 
+     TreeWalker::acceptAction(node);
+ }
+ 
+ void WriteDeclaration::acceptButtonGroup(const DomButtonGroup *buttonGroup)
+ {
+-    m_output << m_option.indent << "QButtonGroup *" << m_driver->findOrInsertButtonGroup(buttonGroup) << ";\n";
++    m_output << m_option.indent << "KQButtonGroup *" << m_driver->findOrInsertButtonGroup(buttonGroup) << ";\n";
+     TreeWalker::acceptButtonGroup(buttonGroup);
+ }
+ 
+--- a/src/tools/kuic/cpp/cppwriteiconinitialization.cpp
++++ b/src/tools/kuic/cpp/cppwriteiconinitialization.cpp
+@@ -5,7 +5,7 @@
+ **
+ ** This file is part of the tools applications of the Qt Toolkit.
+ **
+-** $QT_BEGIN_LICENSE:LGPL$
++** $KQT_BEGIN_LICENSE:LGPL$
+ ** Commercial License Usage
+ ** Licensees holding valid commercial Qt licenses may use this file in
+ ** accordance with the commercial license agreement provided with the
+@@ -35,7 +35,7 @@
+ ** ensure the GNU General Public License version 3.0 requirements will be
+ ** met: http://www.gnu.org/copyleft/gpl.html.
+ **
+-** $QT_END_LICENSE$
++** $KQT_END_LICENSE$
+ **
+ ****************************************************************************/
+ 
+@@ -66,7 +66,7 @@
+ 
+     KQString className = node->elementClass() + option.postfix;
+ 
+-    output << option.indent << "static QPixmap " << iconFromDataFunction() << "(IconID id)\n"
++    output << option.indent << "static KQPixmap " << iconFromDataFunction() << "(IconID id)\n"
+            << option.indent << "{\n";
+ 
+     WriteIconData(kuic).acceptUI(node);
+@@ -75,7 +75,7 @@
+ 
+     TreeWalker::acceptUI(node);
+ 
+-    output << option.indent << option.indent << "default: return QPixmap();\n";
++    output << option.indent << option.indent << "default: return KQPixmap();\n";
+ 
+     output << option.indent << "} // switch\n"
+            << option.indent << "} // icon\n\n";
+@@ -104,9 +104,9 @@
+     output << ind << "case " << imageId << ": ";
+ 
+     if (fmt == KQLatin1String("XPM.GZ")) {
+-        output << "return " << "QPixmap((const char**)" << imageData << ");\n";
++        output << "return " << "KQPixmap((const char**)" << imageData << ");\n";
+     } else {
+-        output << " { QImage img; img.loadFromData(" << imageData << ", sizeof(" << imageData << "), " << fixString(fmt, ind) << "); return QPixmap::fromImage(img); }\n";
++        output << " { KQImage img; img.loadFromData(" << imageData << ", sizeof(" << imageData << "), " << fixString(fmt, ind) << "); return KQPixmap::fromImage(img); }\n";
+     }
+ }
+ 
+--- a/src/tools/kuic/cpp/cppwriteincludes.cpp
++++ b/src/tools/kuic/cpp/cppwriteincludes.cpp
+@@ -5,7 +5,7 @@
+ **
+ ** This file is part of the tools applications of the Qt Toolkit.
+ **
+-** $QT_BEGIN_LICENSE:LGPL$
++** $KQT_BEGIN_LICENSE:LGPL$
+ ** Commercial License Usage
+ ** Licensees holding valid commercial Qt licenses may use this file in
+ ** accordance with the commercial license agreement provided with the
+@@ -35,7 +35,7 @@
+ ** ensure the GNU General Public License version 3.0 requirements will be
+ ** met: http://www.gnu.org/copyleft/gpl.html.
+ **
+-** $QT_END_LICENSE$
++** $KQT_END_LICENSE$
+ **
+ ****************************************************************************/
+ 
+@@ -70,7 +70,7 @@
+ #undef KQT_CLASS_LIB
+ };
+ 
+-// Format a module header as 'QtCore/QObject'
++// Format a module header as 'QtCore/KQObject'
+ static inline KQString moduleHeader(const KQString &module, const KQString &header)
+ {
+     KQString rc = module;
+@@ -84,7 +84,7 @@
+ WriteIncludes::WriteIncludes(Uic *kuic)
+     : m_uic(kuic), m_output(kuic->output()), m_scriptsActivated(false), m_laidOut(false)
+ {
+-    // When possible (no namespace) use the "QtModule/QClass" convention
++    // When possible (no namespace) use the "QtModule/KQClass" convention
+     // and create a re-mapping of the old header "qclass.h" to it. Do not do this
+     // for the "Phonon::Someclass" classes, however.
+     const KQString namespaceDelimiter = KQLatin1String("::");
+@@ -239,7 +239,7 @@
+     m_knownClasses.insert(className);
+ 
+     if (!m_laidOut && m_uic->customWidgetsInfo()->extends(className, KQLatin1String("KQToolBox")))
+-        add(KQLatin1String("KQLayout")); // spacing property of QToolBox)
++        add(KQLatin1String("KQLayout")); // spacing property of KQToolBox)
+ 
+     if (className == KQLatin1String("Line")) { // ### hmm, deprecate me!
+         add(KQLatin1String("KQFrame"));
+@@ -315,7 +315,7 @@
+     const KQChar openingQuote = global ? KQLatin1Char('<') : KQLatin1Char('"');
+     const KQChar closingQuote = global ? KQLatin1Char('>') : KQLatin1Char('"');
+ 
+-    // Check for the old headers 'qslider.h' and replace by 'QtGui/QSlider'
++    // Check for the old headers 'qslider.h' and replace by 'QtGui/KQSlider'
+     const OrderedSet::const_iterator cend = headers.constEnd();
+     for (OrderedSet::const_iterator sit = headers.constBegin(); sit != cend; ++sit) {
+         const StringMap::const_iterator hit = m_oldHeaderToNewHeader.constFind(sit.key());
+--- a/src/tools/kuic/cpp/cppwriteicondata.cpp
++++ b/src/tools/kuic/cpp/cppwriteicondata.cpp
+@@ -5,7 +5,7 @@
+ **
+ ** This file is part of the tools applications of the Qt Toolkit.
+ **
+-** $QT_BEGIN_LICENSE:LGPL$
++** $KQT_BEGIN_LICENSE:LGPL$
+ ** Commercial License Usage
+ ** Licensees holding valid commercial Qt licenses may use this file in
+ ** accordance with the commercial license agreement provided with the
+@@ -35,7 +35,7 @@
+ ** ensure the GNU General Public License version 3.0 requirements will be
+ ** met: http://www.gnu.org/copyleft/gpl.html.
+ **
+-** $QT_END_LICENSE$
++** $KQT_END_LICENSE$
+ **
+ ****************************************************************************/
+ 
+@@ -80,7 +80,7 @@
+     const int lengthOffset = 4;
+     KQByteArray ba(lengthOffset, ' ');
+ 
+-    // qUncompress() expects the first 4 bytes to be the expected length of the
++    // kqUncompress() expects the first 4 bytes to be the expected length of the
+     // uncompressed data
+     ba[0] = (length & 0xff000000) >> 24;
+     ba[1] = (length & 0x00ff0000) >> 16;
+--- a/src/tools/kuic/driver.cpp
++++ b/src/tools/kuic/driver.cpp
+@@ -5,7 +5,7 @@
+ **
+ ** This file is part of the tools applications of the Qt Toolkit.
+ **
+-** $QT_BEGIN_LICENSE:LGPL$
++** $KQT_BEGIN_LICENSE:LGPL$
+ ** Commercial License Usage
+ ** Licensees holding valid commercial Qt licenses may use this file in
+ ** accordance with the commercial license agreement provided with the
+@@ -35,7 +35,7 @@
+ ** ensure the GNU General Public License version 3.0 requirements will be
+ ** met: http://www.gnu.org/copyleft/gpl.html.
+ **
+-** $QT_END_LICENSE$
++** $KQT_END_LICENSE$
+ **
+ ****************************************************************************/
+ 
+@@ -302,7 +302,7 @@
+     } else {
+ #ifdef KQ_WS_WIN
+         // As one might also redirect the output to a file on win, 
+-        // we should not create the textstream with QFile::Text flag.
++        // we should not create the textstream with KQFile::Text flag.
+         // The redirected file is opened in TextMode and this will
+         // result in broken line endings as writing will replace \n again.
+         m_output = new KQTextStream(stdout, KQIODevice::WriteOnly);
+--- a/src/tools/kuic/kuic.cpp
++++ b/src/tools/kuic/kuic.cpp
+@@ -5,7 +5,7 @@
+ **
+ ** This file is part of the tools applications of the Qt Toolkit.
+ **
+-** $QT_BEGIN_LICENSE:LGPL$
++** $KQT_BEGIN_LICENSE:LGPL$
+ ** Commercial License Usage
+ ** Licensees holding valid commercial Qt licenses may use this file in
+ ** accordance with the commercial license agreement provided with the
+@@ -35,7 +35,7 @@
+ ** ensure the GNU General Public License version 3.0 requirements will be
+ ** met: http://www.gnu.org/copyleft/gpl.html.
+ **
+-** $QT_END_LICENSE$
++** $KQT_END_LICENSE$
+ **
+ ****************************************************************************/
+ 
+@@ -266,7 +266,7 @@
+     }
+ 
+     pixFunction = ui->elementPixmapFunction();
+-    if (pixFunction == KQLatin1String("QPixmap::fromMimeSource"))
++    if (pixFunction == KQLatin1String("KQPixmap::fromMimeSource"))
+         pixFunction = KQLatin1String("kqPixmapFromMimeSource");
+ 
+     externalPix = ui->elementImages() == 0;
+@@ -298,7 +298,7 @@
+         writeCopyrightHeader(ui);
+ 
+     pixFunction = ui->elementPixmapFunction();
+-    if (pixFunction == KQLatin1String("QPixmap::fromMimeSource"))
++    if (pixFunction == KQLatin1String("KQPixmap::fromMimeSource"))
+         pixFunction = KQLatin1String("kqPixmapFromMimeSource");
+ 
+     externalPix = ui->elementImages() == 0;
+--- a/src/tools/krcc/krcc.cpp
++++ b/src/tools/krcc/krcc.cpp
+@@ -5,7 +5,7 @@
+ **
+ ** This file is part of the tools applications of the Qt Toolkit.
+ **
+-** $QT_BEGIN_LICENSE:LGPL$
++** $KQT_BEGIN_LICENSE:LGPL$
+ ** Commercial License Usage
+ ** Licensees holding valid commercial Qt licenses may use this file in
+ ** accordance with the commercial license agreement provided with the
+@@ -35,7 +35,7 @@
+ ** ensure the GNU General Public License version 3.0 requirements will be
+ ** met: http://www.gnu.org/copyleft/gpl.html.
+ **
+-** $QT_END_LICENSE$
++** $KQT_END_LICENSE$
+ **
+ ****************************************************************************/
+ 
+@@ -238,7 +238,7 @@
+             m_flags |= Compressed;
+         }
+     }
+-#endif // QT_NO_COMPRESS
++#endif // KQT_NO_COMPRESS
+ 
+     // some info
+     if (text) {
+@@ -505,7 +505,7 @@
+         const KQString msg = KQString::fromUtf8("RCC: Warning: No resources in '%1'.\n").arg(fname);
+         m_errorDevice->write(msg.toUtf8());
+         if (!ignoreErrors && m_format == Binary) {
+-            // create dummy entry, otherwise loading qith QResource will crash
++            // create dummy entry, otherwise loading qith KQResource will crash
+             m_root = new RCCFileInfo(KQString(), KQFileInfo(),
+                     KQLocale::C, KQLocale::AnyCountry, RCCFileInfo::Directory);
+         }
+@@ -879,7 +879,7 @@
+ void RCCResourceLibrary::writeMangleNamespaceFunction(const KQByteArray &name)
+ {
+     if (m_useNameSpace) {
+-        writeString("QT_MANGLE_NAMESPACE(");
++        writeString("KQT_MANGLE_NAMESPACE(");
+         writeByteArray(name);
+         writeChar(')');
+     } else {
+@@ -890,7 +890,7 @@
+ void RCCResourceLibrary::writeAddNamespaceFunction(const KQByteArray &name)
+ {
+     if (m_useNameSpace) {
+-        writeString("QT_PREPEND_NAMESPACE(");
++        writeString("KQT_PREPEND_NAMESPACE(");
+         writeByteArray(name);
+         writeChar(')');
+     } else {
+@@ -910,17 +910,17 @@
+ 
+         //init
+         if (m_useNameSpace)
+-            writeString("QT_BEGIN_NAMESPACE\n\n");
++            writeString("KQT_BEGIN_NAMESPACE\n\n");
+         if (m_root) {
+-            writeString("extern Q_CORE_EXPORT bool qRegisterResourceData\n    "
++            writeString("extern KQ_CORE_EXPORT bool kqRegisterResourceData\n    "
+                 "(int, const unsigned char *, "
+                 "const unsigned char *, const unsigned char *);\n\n");
+-            writeString("extern Q_CORE_EXPORT bool qUnregisterResourceData\n    "
++            writeString("extern KQ_CORE_EXPORT bool kqUnregisterResourceData\n    "
+                 "(int, const unsigned char *, "
+                 "const unsigned char *, const unsigned char *);\n\n");
+         }
+         if (m_useNameSpace)
+-            writeString("QT_END_NAMESPACE\n\n\n");
++            writeString("KQT_END_NAMESPACE\n\n\n");
+         KQString initResources = KQLatin1String("kqInitResources");
+         initResources += initName;
+         writeString("int ");
+@@ -935,7 +935,7 @@
+         }
+         writeString("    return 1;\n");
+         writeString("}\n\n");
+-        writeString("Q_CONSTRUCTOR_FUNCTION(");
++        writeString("KQ_CONSTRUCTOR_FUNCTION(");
+         writeMangleNamespaceFunction(initResources.toLatin1());
+         writeString(")\n\n");
+ 
+@@ -953,7 +953,7 @@
+         }
+         writeString("    return 1;\n");
+         writeString("}\n\n");
+-        writeString("Q_DESTRUCTOR_FUNCTION(");
++        writeString("KQ_DESTRUCTOR_FUNCTION(");
+         writeMangleNamespaceFunction(cleanResources.toLatin1());
+         writeString(")\n\n");
+     } else if (m_format == Binary) {

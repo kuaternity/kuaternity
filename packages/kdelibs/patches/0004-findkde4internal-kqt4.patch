@@ -1,0 +1,43 @@
+--- a/cmake/modules/FindKDE4Internal.cmake
++++ b/cmake/modules/FindKDE4Internal.cmake
+@@ -385,7 +385,8 @@
+ # Tell FindQt4.cmake to point the KQT_QTFOO_LIBRARY targets at the imported targets
+ # for the KQt libraries, so we get full handling of release and debug versions of the
+ # KQt libs and are flexible regarding the install location of KQt under Windows:
+-set(KQT_USE_IMPORTED_TARGETS TRUE)
++# Kuaternity's minimal FindKQt4 does not create imported targets.
++set(KQT_USE_IMPORTED_TARGETS FALSE)
+ 
+ #this line includes FindQt4.cmake, which searches the KQt library and headers
+ # TODO: we should check here that all necessary modules of KQt have been found, e.g. KQtDBus
+@@ -568,18 +569,28 @@
+ 
+    # get the build CONFIGURATIONS which were exported in this file, and use just the first
+    # of them to get the location of the installed executables
++   if(TARGET ${KDE4_TARGET_PREFIX}kconfig_compiler)
+    get_target_property(_importedConfigurations  ${KDE4_TARGET_PREFIX}kconfig_compiler IMPORTED_CONFIGURATIONS )
+    list(GET _importedConfigurations 0 _firstConfig)
+ 
+    if(NOT WINCE)
+    get_target_property(KDE4_KCFGC_EXECUTABLE             ${KDE4_TARGET_PREFIX}kconfig_compiler    LOCATION_${_firstConfig})
+-   get_target_property(KDE4_MEINPROC_EXECUTABLE          ${KDE4_TARGET_PREFIX}meinproc4           LOCATION_${_firstConfig})
+    else(NOT WINCE)
+     set(KDE4_KCFGC_EXECUTABLE             ${HOST_BINDIR}/${CMAKE_CFG_INTDIR}/kconfig_compiler )
+-    set(KDE4_MEINPROC_EXECUTABLE          ${HOST_BINDIR}/${CMAKE_CFG_INTDIR}/meinproc4 )
+    endif(NOT WINCE)
++   endif(TARGET ${KDE4_TARGET_PREFIX}kconfig_compiler)
++
++   if(TARGET ${KDE4_TARGET_PREFIX}meinproc4 AND NOT WINCE)
++   get_target_property(KDE4_MEINPROC_EXECUTABLE          ${KDE4_TARGET_PREFIX}meinproc4           LOCATION_${_firstConfig})
++   endif(TARGET ${KDE4_TARGET_PREFIX}meinproc4 AND NOT WINCE)
++
++   if(TARGET ${KDE4_TARGET_PREFIX}kauth-policy-gen)
+    get_target_property(KDE4_KAUTH_POLICY_GEN_EXECUTABLE  ${KDE4_TARGET_PREFIX}kauth-policy-gen    LOCATION_${_firstConfig})
++   endif(TARGET ${KDE4_TARGET_PREFIX}kauth-policy-gen)
++
++   if(TARGET ${KDE4_TARGET_PREFIX}makekdewidgets)
+    get_target_property(KDE4_MAKEKDEWIDGETS_EXECUTABLE    ${KDE4_TARGET_PREFIX}makekdewidgets      LOCATION_${_firstConfig})
++   endif(TARGET ${KDE4_TARGET_PREFIX}makekdewidgets)
+ 
+    # allow searching cmake modules in all given kde install locations (KDEDIRS based)
+    execute_process(COMMAND "${KDE4_KDECONFIG_EXECUTABLE}" --path data OUTPUT_VARIABLE _data_DIR ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)

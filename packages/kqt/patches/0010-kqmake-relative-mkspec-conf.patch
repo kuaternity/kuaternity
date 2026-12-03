@@ -1,0 +1,14 @@
+--- a/kqmake/project.cpp
++++ b/kqmake/project.cpp
+@@ -1342,9 +1342,9 @@
+             }
+ 
+             if(KQDir::isRelativePath(qmakespec)) {
+-                if (KQFile::exists(Option::output_dir+"/"+qmakespec+"/qmake.conf")) {
++                if (KQFile::exists(Option::output_dir+"/"+qmakespec+"/kqmake.conf")) {
+                     qmakespec = Option::mkfile::qmakespec = KQFileInfo(Option::output_dir+"/"+qmakespec).absoluteFilePath();
+-                } else if (KQFile::exists(qmakespec+"/qmake.conf")) {
++                } else if (KQFile::exists(qmakespec+"/kqmake.conf")) {
+                     Option::mkfile::qmakespec = KQFileInfo(Option::mkfile::qmakespec).absoluteFilePath();
+                 } else {
+                     bool found_mkspec = false;

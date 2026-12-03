@@ -1,0 +1,11 @@
+--- a/cmake/modules/FindQNtrack.cmake
++++ b/cmake/modules/FindQNtrack.cmake
+@@ -27,7 +27,7 @@
+     IF (PKG_CONFIG_FOUND)
+       # use pkg-config to get the directories and then use these values
+       # in the FIND_PATH() and FIND_LIBRARY() calls
+-      pkg_check_modules(_QNTRACK_PC KQUIET libntrack-qt4 )
++      pkg_check_modules(_QNTRACK_PC QUIET libntrack-qt4 )
+     ENDIF (PKG_CONFIG_FOUND)
+   ENDIF (NOT WIN32)
+ 

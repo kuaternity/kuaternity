@@ -1,0 +1,51 @@
+--- a/kqmake/project.cpp
++++ b/kqmake/project.cpp
+@@ -1295,7 +1295,7 @@
+             KQString kqmakecache = Option::mkfile::cachefile;
+             if(kqmakecache.isEmpty())  { //find it as it has not been specified
+                 KQString dir = KQDir::toNativeSeparators(Option::output_dir);
+-                while(!KQFile::exists((kqmakecache = dir + KQDir::separator() + ".qmake.cache"))) {
++                while(!KQFile::exists((kqmakecache = dir + KQDir::separator() + ".kqmake.cache"))) {
+                     dir = dir.left(dir.lastIndexOf(KQDir::separator()));
+                     if(dir.isEmpty() || dir.indexOf(KQDir::separator()) == -1) {
+                         kqmakecache = "";
+@@ -1367,7 +1367,7 @@
+             // parse qmake configuration
+             while(qmakespec.endsWith(KQString(KQChar(KQDir::separator()))))
+                 qmakespec.truncate(qmakespec.length()-1);
+-            KQString spec = qmakespec + KQDir::separator() + "qmake.conf";
++            KQString spec = qmakespec + KQDir::separator() + "kqmake.conf";
+             debug_msg(1, "QMAKESPEC conf: reading %s", spec.toLatin1().constData());
+             if(!read(spec, base_vars)) {
+                 fprintf(stderr, "Failure to read QMAKESPEC conf file %s.\n", spec.toLatin1().constData());
+@@ -3136,7 +3136,7 @@
+             place[var] = KQStringList(Option::fixPathToTargetOS(
+                 !Option::kqmakeabslocation.isEmpty()
+                     ? Option::kqmakeabslocation
+-                    : KQLibraryInfo::location(KQLibraryInfo::BinariesPath) + "/qmake",
++                    : KQLibraryInfo::location(KQLibraryInfo::BinariesPath) + "/kqmake",
+                 false));
+     } else if (var == KQLatin1String("EPOCROOT")) {
+         if (place[var].isEmpty())
+--- a/kqmake/generators/makefile.cpp
++++ b/kqmake/generators/makefile.cpp
+@@ -754,7 +754,7 @@
+             if(!project->isEmpty("KQMAKE_INTERNAL_CACHE_FILE")) {
+                 cache_file = KQDir::fromNativeSeparators(project->first("KQMAKE_INTERNAL_CACHE_FILE"));
+             } else {
+-                cache_file = ".qmake.internal.cache";
++                cache_file = ".kqmake.internal.cache";
+                 if(project->isActiveConfig("build_pass"))
+                     cache_file += ".BUILD." + project->first("BUILD_PASS");
+             }
+@@ -2735,8 +2735,8 @@
+             if(Option::mkfile::do_cache)
+                 t <<  escapeDependencyPath(fileFixify(Option::mkfile::cachefile)) << " ";
+             if(!specdir().isEmpty()) {
+-                if(exists(Option::fixPathToLocalOS(specdir()+KQDir::separator()+"qmake.conf")))
+-                    t << escapeDependencyPath(specdir() + Option::dir_sep + "qmake.conf") << " ";
++                if(exists(Option::fixPathToLocalOS(specdir()+KQDir::separator()+"kqmake.conf")))
++                    t << escapeDependencyPath(specdir() + Option::dir_sep + "kqmake.conf") << " ";
+             }
+             const KQStringList &included = project->values("KQMAKE_INTERNAL_INCLUDED_FILES");
+             t << escapeDependencyPaths(included).join(" \\\n\t\t") << "\n\t"

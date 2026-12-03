@@ -1,0 +1,20 @@
+--- a/tools/qdbus/qdbusxml2cpp/qdbusxml2cpp.cpp
++++ b/tools/qdbus/qdbusxml2cpp/qdbusxml2cpp.cpp
+@@ -697,7 +697,7 @@
+ 
+             if (isNoReply)
+                 hs << "        callWithArgumentList(KQDBus::NoBlock, "
+-                   <<  "QLatin1String(\"" << method.name << "\"), argumentList);" << endl;
++                   <<  "KQLatin1String(\"" << method.name << "\"), argumentList);" << endl;
+             else
+                 hs << "        return asyncCallWithArgumentList(KQLatin1String(\""
+                    << method.name << "\"), argumentList);" << endl;
+@@ -729,7 +729,7 @@
+                 }
+ 
+                 hs << "        KQDBusMessage reply = callWithArgumentList(KQDBus::Block, "
+-                   <<  "QLatin1String(\"" << method.name << "\"), argumentList);" << endl;
++                   <<  "KQLatin1String(\"" << method.name << "\"), argumentList);" << endl;
+ 
+                 argPos++;
+                 hs << "        if (reply.type() == KQDBusMessage::ReplyMessage && reply.arguments().count() == "

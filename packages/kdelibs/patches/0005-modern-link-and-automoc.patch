@@ -1,0 +1,84 @@
+--- a/cmake/modules/KDE4Macros.cmake
++++ b/cmake/modules/KDE4Macros.cmake
+@@ -705,7 +705,9 @@
+    endif (KDE4_ENABLE_FINAL)
+ 
+    if (NOT CMAKE_AUTOMOC)
+-      _automoc4_kde4_post_target_handling(${_target_NAME})
++      if(TARGET ${_target_NAME}_automoc)
++        _automoc4_kde4_post_target_handling(${_target_NAME})
++      endif()
+    endif()
+ 
+    if (NOT _with_pre)
+@@ -846,7 +848,9 @@
+       endif (KDE4_ENABLE_FINAL)
+ 
+       if (NOT CMAKE_AUTOMOC)
+-        _automoc4_kde4_post_target_handling(kdeinit_${_target_NAME})
++        if(TARGET kdeinit_${_target_NAME}_automoc)
++          _automoc4_kde4_post_target_handling(kdeinit_${_target_NAME})
++        endif()
+       endif()
+ 
+       set_target_properties(kdeinit_${_target_NAME} PROPERTIES OUTPUT_NAME kdeinit4_${_target_NAME})
+@@ -1039,7 +1043,9 @@
+    ENDIF(KDE4_ENABLE_UAC_MANIFEST)
+ 
+    if (NOT CMAKE_AUTOMOC)
+-      _automoc4_kde4_post_target_handling(${_target_NAME})
++      if(TARGET ${_target_NAME}_automoc)
++        _automoc4_kde4_post_target_handling(${_target_NAME})
++      endif()
+    endif()
+ 
+    if (_test)
+@@ -1087,7 +1093,9 @@
+    endif (KDE4_ENABLE_FINAL)
+ 
+    if (NOT CMAKE_AUTOMOC)
+-      _automoc4_kde4_post_target_handling(${_target_NAME})
++      if(TARGET ${_target_NAME}_automoc)
++        _automoc4_kde4_post_target_handling(${_target_NAME})
++      endif()
+    endif()
+ 
+    # for shared libraries a -DMAKE_target_LIB is required
+@@ -1103,7 +1111,7 @@
+    # This reduces inter-package dependencies and makes it easier to remove
+    # dependencies of shared libraries without breaking binary compatibility.
+    if(NOT "${_add_lib_param}" STREQUAL "STATIC")
+-      set_target_properties(${_target_NAME} PROPERTIES LINK_INTERFACE_LIBRARIES "" )
++      set_target_properties(${_target_NAME} PROPERTIES INTERFACE_LINK_LIBRARIES "" )
+       set_target_properties(${_target_NAME} PROPERTIES INTERFACE_LINK_LIBRARIES "" )
+    endif(NOT "${_add_lib_param}" STREQUAL "STATIC")
+ 
+--- a/kdeui/tests/proxymodeltestsuite/CMakeLists.txt
++++ b/kdeui/tests/proxymodeltestsuite/CMakeLists.txt
+@@ -9,7 +9,7 @@
+ 
+   find_package(KQt4 REQUIRED)
+   find_package(Automoc4 REQUIRED)
+-  cmake_minimum_required(VERSION 2.6.3)
++  cmake_minimum_required(VERSION 3.10)
+ endif()
+ 
+ include_directories(
+@@ -42,7 +42,7 @@
+ if(proxymodeltestsuite_standalone)
+   set(GRANTLEE_FIND_ARG REQUIRED)
+ else ()
+-  set(GRANTLEE_FIND_ARG KQUIET)
++  set(GRANTLEE_FIND_ARG QUIET)
+ endif()
+ 
+ # Grantlee is used for generating compilable code by the ModelEventLogger.
+@@ -85,7 +85,7 @@
+    ${Grantlee_CORE_LIBRARIES}
+ )
+ set_target_properties(proxymodeltestsuite PROPERTIES
+-    LINK_INTERFACE_LIBRARIES ""
++    INTERFACE_LINK_LIBRARIES ""
+     INTERFACE_LINK_LIBRARIES ""
+     DEFINE_SYMBOL MAKE_PROXYMODELTESTSUITE_LIB)
+ 

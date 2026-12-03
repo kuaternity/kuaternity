@@ -1,0 +1,14 @@
+--- a/src/corelib/io/qbuffer.cpp
++++ b/src/corelib/io/qbuffer.cpp
+@@ -477,11 +477,11 @@ void KQBuffer::disconnectNotify(const char *signal)
+     if (!signal || strcmp(signal + 1, "readyRead()") == 0 || strcmp(signal + 1, "bytesWritten(qint64)") == 0)
+         d_func()->signalConnectionCount--;
+ }
+ #endif
+ 
+ KQT_END_NAMESPACE
+ 
+ #ifndef KQT_NO_QOBJECT
+-# include "moc_qbuffer.cpp"
++# include "kmoc_qbuffer.cpp"
+ #endif

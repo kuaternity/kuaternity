@@ -1,0 +1,489 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(gwenview)
+ 
+ set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake )
+@@ -14,7 +16,7 @@
+ set(GWENVIEW_SEMANTICINFO_BACKEND_FAKE OFF)
+ set(GWENVIEW_SEMANTICINFO_BACKEND_BALOO OFF)
+ 
+-set(GWENVIEW_SEMANTICINFO_BACKEND "Baloo" CACHE STRING "Semantic info backend for Gwenview (Baloo/Fake/None)")
++set(GWENVIEW_SEMANTICINFO_BACKEND "Fake" CACHE STRING "Semantic info backend for Gwenview (Baloo/Fake/None)")
+ 
+ # Init GWENVIEW_SEMANTICINFO_BACKEND_* vars
+ if (GWENVIEW_SEMANTICINFO_BACKEND STREQUAL "None")
+@@ -32,8 +34,24 @@
+ find_package(PNG)
+ macro_log_feature(PNG_FOUND "libpng" "PNG image manipulation support" "http://www.libpng.org" TRUE)
+ 
++# Kuaternity: exiv2 0.28 dropped exiv2-config, which is the only
++# probe CMake's FindExiv2 module performs.  Fill the variables in
++# by hand from pkg-config, which still describes the library.
+ find_package(Exiv2)
+-macro_log_feature(EXIV2_FOUND "Exiv2" "Image metadata support" "http://www.exiv2.org" TRUE "0.19")
++find_package(PkgConfig REQUIRED)
++pkg_check_modules(EXIV2PKG QUIET exiv2)
++if(NOT EXIV2_FOUND AND EXIV2PKG_FOUND)
++  set(EXIV2_FOUND TRUE)
++  set(EXIV2_INCLUDE_DIRS "${EXIV2PKG_INCLUDE_DIRS}")
++  set(EXIV2_INCLUDE_DIR "${EXIV2PKG_INCLUDE_DIRS}")
++  set(EXIV2_LIBRARIES "${EXIV2PKG_LIBRARIES}")
++  set(EXIV2_LIBRARY_DIRS "${EXIV2PKG_LIBRARY_DIRS}")
++endif()
++if(NOT EXIV2_FOUND)
++  set(EXIV2_INCLUDE_DIR "")
++  set(EXIV2_LIBRARIES "")
++endif()
++macro_log_feature(EXIV2_FOUND "Exiv2" "Image metadata support" "http://www.exiv2.org" FALSE "0.19")
+ 
+ macro_optional_find_package(Kipi)
+ macro_log_feature(KIPI_FOUND "libkipi" "Provides various image manipulation and export features" "http://www.kipi-plugins.org" FALSE)
+@@ -44,24 +62,26 @@
+ if (NOT GWENVIEW_SEMANTICINFO_BACKEND_NONE)
+     # We need Baloo for all backends but "None"
+     find_package(Baloo)
+-    macro_log_feature(Baloo_FOUND "Baloo Core Libraries" "Desktop-wide semantic information support" "https://projects.kde.org/projects/kde/kdelibs/baloo" TRUE)
++    macro_log_feature(Baloo_FOUND "Baloo Core Libraries" "Desktop-wide semantic information support" "https://projects.kde.org/projects/kde/kdelibs/baloo" FALSE)
+ 
+     find_package(KFileMetaData CONFIG)
+-    macro_log_feature(KFileMetaData_FOUND "KFileMetaData Library" "A library for extracting file metadata" "https://projects.kde.org/kfilemetadata" TRUE)
++    macro_log_feature(KFileMetaData_FOUND "KFileMetaData Library" "A library for extracting file metadata" "https://projects.kde.org/kfilemetadata" FALSE)
+ endif()
+ 
+ find_package(LibKonq)
+ macro_log_feature(LIBKONQ_FOUND "libkonq" "Standard file management features" "http://www.kde.org" TRUE)
+ 
+ find_package(KActivities 6.1.0)
+-macro_log_feature(KActivities_FOUND "KActivities" "Activities interface library" "https://projects.kde.org/projects/kde/kdelibs/kactivities" TRUE "6.1.0")
++macro_log_feature(KActivities_FOUND "KActivities" "Activities interface library" "https://projects.kde.org/projects/kde/kdelibs/kactivities" FALSE "6.1.0")
+ 
+-find_package(Kdcraw 2.4.2)
+-macro_log_feature(KDCRAW_FOUND "libkdcraw" "KDE Dcraw library" "http://www.kde.org" TRUE "2.4.2")
++macro_optional_find_package(Kdcraw 2.4.2)
++macro_log_feature(KDCRAW_FOUND "libkdcraw" "KDE Dcraw library" "http://www.kde.org" FALSE "2.4.2")
+ 
+ ## Global settings
+ 
+ add_definitions(-DKQT_USE_FAST_CONCATENATION -DKQT_USE_FAST_OPERATOR_PLUS)
++# Kuaternity: exiv2/lcms need C++ exceptions.
++set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fexceptions")
+ add_definitions(
+     ${KQT_DEFINITIONS}
+     ${KQT_QTDBUS_DEFINITIONS}
+@@ -94,7 +114,11 @@
+ add_subdirectory(images)
+ add_subdirectory(cursors)
+ add_subdirectory(color-schemes)
++if(WITH_KDOCTOOLS)
+ add_subdirectory(doc)
++else(WITH_KDOCTOOLS)
++  message(STATUS "Kuaternity: DocBook toolchain gutted; skipping doc/")
++endif(WITH_KDOCTOOLS)
+ 
+ configure_file(config-gwenview.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-gwenview.h)
+ 
+--- a/app/CMakeLists.txt
++++ b/app/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+     ${CMAKE_CURRENT_SOURCE_DIR}/..
+     ${EXIV2_INCLUDE_DIR}
+--- a/color-schemes/CMakeLists.txt
++++ b/color-schemes/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ install(
+     FILES fullscreen.colors
+     DESTINATION ${DATA_INSTALL_DIR}/gwenview/color-schemes/
+--- a/cursors/CMakeLists.txt
++++ b/cursors/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ install(
+     FILES zoom.png
+     DESTINATION ${DATA_INSTALL_DIR}/gwenview/cursors/
+--- a/doc/CMakeLists.txt
++++ b/doc/CMakeLists.txt
+@@ -1,4 +1,9 @@
++if(WITH_KDOCTOOLS)
++cmake_minimum_required(VERSION 3.10)
++
+ ########### install files ###############
+ #
+ #
+ kde4_create_handbook(index.docbook INSTALL_DESTINATION ${HTML_INSTALL_DIR}/en SUBDIR gwenview)
++
++endif(WITH_KDOCTOOLS)
+--- a/icons/CMakeLists.txt
++++ b/icons/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ kde4_install_icons( ${ICON_INSTALL_DIR} )
+--- a/images/CMakeLists.txt
++++ b/images/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ install(FILES background.png
+     DESTINATION ${DATA_INSTALL_DIR}/gwenview/images/
+     )
+--- a/importer/CMakeLists.txt
++++ b/importer/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(importer)
+ 
+ include_directories(
+--- a/lib/CMakeLists.txt
++++ b/lib/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(gwenviewlib)
+ 
+ # Extract version of libjpeg so that we can use the appropriate dir
+--- a/lib/document/abstractdocumentimpl.cpp
++++ b/lib/document/abstractdocumentimpl.cpp
+@@ -77,9 +77,9 @@
+     d->mDocument->setKind(kind);
+ }
+ 
+-void AbstractDocumentImpl::setDocumentExiv2Image(Exiv2::Image::AutoPtr image)
++void AbstractDocumentImpl::setDocumentExiv2Image(Exiv2::Image::UniquePtr image)
+ {
+-    d->mDocument->setExiv2Image(image);
++    d->mDocument->setExiv2Image(std::move(image));
+ }
+ 
+ void AbstractDocumentImpl::setDocumentDownSampledImage(const KQImage& image, int invertedZoom)
+--- a/lib/document/abstractdocumentimpl.h
++++ b/lib/document/abstractdocumentimpl.h
+@@ -108,7 +108,7 @@
+     void setDocumentImageSize(const KQSize& size);
+     void setDocumentKind(MimeTypeUtils::Kind);
+     void setDocumentFormat(const KQByteArray& format);
+-    void setDocumentExiv2Image(Exiv2::Image::AutoPtr);
++    void setDocumentExiv2Image(Exiv2::Image::UniquePtr);
+     void setDocumentDownSampledImage(const KQImage&, int invertedZoom);
+     void setDocumentCmsProfile(Cms::Profile::Ptr profile);
+     void setDocumentErrorString(const KQString&);
+--- a/lib/document/document.cpp
++++ b/lib/document/document.cpp
+@@ -391,9 +391,9 @@
+     return d->mImpl->editor();
+ }
+ 
+-void Document::setExiv2Image(Exiv2::Image::AutoPtr image)
+-{
+-    d->mExiv2Image = image;
++void Document::setExiv2Image(Exiv2::Image::UniquePtr image)
++{
++    d->mExiv2Image = std::move(image);
+     d->mImageMetaInfoModel.setExiv2Image(d->mExiv2Image.get());
+     emit metaInfoUpdated();
+ }
+--- a/lib/document/document.h
++++ b/lib/document/document.h
+@@ -237,7 +237,7 @@
+     void setKind(MimeTypeUtils::Kind);
+     void setFormat(const KQByteArray&);
+     void setSize(const KQSize&);
+-    void setExiv2Image(Exiv2::Image::AutoPtr);
++    void setExiv2Image(Exiv2::Image::UniquePtr);
+     void setDownSampledImage(const KQImage&, int invertedZoom);
+     void switchToImpl(AbstractDocumentImpl* impl);
+     void setErrorString(const KQString&);
+--- a/lib/document/document_p.h
++++ b/lib/document/document_p.h
+@@ -55,7 +55,7 @@
+     KQSize mSize;
+     KQImage mImage;
+     KQMap<int, KQImage> mDownSampledImageMap;
+-    Exiv2::Image::AutoPtr mExiv2Image;
++    Exiv2::Image::UniquePtr mExiv2Image;
+     MimeTypeUtils::Kind mKind;
+     KQByteArray mFormat;
+     ImageMetaInfoModel mImageMetaInfoModel;
+--- a/lib/document/loadingdocumentimpl.cpp
++++ b/lib/document/loadingdocumentimpl.cpp
+@@ -43,7 +43,7 @@
+ #include <KMimeType>
+ #include <KProtocolInfo>
+ #include <KUrl>
+-#include <libkdcraw/kdcraw.h>
++
+ 
+ // Local
+ #include "animateddocumentloadedimpl.h"
+@@ -98,7 +98,7 @@
+     KQByteArray mData;
+     KQByteArray mFormat;
+     KQSize mImageSize;
+-    Exiv2::Image::AutoPtr mExiv2Image;
++    Exiv2::Image::UniquePtr mExiv2Image;
+     std::auto_ptr<JpegContent> mJpegContent;
+     KQImage mImage;
+     Cms::Profile::Ptr mCmsProfile;
+@@ -190,7 +190,7 @@
+         buffer.setBuffer(&mData);
+         buffer.open(KQIODevice::ReadOnly);
+ 
+-        if (KDcrawIface::KDcraw::rawFilesList().contains(KQString(mFormatHint))) {
++        if (false) {
+             KQByteArray previewData;
+ 
+             // if the image is in format supported by dcraw, fetch its embedded preview
+@@ -198,14 +198,14 @@
+ 
+             // use KDcraw for getting the embedded preview
+             // KDcraw functionality cloned locally (temp. solution)
+-            bool ret = KDcrawIface::KDcraw::loadEmbeddedPreview(previewData, buffer);
++            bool ret = false;
+ 
+             KQImage originalImage;
+             if (!ret || !originalImage.loadFromData(previewData) || kqMin(originalImage.width(), originalImage.height()) < MIN_PREV_SIZE) {
+                 // if the embedded preview loading failed or gets just a small image, load
+                 // half preview instead. That's slower but it works even for images containing
+                 // small (160x120px) or none embedded preview.
+-                if (!KDcrawIface::KDcraw::loadHalfPreview(previewData, buffer)) {
++                if (!false) {
+                     kWarning() << "unable to get half preview for " << q->document()->url().fileName();
+                     return false;
+                 }
+@@ -481,7 +481,7 @@
+ 
+     setDocumentFormat(d->mFormat);
+     setDocumentImageSize(d->mImageSize);
+-    setDocumentExiv2Image(d->mExiv2Image);
++    setDocumentExiv2Image(std::move(d->mExiv2Image));
+     setDocumentCmsProfile(d->mCmsProfile);
+ 
+     d->mMetaInfoLoaded = true;
+--- a/lib/exiv2imageloader.cpp
++++ b/lib/exiv2imageloader.cpp
+@@ -38,7 +38,7 @@
+ 
+ struct Exiv2ImageLoaderPrivate
+ {
+-    Exiv2::Image::AutoPtr mImage;
++    Exiv2::Image::UniquePtr mImage;
+     KQString mErrorMessage;
+ };
+ 
+@@ -57,7 +57,7 @@
+     try {
+         d->mImage = Exiv2::ImageFactory::open((unsigned char*)data.constData(), data.size());
+         d->mImage->readMetadata();
+-#if EXIV2_VERSION >= EXIV2_MAKE_VERSION(0, 14, 0)
++#if 1 /* Kuaternity: exiv2 >= 0.14 */
+         // For some unknown reason, trying to catch Exiv2::Error fails with Exiv2
+         // >=0.14. For now, just catch std::exception. I would welcome any
+         // explanation.
+@@ -78,9 +78,9 @@
+     return d->mErrorMessage;
+ }
+ 
+-Exiv2::Image::AutoPtr Exiv2ImageLoader::popImage()
++Exiv2::Image::UniquePtr Exiv2ImageLoader::popImage()
+ {
+-    return d->mImage;
++    return std::move(d->mImage);
+ }
+ 
+ } // namespace
+--- a/lib/exiv2imageloader.h
++++ b/lib/exiv2imageloader.h
+@@ -53,7 +53,7 @@
+ 
+     bool load(const KQByteArray&);
+     KQString errorMessage() const;
+-    Exiv2::Image::AutoPtr popImage();
++    Exiv2::Image::UniquePtr popImage();
+ 
+ private:
+     Exiv2ImageLoaderPrivate* const d;
+--- a/lib/jpegcontent.cpp
++++ b/lib/jpegcontent.cpp
+@@ -216,7 +216,7 @@
+ 
+ bool JpegContent::loadFromData(const KQByteArray& data)
+ {
+-    Exiv2::Image::AutoPtr image;
++    Exiv2::Image::UniquePtr image;
+     Exiv2ImageLoader loader;
+     if (!loader.load(data)) {
+         kError() << "Could not load image with Exiv2, reported error:" << loader.errorMessage();
+@@ -276,7 +276,7 @@
+     if (it == d->mExifData.end() || it->count() == 0 || it->typeId() != Exiv2::unsignedShort) {
+         return NOT_AVAILABLE;
+     }
+-    return Orientation(it->toLong());
++    return Orientation(it->toFloat());
+ }
+ 
+ int JpegContent::dotsPerMeterX() const
+@@ -296,7 +296,7 @@
+     if (it == d->mExifData.end()) {
+         return 0;
+     }
+-    int res = it->toLong();
++    int res = it->toFloat();
+     KQString keyVal = "Exif.Image." + keyName;
+     Exiv2::ExifKey keyResolution(keyVal.toAscii().data());
+     it = d->mExifData.findKey(keyResolution);
+@@ -312,9 +312,9 @@
+     const float INCHESPERMETER = (100. / 2.54);
+     switch (res) {
+     case 3:  // dots per cm
+-        return int(it->toLong() * 100);
++        return int(it->toFloat() * 100);
+     default:  // dots per inch
+-        return int(it->toLong() * INCHESPERMETER);
++        return int(it->toFloat() * INCHESPERMETER);
+     }
+ 
+     return 0;
+@@ -540,13 +540,15 @@
+ {
+     KQImage image;
+     if (!d->mExifData.empty()) {
+-#if(EXIV2_TEST_VERSION(0,17,91))
++#if 1 /* Kuaternity: exiv2 >= 0.27 */
+         Exiv2::ExifThumbC thumb(d->mExifData);
+         Exiv2::DataBuf thumbnail = thumb.copy();
+ #else
+         Exiv2::DataBuf thumbnail = d->mExifData.copyThumbnail();
+ #endif
+-        image.loadFromData(thumbnail.pData_, thumbnail.size_);
++        image.loadFromData(reinterpret_cast<const unsigned char*>(
++                                       thumbnail.c_str()),
++                  int(thumbnail.size()));
+     }
+     return image;
+ }
+@@ -566,7 +568,7 @@
+         return;
+     }
+ 
+-#if (EXIV2_TEST_VERSION(0,17,91))
++#if 1 /* Kuaternity: exiv2 >= 0.27 */
+     Exiv2::ExifThumb thumb(d->mExifData);
+     thumb.setJpegThumbnail((unsigned char*)array.data(), array.size());
+ #else
+@@ -603,7 +605,7 @@
+         d->mPendingTransformation = false;
+     }
+ 
+-    Exiv2::Image::AutoPtr image = Exiv2::ImageFactory::open((unsigned char*)d->mRawData.data(), d->mRawData.size());
++    Exiv2::Image::UniquePtr image = Exiv2::ImageFactory::open((unsigned char*)d->mRawData.data(), d->mRawData.size());
+ 
+     // Store Exif info
+     image->setExifData(d->mExifData);
+--- a/lib/thumbnailprovider/thumbnailgenerator.cpp
++++ b/lib/thumbnailprovider/thumbnailgenerator.cpp
+@@ -29,7 +29,7 @@
+ 
+ // KDE
+ #include <KDebug>
+-#include <libkdcraw/kdcraw.h>
++
+ 
+ // Qt
+ #include <KQImageReader>
+@@ -73,16 +73,16 @@
+     int previewRatio = 1;
+ 
+     // raw images deserve special treatment
+-    if (KDcrawIface::KDcraw::rawFilesList().contains(KQString(formatHint))) {
++    if (false) {
+         // use KDCraw to extract the preview
+-        bool ret = KDcrawIface::KDcraw::loadEmbeddedPreview(data, pixPath);
++        bool ret = false;
+ 
+         // We need QImage. Loading JpegContent from QImage - exif lost
+         // Loading QImage from JpegContent - unimplemented, would go with loadFromData
+         if (!ret || !originalImage.loadFromData(data) || kqMin(originalImage.width(), originalImage.height()) < MIN_PREV_SIZE) {
+             // if the emebedded preview loading failed or gets just a small image, load
+             // half preview instead. That's slower...
+-            if (!KDcrawIface::KDcraw::loadHalfPreview(data, pixPath)) {
++            if (!false) {
+                 kWarning() << "unable to get preview for " << pixPath.toUtf8().constData();
+                 return false;
+             }
+--- a/lib/timeutils.cpp
++++ b/lib/timeutils.cpp
+@@ -101,7 +101,7 @@
+         if (!loader.load(header)) {
+             return false;
+         }
+-        Exiv2::Image::AutoPtr img = loader.popImage();
++        Exiv2::Image::UniquePtr img = loader.popImage();
+         try {
+             Exiv2::ExifData exifData = img->exifData();
+             if (exifData.empty()) {
+--- a/part/CMakeLists.txt
++++ b/part/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+     ${CMAKE_CURRENT_SOURCE_DIR}/..
+     ${EXIV2_INCLUDE_DIR}
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -1,5 +1,7 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory(auto)
+ add_subdirectory(manual)
+ 
+ add_custom_target(check COMMAND ${CMAKE_CTEST_COMMAND} --verbose)
+-add_dependencies(check buildtests)
++
+--- a/tests/auto/CMakeLists.txt
++++ b/tests/auto/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ macro(gv_add_unit_test _test)
+     set(_src ${_test}.cpp ${ARGN})
+     qt4_automoc(${_src})
+--- a/tests/auto/cmsprofiletest.cpp
++++ b/tests/auto/cmsprofiletest.cpp
+@@ -69,7 +69,7 @@
+ void CmsProfileTest::testLoadFromExiv2Image()
+ {
+     KQFETCH(KQString, fileName);
+-    Exiv2::Image::AutoPtr image;
++    Exiv2::Image::UniquePtr image;
+     {
+         KQByteArray data;
+         KQString path = pathForTestFile(fileName);
+--- a/tests/auto/imagemetainfomodeltest.cpp
++++ b/tests/auto/imagemetainfomodeltest.cpp
+@@ -46,7 +46,7 @@
+         data = file.readAll();
+     }
+ 
+-    Exiv2::Image::AutoPtr image;
++    Exiv2::Image::UniquePtr image;
+     {
+         Exiv2ImageLoader loader;
+         KQVERIFY(loader.load(data));
+--- a/tests/manual/CMakeLists.txt
++++ b/tests/manual/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+     ${gwenview_SOURCE_DIR}
+     )

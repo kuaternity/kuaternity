@@ -1,0 +1,352 @@
+--- a/cmake/modules/FindAGG.cmake
++++ b/cmake/modules/FindAGG.cmake
+@@ -21,7 +21,7 @@
+     # use pkg-config to get the directories and then use these values
+     # in the FIND_PATH() and FIND_LIBRARY() calls
+     find_package(PkgConfig)
+-    pkg_check_modules(PC_AGG KQUIET libagg) 
++    pkg_check_modules(PC_AGG QUIET libagg) 
+ 
+     set(AGG_DEFINITIONS ${PC_AGG_CFLAGS_OTHER})
+   endif (NOT WIN32)
+--- a/cmake/modules/FindAutomoc4.cmake
++++ b/cmake/modules/FindAutomoc4.cmake
+@@ -42,7 +42,7 @@
+ # use the new "config-mode" of cmake 2.6, which searches the installed Automoc4Config.cmake file
+ # see the man page for details
+ set(_Automoc4_FIND_QUIETLY ${Automoc4_FIND_QUIETLY})
+-find_package(Automoc4 KQUIET NO_MODULE)
++find_package(Automoc4 QUIET NO_MODULE)
+ set(Automoc4_FIND_QUIETLY ${_Automoc4_FIND_QUIETLY})
+ 
+ include(FindPackageHandleStandardArgs)
+--- a/cmake/modules/FindBlitz.cmake
++++ b/cmake/modules/FindBlitz.cmake
+@@ -23,7 +23,7 @@
+     # use pkg-config to get the directories and then use these values
+     # in the FIND_PATH() and FIND_LIBRARY() calls
+     find_package(PkgConfig)
+-    pkg_check_modules(PC_BLITZ KQUIET qimageblitz)
++    pkg_check_modules(PC_BLITZ QUIET qimageblitz)
+ endif (NOT WIN32)
+ 
+ find_path(BLITZ_INCLUDES
+--- a/cmake/modules/FindBlueZ.cmake
++++ b/cmake/modules/FindBlueZ.cmake
+@@ -25,7 +25,7 @@
+ if( NOT WIN32 )
+   find_package(PkgConfig)
+ 
+-  pkg_check_modules(PC_BLUEZ KQUIET bluez)
++  pkg_check_modules(PC_BLUEZ QUIET bluez)
+ 
+   set(BLUEZ_DEFINITIONS ${PC_BLUEZ_CFLAGS_OTHER})
+ endif( NOT WIN32 )
+--- a/cmake/modules/FindDBusMenuQt.cmake
++++ b/cmake/modules/FindDBusMenuQt.cmake
+@@ -25,7 +25,7 @@
+ include(FindPackageHandleStandardArgs)
+ 
+ find_package(PkgConfig)
+-pkg_check_modules(PC_DBUSMENUQT KQUIET dbusmenu-qt)
++pkg_check_modules(PC_DBUSMENUQT QUIET dbusmenu-qt)
+ 
+ 
+ set(DBUSMENUQT_DEFINITIONS ${PC_DBUSMENUQT_CFLAGS_OTHER})
+--- a/cmake/modules/FindENCHANT.cmake
++++ b/cmake/modules/FindENCHANT.cmake
+@@ -22,7 +22,7 @@
+     # use pkg-config to get the directories and then use these values
+     # in the FIND_PATH() and FIND_LIBRARY() calls
+     find_package(PkgConfig)
+-    pkg_check_modules(PC_ENCHANT KQUIET enchant)
++    pkg_check_modules(PC_ENCHANT QUIET enchant)
+     set(ENCHANT_DEFINITIONS ${PC_ENCHANT_CFLAGS_OTHER})
+   endif (NOT WIN32)
+ 
+--- a/cmake/modules/FindExiv2.cmake
++++ b/cmake/modules/FindExiv2.cmake
+@@ -37,7 +37,7 @@
+    # use pkg-config to get the directories and then use these values
+    # in the FIND_PATH() and FIND_LIBRARY() calls
+    find_package(PkgConfig)
+-   pkg_check_modules(PC_EXIV2 KQUIET exiv2)
++   pkg_check_modules(PC_EXIV2 QUIET exiv2)
+    set(EXIV2_DEFINITIONS ${PC_EXIV2_CFLAGS_OTHER})
+ endif (NOT WIN32)
+ 
+--- a/cmake/modules/FindFontconfig.cmake
++++ b/cmake/modules/FindFontconfig.cmake
+@@ -23,7 +23,7 @@
+     # use pkg-config to get the directories and then use these values
+     # in the FIND_PATH() and FIND_LIBRARY() calls
+     find_package(PkgConfig)
+-    pkg_check_modules(PC_FONTCONFIG KQUIET fontconfig)
++    pkg_check_modules(PC_FONTCONFIG QUIET fontconfig)
+ 
+     set(FONTCONFIG_DEFINITIONS ${PC_FONTCONFIG_CFLAGS_OTHER})
+   endif (NOT WIN32)
+--- a/cmake/modules/FindGLIB2.cmake
++++ b/cmake/modules/FindGLIB2.cmake
+@@ -17,7 +17,7 @@
+ endif(GLIB2_INCLUDE_DIR AND GLIB2_LIBRARIES)
+ 
+ find_package(PkgConfig)
+-pkg_check_modules(PC_LibGLIB2 KQUIET glib-2.0)
++pkg_check_modules(PC_LibGLIB2 QUIET glib-2.0)
+ 
+ find_path(GLIB2_MAIN_INCLUDE_DIR
+           NAMES glib.h
+--- a/cmake/modules/FindGStreamer.cmake
++++ b/cmake/modules/FindGStreamer.cmake
+@@ -24,7 +24,7 @@
+    # use pkg-config to get the directories and then use these values
+    # in the FIND_PATH() and FIND_LIBRARY() calls
+    FIND_PACKAGE(PkgConfig)
+-   PKG_CHECK_MODULES(PC_GSTREAMER KQUIET gstreamer-0.10)
++   PKG_CHECK_MODULES(PC_GSTREAMER QUIET gstreamer-0.10)
+    #MESSAGE(STATUS "DEBUG: GStreamer include directory = ${GSTREAMER_INCLUDE_DIRS}")
+    #MESSAGE(STATUS "DEBUG: GStreamer link directory = ${GSTREAMER_LIBRARY_DIRS}")
+    #MESSAGE(STATUS "DEBUG: GStreamer CFlags = ${GSTREAMER_CFLAGS_OTHER}") 
+--- a/cmake/modules/FindHUNSPELL.cmake
++++ b/cmake/modules/FindHUNSPELL.cmake
+@@ -16,7 +16,7 @@
+ 
+ FIND_LIBRARY(HUNSPELL_LIBRARIES NAMES hunspell-2.0 hunspell-1.6 hunspell-1.5 hunspell-1.4 hunspell-1.3 hunspell-1.2)
+ 
+-# handle the KQUIETLY and REQUIRED arguments and set HUNSPELL_FOUND to TRUE if 
++# handle the QUIETLY and REQUIRED arguments and set HUNSPELL_FOUND to TRUE if 
+ # all listed variables are TRUE
+ INCLUDE(FindPackageHandleStandardArgs)
+ FIND_PACKAGE_HANDLE_STANDARD_ARGS(HUNSPELL DEFAULT_MSG HUNSPELL_LIBRARIES HUNSPELL_INCLUDE_DIR)
+--- a/cmake/modules/FindKDE4Workspace.cmake
++++ b/cmake/modules/FindKDE4Workspace.cmake
+@@ -63,7 +63,7 @@
+ 
+ 
+ set(_KDE4Workspace_FIND_QUIETLY  ${KDE4Workspace_FIND_QUIETLY})
+-find_package(KDE4Workspace KQUIET NO_MODULE PATHS ${KDE4_LIB_DIR}/KDE4Workspace/cmake )
++find_package(KDE4Workspace QUIET NO_MODULE PATHS ${KDE4_LIB_DIR}/KDE4Workspace/cmake )
+ set(KDE4Workspace_FIND_QUIETLY ${_KDE4Workspace_FIND_QUIETLY})
+ 
+ include(FindPackageHandleStandardArgs)
+--- a/cmake/modules/FindKdepimLibs.cmake
++++ b/cmake/modules/FindKdepimLibs.cmake
+@@ -76,7 +76,7 @@
+ 
+ 
+ set(_KdepimLibs_FIND_QUIETLY  ${KdepimLibs_FIND_QUIETLY})
+-find_package(KdepimLibs ${KdepimLibs_FIND_VERSION} KQUIET NO_MODULE PATHS ${KDE4_LIB_DIR}/KdepimLibs/cmake )
++find_package(KdepimLibs ${KdepimLibs_FIND_VERSION} QUIET NO_MODULE PATHS ${KDE4_LIB_DIR}/KdepimLibs/cmake )
+ set(KdepimLibs_FIND_QUIETLY ${_KdepimLibs_FIND_QUIETLY})
+ 
+ include(FindPackageHandleStandardArgs)
+--- a/cmake/modules/FindLibArt.cmake
++++ b/cmake/modules/FindLibArt.cmake
+@@ -23,7 +23,7 @@
+ 
+     # use pkg-config to get the directories and then use these values
+     # in the FIND_PATH() and FIND_LIBRARY() calls
+-    pkg_check_modules(PC_LIBART KQUIET libart-2.0)
++    pkg_check_modules(PC_LIBART QUIET libart-2.0)
+ 
+     ######### ?? where is this used ?? ###############
+     set(LIBART_DEFINITIONS ${PC_LIBART_CFLAGS_OTHER})
+--- a/cmake/modules/FindLibAttica.cmake
++++ b/cmake/modules/FindLibAttica.cmake
+@@ -28,7 +28,7 @@
+    # use pkg-config to get the directories and then use these values
+    # in the FIND_PATH() and FIND_LIBRARY() calls
+    FIND_PACKAGE(PkgConfig)
+-   PKG_CHECK_MODULES(PC_LIBATTICA KQUIET libattica)
++   PKG_CHECK_MODULES(PC_LIBATTICA QUIET libattica)
+    SET(LIBATTICA_DEFINITIONS ${PC_ATTICA_CFLAGS_OTHER})
+ ENDIF (NOT WIN32)
+ 
+--- a/cmake/modules/FindLibXslt.cmake
++++ b/cmake/modules/FindLibXslt.cmake
+@@ -22,7 +22,7 @@
+    # use pkg-config to get the directories and then use these values
+    # in the FIND_PATH() and FIND_LIBRARY() calls
+    find_package(PkgConfig)
+-   pkg_check_modules(PC_XSLT KQUIET libxslt)
++   pkg_check_modules(PC_XSLT QUIET libxslt)
+    SET(LIBXSLT_DEFINITIONS ${PC_XSLT_CFLAGS_OTHER})
+ ENDIF (NOT WIN32)
+ 
+--- a/cmake/modules/FindOpenEXR.cmake
++++ b/cmake/modules/FindOpenEXR.cmake
+@@ -21,7 +21,7 @@
+   # use pkg-config to get the directories and then use these values
+   # in the FIND_PATH() and FIND_LIBRARY() calls
+   find_package(PkgConfig)
+-  pkg_check_modules(PC_OPENEXR KQUIET OpenEXR) 
++  pkg_check_modules(PC_OPENEXR QUIET OpenEXR) 
+ 
+   FIND_PATH(OPENEXR_INCLUDE_DIR ImfRgbaFile.h
+      HINTS
+--- a/cmake/modules/FindPCRE.cmake
++++ b/cmake/modules/FindPCRE.cmake
+@@ -22,7 +22,7 @@
+   # in the FIND_PATH() and FIND_LIBRARY() calls
+   find_package(PkgConfig)
+ 
+-  pkg_check_modules(PC_PCRE KQUIET libpcre)
++  pkg_check_modules(PC_PCRE QUIET libpcre)
+ 
+   set(PCRE_DEFINITIONS ${PC_PCRE_CFLAGS_OTHER})
+ 
+--- a/cmake/modules/FindPolkitQt-1.cmake
++++ b/cmake/modules/FindPolkitQt-1.cmake
+@@ -23,7 +23,7 @@
+ endif ( NOT PolkitQt-1_FIND_VERSION AND POLKITQT-1_MIN_VERSION )
+ 
+ set( _PolkitQt-1_FIND_QUIETLY  ${PolkitQt-1_FIND_QUIETLY} )
+-find_package( PolkitQt-1 ${PolkitQt-1_FIND_VERSION} KQUIET NO_MODULE PATHS ${LIB_INSTALL_DIR}/PolkitQt-1/cmake )
++find_package( PolkitQt-1 ${PolkitQt-1_FIND_VERSION} QUIET NO_MODULE PATHS ${LIB_INSTALL_DIR}/PolkitQt-1/cmake )
+ set( PolkitQt-1_FIND_QUIETLY ${_PolkitQt-1_FIND_QUIETLY} )
+ 
+ include( FindPackageHandleStandardArgs )
+--- a/cmake/modules/FindPolkitQt.cmake
++++ b/cmake/modules/FindPolkitQt.cmake
+@@ -36,7 +36,7 @@
+    # use pkg-config to get the directories and then use these values
+    # in the FIND_PATH() and FIND_LIBRARY() calls
+    find_package(PkgConfig)
+-   pkg_check_modules(PC_POLKITQT KQUIET polkit-qt)
++   pkg_check_modules(PC_POLKITQT QUIET polkit-qt)
+    set(POLKITQT_DEFINITIONS ${PC_POLKITQT_CFLAGS_OTHER})
+ endif (NOT WIN32)
+ 
+--- a/cmake/modules/FindPopplerQt4.cmake
++++ b/cmake/modules/FindPopplerQt4.cmake
+@@ -17,7 +17,7 @@
+ 
+ 
+ find_package(PkgConfig)
+-pkg_check_modules(PC_POPPLERQT4 KQUIET poppler-qt4)
++pkg_check_modules(PC_POPPLERQT4 QUIET poppler-qt4)
+ 
+ set(POPPLER_QT4_DEFINITIONS ${PC_POPPLERQT4_CFLAGS_OTHER})
+ 
+--- a/cmake/modules/FindPulseAudio.cmake
++++ b/cmake/modules/FindPulseAudio.cmake
+@@ -28,8 +28,8 @@
+ 
+ if (NOT WIN32)
+    include(FindPkgConfig)
+-   pkg_check_modules(PC_PULSEAUDIO KQUIET libpulse>=${PulseAudio_FIND_VERSION})
+-   pkg_check_modules(PC_PULSEAUDIO_MAINLOOP KQUIET libpulse-mainloop-glib)
++   pkg_check_modules(PC_PULSEAUDIO QUIET libpulse>=${PulseAudio_FIND_VERSION})
++   pkg_check_modules(PC_PULSEAUDIO_MAINLOOP QUIET libpulse-mainloop-glib)
+ endif (NOT WIN32)
+ 
+ find_path(PULSEAUDIO_INCLUDE_DIR pulse/pulseaudio.h
+--- a/cmake/modules/FindPythonLibrary.cmake
++++ b/cmake/modules/FindPythonLibrary.cmake
+@@ -42,7 +42,7 @@
+     set(PYTHON_SHORT_VERSION "${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}")
+     set(PYTHON_LONG_VERSION ${PYTHON_VERSION_STRING})
+ 
+-    find_package(PythonLibs KQUIET)
++    find_package(PythonLibs QUIET)
+ 
+     if(PYTHONLIBS_FOUND)
+         set(PYTHON_LIBRARY ${PYTHON_LIBRARIES})
+--- a/cmake/modules/FindQCA2.cmake
++++ b/cmake/modules/FindQCA2.cmake
+@@ -26,7 +26,7 @@
+ 
+   if (NOT WIN32)
+     find_package(PkgConfig)
+-    pkg_check_modules(PC_QCA2 KQUIET qca2)
++    pkg_check_modules(PC_QCA2 QUIET qca2)
+     set(KQCA2_DEFINITIONS ${PC_QCA2_CFLAGS_OTHER})
+   endif (NOT WIN32)
+ 
+--- a/cmake/modules/FindQImageBlitz.cmake
++++ b/cmake/modules/FindQImageBlitz.cmake
+@@ -20,7 +20,7 @@
+     # use pkg-config to get the directories and then use these values
+     # in the FIND_PATH() and FIND_LIBRARY() calls
+     find_package(PkgConfig)
+-    pkg_check_modules(PC_QIMAGEBLITZ KQUIET qimageblitz)
++    pkg_check_modules(PC_QIMAGEBLITZ QUIET qimageblitz)
+ endif (NOT WIN32)
+ 
+ find_path(KQIMAGEBLITZ_INCLUDES
+--- a/cmake/modules/FindSharedDesktopOntologies.cmake
++++ b/cmake/modules/FindSharedDesktopOntologies.cmake
+@@ -32,7 +32,7 @@
+   set(SharedDesktopOntologies_FIND_VERSION "${SDO_MIN_VERSION}")
+ endif(NOT SharedDesktopOntologies_FIND_VERSION)
+ 
+-find_package(SharedDesktopOntologies ${SharedDesktopOntologies_FIND_VERSION} KQUIET NO_MODULE HINTS "${_SDO_CONFIG_DIR}" )
++find_package(SharedDesktopOntologies ${SharedDesktopOntologies_FIND_VERSION} QUIET NO_MODULE HINTS "${_SDO_CONFIG_DIR}" )
+ 
+ if (SHAREDDESKTOPONTOLOGIES_ROOT_DIR)
+   mark_as_advanced(SHAREDDESKTOPONTOLOGIES_ROOT_DIR)
+--- a/cmake/modules/FindSqlite.cmake
++++ b/cmake/modules/FindSqlite.cmake
+@@ -25,7 +25,7 @@
+ if( NOT WIN32 )
+   find_package(PkgConfig)
+ 
+-  pkg_check_modules(PC_SQLITE KQUIET sqlite3)
++  pkg_check_modules(PC_SQLITE QUIET sqlite3)
+ 
+   set(SQLITE_DEFINITIONS ${PC_SQLITE_CFLAGS_OTHER})
+ endif( NOT WIN32 )
+--- a/cmake/modules/FindStrigi.cmake
++++ b/cmake/modules/FindStrigi.cmake
+@@ -29,7 +29,7 @@
+ 
+ set(_Strigi_FIND_QUIETLY ${Strigi_FIND_QUIETLY})
+ # Try to find and load the StrigiConfig.cmake installed by libstreams
+-find_package(Strigi KQUIET NO_MODULE PATHS "${strigi_home}/lib/strigi" "${strigi_home}/lib64/strigi")
++find_package(Strigi QUIET NO_MODULE PATHS "${strigi_home}/lib/strigi" "${strigi_home}/lib64/strigi")
+ set(Strigi_FIND_QUIETLY ${_Strigi_FIND_QUIETLY})
+ 
+ # If StrigiConfig.cmake (installed by libstreams) has been found
+@@ -68,7 +68,7 @@
+        if(NOT strigi_home)
+            find_package(PkgConfig)
+            if(PKG_CONFIG_EXECUTABLE)
+-               pkg_check_modules(STRIGI KQUIET libstreamanalyzer>=${Strigi_FIND_VERSION})
++               pkg_check_modules(STRIGI QUIET libstreamanalyzer>=${Strigi_FIND_VERSION})
+            endif(PKG_CONFIG_EXECUTABLE)
+        endif(NOT strigi_home)
+    endif(NOT WIN32)
+--- a/cmake/modules/FindUSB.cmake
++++ b/cmake/modules/FindUSB.cmake
+@@ -15,7 +15,7 @@
+   # use pkg-config to get the directories and then use these values
+   # in the FIND_PATH() and FIND_LIBRARY() calls
+   find_package(PkgConfig)
+-  pkg_check_modules(PC_LIBUSB KQUIET libusb)
++  pkg_check_modules(PC_LIBUSB QUIET libusb)
+ endif(NOT WIN32)
+ 
+ find_path(LIBUSB_INCLUDE_DIR usb.h
+--- a/cmake/modules/FindXine.cmake
++++ b/cmake/modules/FindXine.cmake
+@@ -25,7 +25,7 @@
+ ENDIF(NOT Xine_FIND_VERSION)
+ 
+ FIND_PACKAGE(PkgConfig)
+-PKG_CHECK_MODULES(PC_LIBXINE KQUIET libxine)
++PKG_CHECK_MODULES(PC_LIBXINE QUIET libxine)
+ SET(XINE_DEFINITIONS ${PC_XINE_CFLAGS_OTHER})
+ 
+ FIND_PATH(XINE_INCLUDE_DIR NAMES xine.h
+--- a/cmake/modules/FindXmms.cmake
++++ b/cmake/modules/FindXmms.cmake
+@@ -22,7 +22,7 @@
+     # in the FIND_PATH() and FIND_LIBRARY() calls
+     find_package(PkgConfig)
+ 
+-    pkg_check_modules(PC_XMMS KQUIET xmms)
++    pkg_check_modules(PC_XMMS QUIET xmms)
+   endif(NOT WIN32)
+ 
+   find_path(XMMS_INCLUDE_DIRS xmmsctrl.h

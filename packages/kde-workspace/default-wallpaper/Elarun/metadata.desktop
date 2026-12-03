@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Elarun
+Comment=The default Kuaternity desktop wallpaper (Elarun)
+Type=Service
+ServiceTypes=Plasma/Wallpaper
+X-KDE-PluginInfo-Name=Elarun
+X-KDE-PluginInfo-Category=Wallpaper

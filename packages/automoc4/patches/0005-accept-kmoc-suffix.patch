@@ -1,0 +1,16 @@
+--- a/kde4automoc.cpp
++++ b/kde4automoc.cpp
+@@ -287,7 +287,12 @@
+     KQHash<KQString, KQString> includedMocs;    // key = moc source filepath, value = moc output filepath
+     KQHash<KQString, KQString> notIncludedMocs; // key = moc source filepath, value = moc output filename
+ 
+-    KQRegExp mocIncludeRegExp(KQLatin1String("[\n]\\s*#\\s*include\\s+[\"<]((?:[^ \">]+/)?moc_[^ \">/]+\\.cpp|[^ \">]+\\.moc)[\">]"));
++    // Kuaternity: the deterministic Kqt rename turns upstream `#include <foo.moc>`
++    // into `#include <foo.kmoc>` (the bare `moc` word token is renamed like the
++    // tool name).  Accept both suffixes so automoc4 still generates the file
++    // under the exact name the source includes; KDE4Macros.cmake already names
++    // its own generated moc files .kmoc, so .kmoc is the tree-wide convention.
++    KQRegExp mocIncludeRegExp(KQLatin1String("[\n]\\s*#\\s*include\\s+[\"<]((?:[^ \">]+/)?moc_[^ \">/]+\\.cpp|[^ \">]+\\.k?moc)[\">]"));
+     KQRegExp kqObjectRegExp(KQLatin1String("[\n]\\s*(KQ_OBJECT|Q_OBJECT)\\b"));
+     KQStringList headerExtensions;
+ #if defined(KQ_OS_WIN) || defined(KQ_OS_MAC)

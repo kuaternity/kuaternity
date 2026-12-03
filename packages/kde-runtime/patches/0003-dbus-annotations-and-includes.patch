@@ -1,0 +1,465 @@
+--- a/drkonqi/tests/backtraceparsertest/backtraceparsertest.h
++++ b/drkonqi/tests/backtraceparsertest/backtraceparsertest.h
+@@ -17,7 +17,7 @@
+ #ifndef BACKTRACEPARSERTEST_H
+ #define BACKTRACEPARSERTEST_H
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include "fakebacktracegenerator.h"
+ #include "../../parser/backtraceparser.h"
+ 
+--- a/drkonqi/tests/crashtest/crashtest.cpp
++++ b/drkonqi/tests/crashtest/crashtest.cpp
+@@ -33,7 +33,7 @@
+ #include <kcmdlineargs.h>
+ #include <kdebug.h>
+ #include <assert.h>
+-#include <KQtConcurrentMap>
++#include <KQtCore/KQtConcurrentMap>
+ #include <KLocalizedString>
+ 
+ enum CrashType { Crash, Malloc, Div0, Assert, KQAssert, Threads };
+--- a/kcontrol/emoticons/CMakeLists.txt
++++ b/kcontrol/emoticons/CMakeLists.txt
+@@ -2,7 +2,7 @@
+ kde4_add_ui_files(kcmemoticons_SRCS emoticonslist.ui)
+ 
+ kde4_add_plugin(kcm_emoticons ${kcmemoticons_SRCS})
+-target_link_libraries(kcm_emoticons ${KDE4_KDEUI_LIBS} ${KDE4_KPARTS_LIBS} ${KDE4_KNEWSTUFF3_LIBS} ${KDE4_KEMOTICONS_LIBRARY})
++target_link_libraries(kcm_emoticons ${KDE4_KDEUI_LIBS} ${KDE4_KPARTS_LIBS} ${KDE4_KEMOTICONS_LIBRARY})
+ 
+ install(TARGETS kcm_emoticons  DESTINATION ${PLUGIN_INSTALL_DIR} )
+ 
+--- a/kcontrol/emoticons/emoticonslist.cpp
++++ b/kcontrol/emoticons/emoticonslist.cpp
+@@ -35,7 +35,6 @@
+ #include <kdecore_export.h>
+ #include <kio/netaccess.h>
+ #include <kpluginfactory.h>
+-#include <KNS3/DownloadDialog>
+ 
+ EditDialog::EditDialog(KQWidget *parent, const KQString &name)
+         : KDialog(parent)
+@@ -423,26 +422,7 @@
+ 
+ void EmoticonList::getNewStuff()
+ {
+-    KNS3::DownloadDialog dialog("emoticons.knsrc", this);
+-    dialog.exec();
+-    if (!dialog.changedEntries().isEmpty()) {
+-        KNS3::Entry::List entries = dialog.changedEntries();
+-
+-        for (int i = 0; i < entries.size(); i ++) {
+-            if (entries.at(i).status() == KNS3::Entry::Installed
+-                && !entries.at(i).installedFiles().isEmpty()) {
+-                KQString name = entries.at(i).installedFiles().at(0).section('/', -2, -2);
+-                loadTheme(name);
+-            } else if (entries.at(i).status() == KNS3::Entry::Deleted) {
+-                KQString name = entries.at(i).uninstalledFiles().at(0).section('/', -2, -2);
+-                KQList<KQListWidgetItem*> ls = themeList->findItems(name, KQt::MatchExactly);
+-                if (ls.size()) {
+-                    delete ls.at(0);
+-                    emoMap.remove(name);
+-                }
+-            }
+-        }
+-    }
++    // Kuaternity: knewstuff3 (libattica) unavailable; the Get New Emoticons dialog is disabled.
+ }
+ 
+ KQString EmoticonList::previewEmoticon(const KEmoticonsTheme &theme)
+--- a/kcontrol/icons/iconthemes.cpp
++++ b/kcontrol/icons/iconthemes.cpp
+@@ -44,7 +44,6 @@
+ #include <kstandarddirs.h>
+ #include <kservice.h>
+ #include <kconfig.h>
+-#include <knewstuff3/downloaddialog.h>
+ 
+ #undef Unsorted
+ 
+@@ -317,34 +316,7 @@
+ 
+ void IconThemesConfig::getNewTheme()
+ {
+-  KNS3::DownloadDialog dialog("icons.knsrc", this);
+-  dialog.exec();
+-  if (!dialog.changedEntries().isEmpty()) {
+-    for(int i = 0; i < dialog.changedEntries().size(); i ++) {
+-      if(dialog.changedEntries().at(i).status() == KNS3::Entry::Installed
+-         && !dialog.changedEntries().at(i).installedFiles().isEmpty()) {
+-          const KQString themeTmpFile = dialog.changedEntries().at(i).installedFiles().at(0);
+-          const KQString name = dialog.changedEntries().at(i).installedFiles().at(0).section('/', -2, -2);
+-          kDebug()<<"IconThemesConfig::getNewTheme() themeTmpFile="<<themeTmpFile<<"name="<<name;
+-          KQStringList themeNames = findThemeDirs(themeTmpFile);
+-          if (themeNames.isEmpty()) {
+-              //dialog.changedEntries().at(i)->setStatus(KNS3::Entry::Invalid);
+-          }
+-          else if (! installThemes(themeNames, themeTmpFile)) {
+-              //dialog.changedEntries().at(i)->setStatus(KNS3::Entry::Invalid);
+-          }
+-      }
+-    }
+-
+-    // reload the display icontheme items
+-    KIconLoader::global()->newIconLoader();
+-    loadThemes();
+-    KQTreeWidgetItem *item=iconThemeItem(KIconTheme::current());
+-    if (item)
+-        m_iconThemes->setCurrentItem(item);
+-    updateRemoveButton();
+-    load();
+-  }
++    // Kuaternity: knewstuff3 (libattica) unavailable; the Get New Themes dialog is disabled.
+ }
+ 
+ void IconThemesConfig::removeSelectedTheme()
+--- a/kioslave/thumbnail/CMakeLists.txt
++++ b/kioslave/thumbnail/CMakeLists.txt
+@@ -89,7 +89,7 @@
+ 
+ ########### next target ###############
+ 
+-if(NOT WINCE)
++if(NOT WINCE AND KQT_QTWEBKIT_FOUND)
+ set(htmlthumbnail_PART_SRCS htmlcreator.cpp)
+ 
+ kde4_add_plugin(htmlthumbnail ${htmlthumbnail_PART_SRCS})
+@@ -97,7 +97,7 @@
+ target_link_libraries(htmlthumbnail ${KDE4_KDEWEBKIT_LIBS})
+ 
+ install(TARGETS htmlthumbnail DESTINATION ${PLUGIN_INSTALL_DIR})
+-endif(NOT WINCE)
++endif(NOT WINCE AND KQT_QTWEBKIT_FOUND)
+ 
+ ########### next target ###############
+ 
+--- a/kioslave/thumbnail/icoutils.h
++++ b/kioslave/thumbnail/icoutils.h
+@@ -17,7 +17,7 @@
+ #ifndef ICO_UTILS_H
+ #define ICO_UTILS_H
+ 
+-#include <KQtGlobal>
++#include <KQtCore/qglobal.h>
+ 
+ class KQString;
+ class KQIODevice;
+--- a/knewstuff/CMakeLists.txt
++++ b/knewstuff/CMakeLists.txt
+@@ -1,11 +1,15 @@
+ include_directories( ${CMAKE_SOURCE_DIR} ${KDE4_KIO_INCLUDES} )
+ 
+-set(khotnewstuff_SRCS khotnewstuff.cpp )
+-kde4_add_executable(khotnewstuff4 ${khotnewstuff_SRCS})
+-target_link_libraries(khotnewstuff4 ${KDE4_KNEWSTUFF3_LIBS} ${KDE4_KDECORE_LIBS} 
+-                                    ${KDE4_KDEUI_LIBS} ${KQT4_QTCORE_LIBRARY})
+-install(TARGETS khotnewstuff4 ${INSTALL_TARGETS_DEFAULT_ARGS} )
+-install( FILES khotnewstuff.knsrc DESTINATION  ${CONFIG_INSTALL_DIR} )
++if(LIBATTICA_FOUND)
++  set(khotnewstuff_SRCS khotnewstuff.cpp )
++  kde4_add_executable(khotnewstuff4 ${khotnewstuff_SRCS})
++  target_link_libraries(khotnewstuff4 ${KDE4_KNEWSTUFF3_LIBS} ${KDE4_KDECORE_LIBS} 
++                                      ${KDE4_KDEUI_LIBS} ${KQT4_QTCORE_LIBRARY})
++  install(TARGETS khotnewstuff4 ${INSTALL_TARGETS_DEFAULT_ARGS} )
++  install( FILES khotnewstuff.knsrc DESTINATION  ${CONFIG_INSTALL_DIR} )
++endif(LIBATTICA_FOUND)
++# Kuaternity: libattica unavailable; khotnewstuff4 (knewstuff3 download
++# dialog) is disabled.
+ 
+ if(LIBATTICA_FOUND)
+   include_directories(${LIBATTICA_INCLUDE_DIR})
+--- a/kpasswdserver/org.kde.KPasswdServer.xml
++++ b/kpasswdserver/org.kde.KPasswdServer.xml
+@@ -5,13 +5,13 @@
+       <arg type="x" name="requestId" />
+       <arg type="x" name="seqNr" />
+       <arg type="(ysssssssssbbbba{s(siv)})" name="info" />
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In2" value="KIO::AuthInfo" />
++      <annotation name="com.trolltech.QtDBus.QtTypeName.In2" value="KIO::AuthInfo" />
+     </signal>
+     <signal name="queryAuthInfoAsyncResult" >
+       <arg type="x" name="requestId" />
+       <arg type="x" name="seqNr" />
+       <arg type="(ysssssssssbbbba{s(siv)})" name="info" />
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In2" value="KIO::AuthInfo" />
++      <annotation name="com.trolltech.QtDBus.QtTypeName.In2" value="KIO::AuthInfo" />
+     </signal>
+     <method name="checkAuthInfo" >
+       <arg direction="out" type="ay" />
+@@ -30,14 +30,14 @@
+     <method name="checkAuthInfoAsync" >
+       <arg direction="out" type="x" />
+       <arg direction="in" type="(ysssssssssbbbba{s(siv)})" name="info" />
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="KIO::AuthInfo" />
++      <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="KIO::AuthInfo" />
+       <arg direction="in" type="x" name="windowId" />
+       <arg direction="in" type="x" name="usertime" />
+     </method>
+     <method name="queryAuthInfoAsync" >
+       <arg direction="out" type="x" />
+       <arg direction="in" type="(ysssssssssbbbba{s(siv)})" name="info" />
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="KIO::AuthInfo" />
++      <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="KIO::AuthInfo" />
+       <arg direction="in" type="s" name="errorMsg" />
+       <arg direction="in" type="x" name="windowId" />
+       <arg direction="in" type="x" name="seqNr" />
+@@ -49,7 +49,7 @@
+     </method>
+     <method name="addAuthInfo" >
+       <arg direction="in" type="(ysssssssssbbbba{s(siv)})" name="info" />
+-      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="KIO::AuthInfo" />
++      <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="KIO::AuthInfo" />
+       <arg direction="in" type="x" name="windowId" />
+     </method>
+     <method name="removeAuthInfo" >
+--- a/kuiserver/org.kde.kuiserver.xml
++++ b/kuiserver/org.kde.kuiserver.xml
+@@ -21,7 +21,7 @@
+ 
+     <signal name="jobUrlsChanged">
+         <arg type="as" direction="out"/>
+-        <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="KQList&lt;KQString&gt;"/>
++        <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="KQList&lt;KQString&gt;"/>
+     </signal>
+ 
+     </interface>
+--- a/kwalletd/tests/kwalletnoautoclose.cpp
++++ b/kwalletd/tests/kwalletnoautoclose.cpp
+@@ -26,7 +26,7 @@
+ #include <KApplication>
+ #include <KCmdLineArgs>
+ #include <KQEventLoop>
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ #include <klocale.h>
+ 
+ static KQTextStream _out(stdout, KQIODevice::WriteOnly);
+--- a/plasma/CMakeLists.txt
++++ b/plasma/CMakeLists.txt
+@@ -1,6 +1,24 @@
+-add_subdirectory(containments)
+-add_subdirectory(declarativeimports)
+-add_subdirectory(kpart)
+-add_subdirectory(remotewidgetshelper)
+-add_subdirectory(scriptengines)
+-add_subdirectory(tools)
++# Kuaternity: build declarativeimports + scriptengines only.  The
++# panel/desktop containments live in kde-workspace (kde-workspace ships 26
++# containment files), kpart/tools need the gutted kdewebkit stack, and
++# remotewidgetshelper needs KQCA2.
++# declarativeimports provides the QML1 import plugins the Plasma 4 panel
++# applets load at runtime:
++#   org.kde.plasma.core, org.kde.plasma.components,
++#   org.kde.plasma.graphicswidgets, org.kde.plasma.graphicslayouts,
++#   org.kde.qtextracomponents, org.kde.draganddrop, org.kde.dirmodel,
++#   org.kde.runnermodel, org.kde.locale, org.kde.plasma.extras.
++# scriptengines provides plasma_appletscript_declarative.so, the engine
++# that instantiates the QML1 notifications/notifier/showActivityManager
++# applets (their packages are QML, not per-applet .so plugins).
++if(KDeclarative_FOUND)
++  add_subdirectory(declarativeimports)
++  if(KQT_QTDECLARATIVE_LIBRARY AND KQT_QTSCRIPT_LIBRARY)
++    add_subdirectory(scriptengines)
++  else(KQT_QTDECLARATIVE_LIBRARY AND KQT_QTSCRIPT_LIBRARY)
++    message(STATUS "Kuaternity: scriptengines skipped (KQtScript/KQtDeclarative missing)")
++  endif(KQT_QTDECLARATIVE_LIBRARY AND KQT_QTSCRIPT_LIBRARY)
++else(KDeclarative_FOUND)
++  message(STATUS "Kuaternity: declarativeimports/scriptengines skipped (no KDeclarative from kdelibs)")
++endif(KDeclarative_FOUND)
++
+--- a/plasma/declarativeimports/graphicslayouts/CMakeLists.txt
++++ b/plasma/declarativeimports/graphicslayouts/CMakeLists.txt
+@@ -12,10 +12,9 @@
+         ${KDE4_INCLUDES}
+ )
+ 
+-qt4_automoc(${graphicslayoutsbindings_SRCS})
+ 
+ 
+-add_library(graphicslayoutsbindingsplugin SHARED ${graphicslayoutsbindings_SRCS})
++kde4_add_library(graphicslayoutsbindingsplugin MODULE ${graphicslayoutsbindings_SRCS})
+ target_link_libraries(graphicslayoutsbindingsplugin ${KQT_QTCORE_LIBRARY} ${KQT_QTGUI_LIBRARY} ${KQT_QTSCRIPT_LIBRARY} ${KQT_QTDECLARATIVE_LIBRARY})
+ 
+ install(TARGETS graphicslayoutsbindingsplugin DESTINATION ${IMPORTS_INSTALL_DIR}/org/kde/plasma/graphicslayouts)
+--- a/plasma/declarativeimports/graphicswidgets/CMakeLists.txt
++++ b/plasma/declarativeimports/graphicswidgets/CMakeLists.txt
+@@ -11,10 +11,9 @@
+         ${KDE4_INCLUDES}
+ )
+ 
+-qt4_automoc(${graphicswidgetsbindings_SRCS})
+ 
+ 
+-add_library(graphicswidgetsbindingsplugin SHARED ${graphicswidgetsbindings_SRCS})
++kde4_add_library(graphicswidgetsbindingsplugin MODULE ${graphicswidgetsbindings_SRCS})
+ target_link_libraries(graphicswidgetsbindingsplugin ${KDE4_PLASMA_LIBS} ${KQT_QTSCRIPT_LIBRARY} ${KQT_QTDECLARATIVE_LIBRARY})
+ 
+ install(TARGETS graphicswidgetsbindingsplugin DESTINATION ${IMPORTS_INSTALL_DIR}/org/kde/plasma/graphicswidgets)
+--- a/plasma/declarativeimports/graphicswidgets/graphicswidgetsbindingsplugin.cpp
++++ b/plasma/declarativeimports/graphicswidgets/graphicswidgetsbindingsplugin.cpp
+@@ -47,7 +47,10 @@
+ #include <Plasma/ToolButton>
+ #include <Plasma/TreeView>
+ #include <Plasma/VideoWidget>
+-#include <Plasma/WebView>
++#include <Plasma/WebView>  // Kuaternity: kept - kdelibs still installs the
++                                // header, but plasma/widgets/webview.cpp is not
++                                // compiled (needs the gutted KQtWebKit), so the
++                                // WebView type is NOT registered below.
+ 
+ #include "declarativetabbar.h"
+ 
+@@ -99,7 +102,8 @@
+     qmlRegisterType<Plasma::ToolButton>(uri, 0, 1, "ToolButton");
+     qmlRegisterType<Plasma::TreeView>(uri, 0, 1, "TreeView");
+     qmlRegisterType<Plasma::VideoWidget>(uri, 0, 1, "VideoWidget");
+-    qmlRegisterType<Plasma::WebView>(uri, 0, 1, "WebView");
++    // Kuaternity: Plasma::WebView is not available (kdelibs gutted kdewebkit),
++    // so the WebView type is not registered.
+ }
+ 
+ 
+--- a/plasma/declarativeimports/plasmacomponents/CMakeLists.txt
++++ b/plasma/declarativeimports/plasmacomponents/CMakeLists.txt
+@@ -18,10 +18,9 @@
+         ${KDE4_INCLUDES}
+ )
+ 
+-qt4_automoc(${plasmacomponents_SRCS})
+ 
+ 
+-add_library(plasmacomponentsplugin SHARED ${plasmacomponents_SRCS})
++kde4_add_library(plasmacomponentsplugin MODULE ${plasmacomponents_SRCS})
+ target_link_libraries(plasmacomponentsplugin ${KQT_QTCORE_LIBRARY} ${KQT_QTDECLARATIVE_LIBRARY} ${KQT_QTGUI_LIBRARY} ${KDE4_KDEUI_LIBRARY} ${KDECLARATIVE_LIBRARIES} ${KDE4_PLASMA_LIBS})
+ 
+ install(TARGETS plasmacomponentsplugin DESTINATION ${IMPORTS_INSTALL_DIR}/org/kde/plasma/components)
+--- a/plasma/declarativeimports/plasmacomponents/units.cpp
++++ b/plasma/declarativeimports/plasmacomponents/units.cpp
+@@ -22,7 +22,7 @@
+ #include <KQApplication>
+ #include <KQDebug>
+ #include <KQDesktopWidget>
+-#include <KQtGlobal>
++#include <KQtCore/qglobal.h>
+ #include <cmath>
+ 
+ #include <Plasma/Theme>
+--- a/plasma/declarativeimports/plasmaextracomponents/CMakeLists.txt
++++ b/plasma/declarativeimports/plasmaextracomponents/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ project(plasmaextracomponents)
+ 
+-find_package(KActivities KQUIET CONFIG)
++find_package(KActivities QUIET CONFIG)
+ set_package_properties(KActivities PROPERTIES DESCRIPTION "Library and infrastructure for using Activities from applications"
+                        URL "https://projects.kde.org/kactivities"
+                        TYPE REQUIRED
+@@ -18,10 +18,9 @@
+         ${KACTIVITIES_INCLUDE_DIRS}
+ )
+ 
+-qt4_automoc(${plasmaextracomponents_SRCS})
+ 
+ 
+-add_library(plasmaextracomponentsplugin SHARED ${plasmaextracomponents_SRCS})
++kde4_add_library(plasmaextracomponentsplugin MODULE ${plasmaextracomponents_SRCS})
+ target_link_libraries(plasmaextracomponentsplugin ${KQT_QTCORE_LIBRARY} ${KQT_QTDECLARATIVE_LIBRARY}
+                                                     ${KQT_QTGUI_LIBRARY} ${KDE4_PLASMA_LIBS} ${KACTIVITIES_LIBRARY} )
+ 
+--- a/plasma/scriptengines/javascript/plasmoid/declarativeappletscript.cpp
++++ b/plasma/scriptengines/javascript/plasmoid/declarativeappletscript.cpp
+@@ -27,7 +27,7 @@
+ #include <KQScriptEngine>
+ #include <KQScriptValueIterator>
+ #include <KQTimer>
+-#include <KQUiLoader>
++#include <KQtUiTools/KQUiLoader>
+ #include <KQWidget>
+ 
+ #include <KConfigGroup>
+--- a/plasma/scriptengines/javascript/plasmoid/simplejavascriptapplet.cpp
++++ b/plasma/scriptengines/javascript/plasmoid/simplejavascriptapplet.cpp
+@@ -30,7 +30,7 @@
+ #include <KQParallelAnimationGroup>
+ #include <KQPauseAnimation>
+ #include <KQSequentialAnimationGroup>
+-#include <KQUiLoader>
++#include <KQtUiTools/KQUiLoader>
+ #include <KQWidget>
+ #include <KQScriptEngine>
+ 
+--- a/plasma/scriptengines/javascript/simplebindings/uiloader.cpp
++++ b/plasma/scriptengines/javascript/simplebindings/uiloader.cpp
+@@ -49,7 +49,6 @@
+ #include <Plasma/TextEdit>
+ #include <Plasma/ToolButton>
+ #include <Plasma/TreeView>
+-#include <Plasma/WebView>
+ #include <Plasma/VideoWidget>
+ 
+ 
+@@ -78,7 +77,6 @@
+ KQGraphicsWidget *createToolButton(KQGraphicsWidget *parent) { return new Plasma::ToolButton(parent); }
+ KQGraphicsWidget *createTreeView(KQGraphicsWidget *parent) { return new Plasma::TreeView(parent); }
+ KQGraphicsWidget *createVideoWidget(KQGraphicsWidget *parent) { return new Plasma::VideoWidget(parent); }
+-KQGraphicsWidget *createWebView(KQGraphicsWidget *parent) { return new Plasma::WebView(parent); }
+ KQGraphicsWidget *createGraphicsWidget(KQGraphicsWidget *parent) { return new KQGraphicsWidget(parent); }
+ 
+ UiLoader::UiLoader()
+@@ -108,8 +106,8 @@
+     m_widgetCtors.insert("ToolButton", createToolButton);
+     m_widgetCtors.insert("TreeView", createTreeView);
+     m_widgetCtors.insert("VideoWidget", createVideoWidget);
+-    m_widgetCtors.insert("WebView", createWebView);
+-    m_widgetCtors.insert("GraphicsWidget", createWebView);
++    // Kuaternity: Plasma::WebView is not built (no KQtWebKit).
++    m_widgetCtors.insert("GraphicsWidget", createGraphicsWidget);
+ }
+ 
+ UiLoader::~UiLoader()
+--- a/platforms/win/config/platform.cpp
++++ b/platforms/win/config/platform.cpp
+@@ -22,7 +22,7 @@
+ #include <KQComboBox>
+ #include <KQPushButton>
+ #include <KQLineEdit>
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ 
+ #include <KAboutData>
+ #include <kpluginfactory.h>
+--- a/platforms/win/config/registryManager.cpp
++++ b/platforms/win/config/registryManager.cpp
+@@ -19,7 +19,7 @@
+  
+ #include "registryManager.h"
+ 
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ #include <KQFile>
+ #include <KQDir>
+ #include <KQObject>
+--- a/platforms/win/contextmenu/kdecm.cpp
++++ b/platforms/win/contextmenu/kdecm.cpp
+@@ -23,7 +23,7 @@
+ #include <KQtCore/KQStringList>
+ #include <KQtCore/KQSettings>
+ 
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ 
+ #define INC_OLE2
+ 
+--- a/renamedlgplugins/audio/CMakeLists.txt
++++ b/renamedlgplugins/audio/CMakeLists.txt
+@@ -10,7 +10,7 @@
+ 
+ 
+ 
+-target_link_libraries(renaudioplugin  ${KDE4_KIO_LIBS} kmediaplayer )
++target_link_libraries(renaudioplugin  ${KDE4_KIO_LIBS} ${KDE4_LIB_INSTALL_DIR}/libkmediaplayer.so )
+ 
+ install(TARGETS renaudioplugin  DESTINATION ${PLUGIN_INSTALL_DIR} )
+ 

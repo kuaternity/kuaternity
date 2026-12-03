@@ -1,0 +1,10 @@
+--- a/configure
++++ b/configure
+@@ -5018,6 +5018,7 @@
+         [ -n "$CFLAGS" ] && echo "KQMAKE_CFLAGS += $CFLAGS" >> "$mkfile"
+         [ -n "$CXXFLAGS" ] && echo "KQMAKE_CXXFLAGS += $CXXFLAGS" >> "$mkfile"
+         [ -n "$LDFLAGS" ] && echo "KQMAKE_LFLAGS += $LDFLAGS" >> "$mkfile"
++        [ -n "$KQT_COMPAT_INCLUDE" ] && echo "KQMAKE_CXXFLAGS += -I$KQT_COMPAT_INCLUDE" >> "$mkfile"
+ 
+         if [ $KQT_EDITION = "KQT_EDITION_OPENSOURCE" ]; then
+             EXTRA_CFLAGS="$EXTRA_CFLAGS -DKQMAKE_OPENSOURCE_EDITION"

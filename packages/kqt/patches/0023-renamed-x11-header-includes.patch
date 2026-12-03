@@ -1,0 +1,132 @@
+--- a/src/gui/kernel/qapplication_x11.cpp
++++ b/src/gui/kernel/qapplication_x11.cpp
+@@ -120,7 +120,7 @@
+ #include <X11/extensions/Xfixes.h>
+ #endif // QT_NO_XFIXES
+ 
+-#include "qt_x11_p.h"
++#include "kqt_x11_p.h"
+ #include "qx11info_x11.h"
+ 
+ #define XK_MISCELLANY
+--- a/src/gui/kernel/qclipboard_x11.cpp
++++ b/src/gui/kernel/qclipboard_x11.cpp
+@@ -72,7 +72,7 @@
+ #include "qmap.h"
+ #include "qapplication_p.h"
+ #include "qevent.h"
+-#include "qt_x11_p.h"
++#include "kqt_x11_p.h"
+ #include "qx11info_x11.h"
+ #include "qimagewriter.h"
+ #include "qelapsedtimer.h"
+--- a/src/gui/kernel/qdesktopwidget_x11.cpp
++++ b/src/gui/kernel/qdesktopwidget_x11.cpp
+@@ -42,7 +42,7 @@
+ #include "qapplication.h"
+ #include "qdesktopwidget.h"
+ #include "qlibrary.h"
+-#include "qt_x11_p.h"
++#include "kqt_x11_p.h"
+ #include "qvariant.h"
+ #include "qwidget_p.h"
+ #include "qx11info_x11.h"
+--- a/src/gui/kernel/qdnd_x11.cpp
++++ b/src/gui/kernel/qdnd_x11.cpp
+@@ -66,7 +66,7 @@
+ 
+ #include "qdnd_p.h"
+ #include "qapplication_p.h"
+-#include "qt_x11_p.h"
++#include "kqt_x11_p.h"
+ #include "qx11info_x11.h"
+ 
+ #include "qwidget_p.h"
+--- a/src/gui/kernel/qeventdispatcher_x11.cpp
++++ b/src/gui/kernel/qeventdispatcher_x11.cpp
+@@ -44,7 +44,7 @@
+ #include "qapplication.h"
+ #include "qx11info_x11.h"
+ 
+-#include "qt_x11_p.h"
++#include "kqt_x11_p.h"
+ #include <private/qeventdispatcher_unix_p.h>
+ 
+ KQT_BEGIN_NAMESPACE
+--- a/src/gui/kernel/qguieventdispatcher_glib.cpp
++++ b/src/gui/kernel/qguieventdispatcher_glib.cpp
+@@ -44,7 +44,7 @@
+ #include "qapplication.h"
+ #include "qx11info_x11.h"
+ 
+-#include "qt_x11_p.h"
++#include "kqt_x11_p.h"
+ 
+ #include <glib.h>
+ 
+--- a/src/gui/kernel/qkde.cpp
++++ b/src/gui/kernel/qkde.cpp
+@@ -46,7 +46,7 @@
+ #include <KQtCore/qdebug.h>
+ #include <KQtCore/KQSettings>
+ #include "KQtGui/qstylefactory.h"
+-#include "qt_x11_p.h"
++#include "kqt_x11_p.h"
+ 
+ #if defined(KQ_WS_X11)
+ 
+--- a/src/gui/kernel/qkeymapper_x11.cpp
++++ b/src/gui/kernel/qkeymapper_x11.cpp
+@@ -47,7 +47,7 @@
+ 
+ #include "qapplication_p.h"
+ #include "qevent_p.h"
+-#include "qt_x11_p.h"
++#include "kqt_x11_p.h"
+ 
+ #ifndef KQT_NO_XKB
+ #  include <X11/XKBlib.h>
+--- a/src/gui/kernel/qmotifdnd_x11.cpp
++++ b/src/gui/kernel/qmotifdnd_x11.cpp
+@@ -77,7 +77,7 @@
+ #include "qtextcodec.h"
+ #include "qwidget.h"
+ #include "qevent.h"
+-#include "qt_x11_p.h"
++#include "kqt_x11_p.h"
+ #include "qx11info_x11.h"
+ #include "qiodevice.h"
+ #include "qdnd_p.h"
+--- a/src/gui/kernel/qwidget_x11.cpp
++++ b/src/gui/kernel/qwidget_x11.cpp
+@@ -64,7 +64,7 @@
+ 
+ #include <private/qpixmap_x11_p.h>
+ #include <private/qpaintengine_x11_p.h>
+-#include "qt_x11_p.h"
++#include "kqt_x11_p.h"
+ #include "qx11info_x11.h"
+ 
+ #include <stdlib.h>
+--- a/src/gui/kernel/qwidgetcreate_x11.cpp
++++ b/src/gui/kernel/qwidgetcreate_x11.cpp
+@@ -40,7 +40,7 @@
+ ****************************************************************************/
+ 
+ #include "qwidget.h"
+-#include "qt_x11_p.h"
++#include "kqt_x11_p.h"
+ 
+ /*
+   Internal Qt functions to create X windows.  We have put them in
+--- a/src/gui/kernel/qx11info_x11.cpp
++++ b/src/gui/kernel/qx11info_x11.cpp
+@@ -42,7 +42,7 @@
+ #include "qwidget.h"
+ #include "qpixmap.h"
+ #include "qx11info_x11.h"
+-#include "qt_x11_p.h"
++#include "kqt_x11_p.h"
+ 
+ KQT_BEGIN_NAMESPACE
+ 

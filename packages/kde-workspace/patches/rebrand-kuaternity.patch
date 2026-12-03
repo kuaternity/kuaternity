@@ -1,0 +1,74 @@
+--- a/kuaternity.desktop
++++ b/kuaternity.desktop
+@@ -0,0 +1,10 @@
++[Desktop Entry]
++Type=XSession
++Name=Kuaternity Desktop Environment
++GenericName=Desktop Environment
++Comment=Kuaternity (KDE 4 fork) on a modern X11 stack
++TryExec=/opt/kuaternity/bin/startkde
++Exec=/opt/kuaternity/bin/startkde
++DesktopNames=KDE;Kuaternity;X-KDE;
++X-KDE-PluginName=kuaternity
++Encoding=UTF-8
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -281,6 +281,9 @@
+ ########### install files ###############
+ if(NOT WIN32)
+   install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/startkde DESTINATION ${BIN_INSTALL_DIR})
++  # Kuaternity X11 session entry (display-manager agnostic: Xephyr, XDM, xinit).
++  # DESTINATION is relative to CMAKE_INSTALL_PREFIX, i.e. /opt/kuaternity/share/xsessions.
++  install(FILES kuaternity.desktop DESTINATION share/xsessions)
+ endif(NOT WIN32)
+ 
+ feature_summary(WHAT ALL INCLUDE_QUIET_PACKAGES FATAL_ON_MISSING_REQUIRED_PACKAGES)
+--- a/kinfocenter/main.cpp
++++ b/kinfocenter/main.cpp
+@@ -38,9 +38,9 @@
+ {
+ 	KLocale::setMainCatalog("kinfocenter");
+ 
+-	KAboutData aboutKInfoCenter( "kinfocenter", 0, ki18n("KDE Info Center"),
+-		WORKSPACE_VERSION_STRING, ki18n("The KDE Info Center"), KAboutData::License_GPL,
+-		ki18n("(c) 2009-2010, The KDE SC KInfocenter Development Team"));
++	KAboutData aboutKInfoCenter( "kinfocenter", 0, ki18n("Kuaternity Info Center"),
++		"1.0", ki18n("The Kuaternity Info Center"), KAboutData::License_GPL,
++		ki18n("(c) 2009-2010, The Kuaternity Developers"));
+ 
+ 	KQByteArray argv_0 = argv[0];
+ 	KAboutData *aboutData = &aboutKInfoCenter;
+--- a/ksmserver/main.cpp
++++ b/ksmserver/main.cpp
+@@ -230,9 +230,9 @@
+ 
+ extern "C" KDE_EXPORT int kdemain( int argc, char* argv[] )
+ {
+-    KAboutData aboutData( "ksmserver", 0, ki18n("The KDE Session Manager"),
++    KAboutData aboutData( "ksmserver", 0, ki18n("The Kuaternity Session Manager"),
+        version, ki18n(description), KAboutData::License_BSD,
+-       ki18n("(C) 2000, The KDE Developers"));
++       ki18n("(C) 2000, The Kuaternity Developers"));
+     aboutData.addAuthor(ki18n("Matthias Ettrich"),KLocalizedString(), "ettrich@kde.org");
+     aboutData.addAuthor(ki18n("Luboš Luňák"), ki18n( "Maintainer" ), "l.lunak@kde.org" );
+ 
+--- a/ksplash/kcm/ksplashthememgr.desktop
++++ b/ksplash/kcm/ksplashthememgr.desktop
+@@ -12,7 +12,7 @@
+ X-KDE-System-Settings-Parent-Category=desktop-appearance
+ X-KDE-Weight=100
+ 
+-Name=Splash Screen
++Name=Kuaternity Splash Screen
+ Name[af]=Spat Skerm
+ Name[ar]=شاشة البداية
+ Name[ast]=Pantalla Splash
+@@ -98,7 +98,7 @@
+ Name[x-test]=xxSplash Screenxx
+ Name[zh_CN]=欢迎屏幕
+ Name[zh_TW]=啟動畫面
+-Comment=Manager for Splash Screen Themes
++Comment=Manager for Kuaternity Splash Screen Themes
+ Comment[af]=Bestuurder vir Spat Skerm Temas
+ Comment[ar]=مدير سمِات شاشة البداية
+ Comment[ast]=Xestor pa los temes de la pantalla splash

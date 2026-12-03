@@ -1,0 +1,11 @@
+--- a/PhononConfig.cmake.in
++++ b/PhononConfig.cmake.in
+@@ -39,7 +39,7 @@
+                  PATHS ${currentDir}
+                  NO_DEFAULT_PATH)
+ elseif(PHONON_FIND_EXPERIMENTAL)
+-    find_package(@PHONON_LIB_SONAME_CAMEL@Experimental ${PHONON_VERSION} EXACT CONFIG KQUIET
++    find_package(@PHONON_LIB_SONAME_CAMEL@Experimental ${PHONON_VERSION} EXACT CONFIG QUIET
+                  PATHS ${currentDir}
+                  NO_DEFAULT_PATH)
+ endif()

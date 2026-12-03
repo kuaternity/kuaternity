@@ -1,0 +1,69 @@
+--- a/src/dbus/qdbuserror.cpp
++++ b/src/dbus/qdbuserror.cpp
+@@ -47,6 +47,7 @@
+ #include "qdbus_symbols_p.h"
+ #include "qdbusmessage.h"
+ #include "qdbusmessage_p.h"
++#include "qdbusutil_p.h"
+ 
+ #ifndef KQT_NO_DBUS
+ 
+@@ -154,6 +155,22 @@
+     return KQDBusError::Other;
+ }
+ 
++// Kuaternity (kqt): the two lookups above return a pointer into
++// errorMessages_string indexed by errorMessages_indices.  Any offset that is
++// out of sync with the blob (e.g. a rewritten string literal that changed a
++// literal's length) yields a substring of a neighbouring entry: an invalid
++// D-Bus error name.  libdbus aborts the whole process in
++// dbus_message_set_error_name() for those, so every name handed to
++// QDBusMessage::createError() goes through this guarded accessor and falls
++// back to a well-known valid name.
++static inline const char *errorNameForType(KQDBusError::ErrorType code)
++{
++    const char *name = get(code);
++    if (KQDBusUtil::isValidErrorName(KQLatin1String(name)))
++        return name;
++    return "org.freedesktop.DBus.Error.Failed";
++}
++
+ /*!
+     \class QDBusError
+     \inmodule QtDBus
+@@ -276,7 +293,7 @@
+ KQDBusError::KQDBusError(ErrorType error, const KQString &mess)
+     : code(error)
+ {
+-    nm = KQLatin1String(::get(error));
++    nm = KQLatin1String(errorNameForType(error));
+     msg = mess;
+ }
+ 
+@@ -352,7 +369,7 @@
+ */
+ KQString KQDBusError::errorString(ErrorType error)
+ {
+-    return KQLatin1String(::get(error));
++    return KQLatin1String(errorNameForType(error));
+ }
+ 
+ #ifndef KQT_NO_DEBUG_STREAM
+--- a/src/dbus/qdbusmessage.cpp
++++ b/src/dbus/qdbusmessage.cpp
+@@ -142,9 +142,12 @@
+         }
+         break;
+     case DBUS_MESSAGE_TYPE_ERROR:
+-        // error name can't be empty
+-        if (!d_ptr->parametersValidated
+-            && !KQDBusUtil::checkErrorName(d_ptr->name, KQDBusUtil::EmptyNotAllowed, error))
++        // error name can't be empty.  Kuaternion (kqt): the validation must run
++        // even when parametersValidated is set - QDBusMessage::createErrorReply()
++        // presets that flag because the built-in KQDBusError names are assumed
++        // valid, and libdbus aborts the process (assertion in
++        // dbus_message_set_error_name) when it is handed anything else.
++        if (!KQDBusUtil::checkErrorName(d_ptr->name, KQDBusUtil::EmptyNotAllowed, error))
+             return 0;
+ 
+         msg = q_dbus_message_new(DBUS_MESSAGE_TYPE_ERROR);

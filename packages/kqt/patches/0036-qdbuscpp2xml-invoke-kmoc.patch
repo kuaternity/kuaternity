@@ -1,0 +1,11 @@
+--- a/tools/qdbus/qdbuscpp2xml/qdbuscpp2xml.cpp
++++ b/tools/qdbus/qdbuscpp2xml/qdbuscpp2xml.cpp
+@@ -396,7 +396,7 @@
+         else {
+             // run moc on this file
+             KQProcess proc;
+-            proc.start(KQLibraryInfo::location(KQLibraryInfo::BinariesPath) + KQLatin1String("/moc"), KQStringList() << KQFile::decodeName(argv[i]), KQIODevice::ReadOnly | KQIODevice::Text);
++            proc.start(KQLibraryInfo::location(KQLibraryInfo::BinariesPath) + KQLatin1String("/kmoc"), KQStringList() << KQFile::decodeName(argv[i]), KQIODevice::ReadOnly | KQIODevice::Text);
+ 
+             if (!proc.waitForStarted()) {
+                 fprintf(stderr, PROGRAMNAME ": could not execute moc! Aborting.\n");

@@ -1,0 +1,19 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(Konsole)
+ 
+ find_package(KDE4 4.7.0 REQUIRED)
+@@ -13,6 +15,10 @@
+ add_subdirectory( src )
+ add_subdirectory( data )
+ add_subdirectory( desktop )
++if(WITH_KDOCTOOLS)
+ add_subdirectory( doc/manual )
++else(WITH_KDOCTOOLS)
++  message(STATUS "Kuaternity: DocBook toolchain gutted; skipping doc/manual")
++endif(WITH_KDOCTOOLS)
+ 
+ macro_display_feature_log()

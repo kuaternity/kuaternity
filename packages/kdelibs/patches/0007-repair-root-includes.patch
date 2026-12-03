@@ -1,0 +1,562 @@
+--- a/kdecore/kernel/kcomponentdata.cpp
++++ b/kdecore/kernel/kcomponentdata.cpp
+@@ -31,7 +31,7 @@
+ #include "klocale.h"
+ #include "kconfiggroup.h"
+ #include "kstandarddirs.h"
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ 
+ KComponentData::KComponentData()
+     : d(0)
+--- a/kdecore/kernel/kcomponentdata_p.h
++++ b/kdecore/kernel/kcomponentdata_p.h
+@@ -22,7 +22,7 @@
+ 
+ #include "kcomponentdata.h"
+ #include <KQAtomicInt>
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ #include <KQString>
+ 
+ #include <kconfig.h>
+--- a/kdecore/localization/probers/UnicodeGroupProber.cpp
++++ b/kdecore/localization/probers/UnicodeGroupProber.cpp
+@@ -27,7 +27,7 @@
+ 
+ #include "ctype_test_p.h"
+ 
+-#include <KQtAlgorithms>
++#include <KQtCore/qalgorithms.h>
+ #include <math.h>
+ 
+ namespace kencodingprober {
+--- a/kdecore/services/kmimetyperepository.cpp
++++ b/kdecore/services/kmimetyperepository.cpp
+@@ -28,7 +28,7 @@
+ #include "kfoldermimetype.h"
+ #include <KQFile>
+ #include <KQProcess>
+-#include <KQtEndian>
++#include <KQtCore/qendian.h>
+ 
+ extern int servicesDebugArea();
+ 
+--- a/kdecore/services/kservicetypeprofile.cpp
++++ b/kdecore/services/kservicetypeprofile.cpp
+@@ -31,7 +31,7 @@
+ #include <kconfiggroup.h>
+ 
+ #include <KQtCore/KQHash>
+-#include <KQtAlgorithms>
++#include <KQtCore/qalgorithms.h>
+ 
+ // servicetype -> profile
+ class KServiceTypeProfiles : public KQHash<KQString, KServiceTypeProfileEntry *>
+--- a/kdecore/tests/globalcleanuptest.cpp
++++ b/kdecore/tests/globalcleanuptest.cpp
+@@ -18,7 +18,7 @@
+ */
+ 
+ #include <KQtCore/KQCoreApplication>
+-#include <KQtGlobal>
++#include <KQtCore/qglobal.h>
+ #include <kcomponentdata.h>
+ #include <ksharedconfig.h>
+ #include <kconfiggroup.h>
+--- a/kdecore/tests/ktcpsockettest.h
++++ b/kdecore/tests/ktcpsockettest.h
+@@ -20,7 +20,7 @@
+ #ifndef KTCPSOCKETTEST_H
+ #define KTCPSOCKETTEST_H
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ 
+ class Server;
+ 
+--- a/kdeui/plotting/kplotobject.cpp
++++ b/kdeui/plotting/kplotobject.cpp
+@@ -20,7 +20,7 @@
+ 
+ #include "kplotobject.h"
+ 
+-#include <KQtAlgorithms>
++#include <KQtCore/qalgorithms.h>
+ #include <KQPainter>
+ 
+ #include <kdebug.h>
+--- a/kdeui/plotting/kplotpoint.cpp
++++ b/kdeui/plotting/kplotpoint.cpp
+@@ -20,7 +20,7 @@
+ 
+ #include "kplotpoint.h"
+ 
+-#include <KQtAlgorithms>
++#include <KQtCore/qalgorithms.h>
+ #include <KQPainter>
+ 
+ #include <kdebug.h>
+--- a/kdeui/plotting/kplotwidget.cpp
++++ b/kdeui/plotting/kplotwidget.cpp
+@@ -29,7 +29,7 @@
+ #include <KQPainter>
+ #include <KQPixmap>
+ #include <KQToolTip>
+-#include <KQtAlgorithms>
++#include <KQtCore/qalgorithms.h>
+ 
+ #include "kplotaxis.h"
+ #include "kplotpoint.h"
+--- a/kdeui/tests/bihash/benchmarks.cpp
++++ b/kdeui/tests/bihash/benchmarks.cpp
+@@ -20,7 +20,7 @@
+ */
+ 
+ #include <KQtCore/KQObject>
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ 
+ #define KBIHASH 1
+ // #define BOOST_BIMAP 1
+--- a/kdeui/tests/kdescendantentitiesproxymodeltest.cpp
++++ b/kdeui/tests/kdescendantentitiesproxymodeltest.cpp
+@@ -17,8 +17,8 @@
+     02110-1301, USA.
+ */
+ 
+-#include <KQtTest>
+-#include <KQtCore>
++#include <KQtTest/KQtTest>
++#include <KQtCore/KQtCore>
+ #include <qtest_kde.h>
+ #include <qtestevent.h>
+ 
+--- a/kdeui/tests/kmanagerselectiontest.cpp
++++ b/kdeui/tests/kmanagerselectiontest.cpp
+@@ -20,7 +20,7 @@
+ */
+ #include "kmanagerselectiontest.h"
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ 
+ #include <kapplication.h>
+ #include <kmanagerselection.h>
+--- a/kdeui/tests/kselectionproxymodeltest.cpp
++++ b/kdeui/tests/kselectionproxymodeltest.cpp
+@@ -20,7 +20,7 @@
+ #include "kselectionproxymodeltestsuite.h"
+ 
+ #include <KQTimer>
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ 
+ #include "../itemviews/kselectionproxymodel.h"
+ 
+--- a/kdeui/tests/kwallettest.cpp
++++ b/kdeui/tests/kwallettest.cpp
+@@ -20,7 +20,7 @@
+ */
+ #include "kwallettest.h"
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include <KQWidget>
+ 
+ #include <kwallet.h>
+--- a/kdeui/tests/proxymodeltestsuite/proxymodeltest.h
++++ b/kdeui/tests/proxymodeltestsuite/proxymodeltest.h
+@@ -20,8 +20,8 @@
+ #ifndef PROXY_MODEL_TEST_H
+ #define PROXY_MODEL_TEST_H
+ 
+-#include <KQtTest>
+-#include <KQtCore>
++#include <KQtTest/KQtTest>
++#include <KQtCore/KQtCore>
+ #include <qtestevent.h>
+ #include <KQItemSelectionRange>
+ #include <KQAbstractProxyModel>
+--- a/kdeui/tests/testmodelqueuedconnections.cpp
++++ b/kdeui/tests/testmodelqueuedconnections.cpp
+@@ -18,8 +18,8 @@
+ */
+ 
+ #include <KQObject>
+-#include <KQtTest>
+-#include <KQtCore>
++#include <KQtTest/KQtTest>
++#include <KQtCore/KQtCore>
+ #include <qtest_kde.h>
+ #include <qtestevent.h>
+ 
+--- a/kdeui/widgets/kcharselectdata.cpp
++++ b/kdeui/widgets/kcharselectdata.cpp
+@@ -23,7 +23,7 @@
+ #include <KQStringList>
+ #include <KQFile>
+ #include <qendian.h>
+-#include <KQtConcurrentRun>
++#include <KQtCore/KQtConcurrentRun>
+ 
+ #include <string.h>
+ #include <klocalizedstring.h>
+--- a/khtml/ecma/debugger/debugwindow.cpp
++++ b/khtml/ecma/debugger/debugwindow.cpp
+@@ -25,7 +25,7 @@
+ 
+ #include <KQSharedData>
+ #include <KQDebug>
+-#include <KQtAlgorithms>
++#include <KQtCore/qalgorithms.h>
+ 
+ #include <ktoolbar.h>
+ #include <kstatusbar.h>
+--- a/khtml/html/html_canvasimpl.cpp
++++ b/khtml/html/html_canvasimpl.cpp
+@@ -71,7 +71,7 @@
+ #include <kjs/global.h>
+ #include <kjs/operations.h> //uglyyy: needs for inf/NaN tests
+ 
+-#include <KQtAlgorithms>
++#include <KQtCore/qalgorithms.h>
+ #include <KQtCore/KQCharRef>
+ #include <KQtCore/KQPoint>
+ #include <KQtCore/KQLocale>
+--- a/khtml/misc/arena.h
++++ b/khtml/misc/arena.h
+@@ -40,7 +40,7 @@
+ #define ARENA_H
+ 
+ #include <config-khtml.h>
+-#include <KQtGlobal>
++#include <KQtCore/qglobal.h>
+ 
+ // VG annotations for arenas disabled since still buggy
+ #if 0 && defined(HAVE_VALGRIND_MEMCHECK_H) && !defined(NDEBUG)
+--- a/khtml/misc/woff-private.h
++++ b/khtml/misc/woff-private.h
+@@ -28,7 +28,7 @@
+ #define WOFF_PRIVATE_H_
+ 
+ #include "woff.h"
+-#include <KQtGlobal>
++#include <KQtCore/qglobal.h>
+ 
+ /* private definitions used in the WOFF encoder/decoder functions */
+ 
+--- a/khtml/rendering/font.cpp
++++ b/khtml/rendering/font.cpp
+@@ -42,7 +42,7 @@
+ #include <KQtCore/KQHash>
+ #include <KQtGui/KQPainter>
+ #include <KQtGui/KQFontDatabase>
+-#include <KQtGlobal>
++#include <KQtCore/qglobal.h>
+ 
+ // for SVG
+ #include "dom/dom_string.h"
+--- a/khtml/test_regression_fontoverload.cpp
++++ b/khtml/test_regression_fontoverload.cpp
+@@ -36,7 +36,7 @@
+ #include <KQtGui/KQX11Info>
+ #include <KQtGui/KQPainter>
+ #include <fixx11h.h>
+-#include <KQtGlobal>
++#include <KQtCore/qglobal.h>
+ #include <kdebug.h>
+ 
+ struct MetricsInfo {
+--- a/khtml/xpath/functions.cpp
++++ b/khtml/xpath/functions.cpp
+@@ -30,7 +30,7 @@
+ #include "xml/dom_elementimpl.h"
+ #include "kjs/operations.h"
+ 
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ 
+ #include <math.h>
+ 
+--- a/khtml/xpath/interpreter_tester.cpp
++++ b/khtml/xpath/interpreter_tester.cpp
+@@ -40,7 +40,7 @@
+ #include <kcmdlineargs.h>
+ 
+ #include <KQBuffer>
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ 
+ using namespace KDOM;
+ 
+--- a/khtml/xpath/parser.cpp
++++ b/khtml/xpath/parser.cpp
+@@ -102,7 +102,7 @@
+ 
+ #include <KQList>
+ #include <KQPair>
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ 
+ #define YYDEBUG 1
+ 
+--- a/khtml/xpath/parser_tester.cpp
++++ b/khtml/xpath/parser_tester.cpp
+@@ -25,7 +25,7 @@
+ #include "parsedstatement.h"
+ 
+ #include <KQtXml/KQDomDocument>
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ 
+ KQString indentedTree( const KQString &markup )
+ {
+--- a/khtml/xpath/step.cpp
++++ b/khtml/xpath/step.cpp
+@@ -33,7 +33,7 @@
+ 
+ #include "step.h"
+ 
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ 
+ using namespace DOM;
+ using namespace DOM::XPath;
+--- a/khtml/xpath/tokenizer_tester.cpp
++++ b/khtml/xpath/tokenizer_tester.cpp
+@@ -29,7 +29,7 @@
+ #include "parser.h"       //
+ 
+ #include <KQStringList>
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ 
+ extern int xpathyylex();
+ extern void initTokenizer( KQString s );
+--- a/kinit/kwrapper_win.cpp
++++ b/kinit/kwrapper_win.cpp
+@@ -50,7 +50,7 @@
+ 
+ #include <KQString>
+ #include <KQProcess>
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ #include <KQFileInfo>
+ #include <KQCoreApplication>
+ #include <KQList>
+--- a/kio/kio/kautomount.h
++++ b/kio/kio/kautomount.h
+@@ -22,7 +22,7 @@
+ #include <KQtCore/KQObject>
+ #include <KQtCore/KQString>
+ 
+-#include <KQtGlobal>
++#include <KQtCore/qglobal.h>
+ 
+ #include <kio/kio_export.h>
+ 
+--- a/kio/kio/kfileitemactions.cpp
++++ b/kio/kio/kfileitemactions.cpp
+@@ -35,7 +35,7 @@
+ #include <kstandarddirs.h>
+ #include <kservicetypetrader.h>
+ #include <KQFile>
+-#include <KQtAlgorithms>
++#include <KQtCore/qalgorithms.h>
+ 
+ #include <KQtDBus/KQtDBus>
+ 
+--- a/knewstuff/tests/knewstuff2_download.cpp
++++ b/knewstuff/tests/knewstuff2_download.cpp
+@@ -33,7 +33,7 @@
+ #include <KQtGui/KQTabWidget>
+ #include <KQtGui/KQTableWidget>
+ //FIXME just include as needed
+-#include <KQtGui>
++#include <KQtGui/KQtGui>
+ 
+ #include <unistd.h> // for exit()
+ #include <stdio.h> // for stdout
+--- a/knewstuff/tests/knewstuffauthortest.cpp
++++ b/knewstuff/tests/knewstuffauthortest.cpp
+@@ -18,8 +18,8 @@
+ 
+ // unit test for author
+ 
+-#include <KQtTest>
+-#include <KQtCore>
++#include <KQtTest/KQtTest>
++#include <KQtCore/KQtCore>
+ 
+ #include <qtest_kde.h>
+ 
+--- a/knewstuff/tests/knewstuffentrytest.cpp
++++ b/knewstuff/tests/knewstuffentrytest.cpp
+@@ -18,8 +18,8 @@
+ 
+ // unit test for entry
+ 
+-#include <KQtTest>
+-#include <KQtCore>
++#include <KQtTest/KQtTest>
++#include <KQtCore/KQtCore>
+ 
+ #include <qtest_kde.h>
+ 
+--- a/knewstuff/tests/testTranslatable.cpp
++++ b/knewstuff/tests/testTranslatable.cpp
+@@ -18,8 +18,8 @@
+ 
+ // unit test for ktranslatable
+ 
+-#include <KQtTest>
+-#include <KQtCore>
++#include <KQtTest/KQtTest>
++#include <KQtCore/KQtCore>
+ 
+ #include <qtest_kde.h>
+ 
+--- a/kparts/scriptableextension.h
++++ b/kparts/scriptableextension.h
+@@ -21,7 +21,7 @@
+ #ifndef kparts_scriptableextension_h
+ #define kparts_scriptableextension_h
+ 
+-#include <KQtGlobal>
++#include <KQtCore/qglobal.h>
+ #include <KQObject>
+ #include <KQVariant>
+ #include <kparts/part.h>
+--- a/kross/core/krossconfig.cpp
++++ b/kross/core/krossconfig.cpp
+@@ -21,7 +21,7 @@
+ 
+ #ifdef KROSS_DEBUG_ENABLED
+ 
+-#include <KQtDebug>
++#include <KQtCore/qdebug.h>
+ 
+ using namespace Kross;
+ 
+--- a/nepomuk/core/resourcewatcher.cpp
++++ b/nepomuk/core/resourcewatcher.cpp
+@@ -24,7 +24,7 @@
+ #include "resourcewatchermanagerinterface.h"
+ #include "resourcemanager.h"
+ 
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ 
+ #include "resource.h"
+ 
+--- a/nepomuk/test/dynamicresourcefacettest.cpp
++++ b/nepomuk/test/dynamicresourcefacettest.cpp
+@@ -49,7 +49,7 @@
+ #include <KQtCore/KQTimer>
+ #include <KQSignalSpy>
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include "qtest_kde.h"
+ #include "kdebug.h"
+ 
+--- a/nepomuk/test/proxyfacettest.cpp
++++ b/nepomuk/test/proxyfacettest.cpp
+@@ -30,7 +30,7 @@
+ 
+ #include <Soprano/Vocabulary/NAO>
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include "qtest_kde.h"
+ 
+ using namespace Nepomuk::Utils;
+--- a/nepomuk/test/qtest_querytostring.h
++++ b/nepomuk/test/qtest_querytostring.h
+@@ -26,7 +26,7 @@
+ #include "term.h"
+ #include "class.h"
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ 
+ namespace KQTest {
+     template<>
+--- a/nepomuk/test/queryparsertest.cpp
++++ b/nepomuk/test/queryparsertest.cpp
+@@ -31,7 +31,7 @@
+ #include "comparisonterm.h"
+ #include "nfo.h"
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include <qtest_kde.h>
+ 
+ #include "ktempdir.h"
+--- a/nepomuk/test/queryserializertest.cpp
++++ b/nepomuk/test/queryserializertest.cpp
+@@ -36,7 +36,7 @@
+ #include "pimo.h"
+ #include "property.h"
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ 
+ #include <Soprano/LiteralValue>
+ #include <Soprano/Node>
+--- a/nepomuk/test/querytest.cpp
++++ b/nepomuk/test/querytest.cpp
+@@ -40,7 +40,7 @@
+ #include "variant.h"
+ #include "resource.h"
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ 
+ #include <Soprano/LiteralValue>
+ #include <Soprano/Node>
+--- a/nepomuk/test/simplefacettest.cpp
++++ b/nepomuk/test/simplefacettest.cpp
+@@ -28,7 +28,7 @@
+ 
+ #include <Soprano/Vocabulary/NAO>
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include "qtest_kde.h"
+ 
+ 
+--- a/nepomuk/test/typefacettest.cpp
++++ b/nepomuk/test/typefacettest.cpp
+@@ -31,7 +31,7 @@
+ 
+ #include <Soprano/Vocabulary/NAO>
+ 
+-#include <KQtTest>
++#include <KQtTest/KQtTest>
+ #include <KQScopedPointer>
+ #include "qtest_kde.h"
+ 
+--- a/solid/solid/backends/udisks2/udisks2.h
++++ b/solid/solid/backends/udisks2/udisks2.h
+@@ -22,7 +22,7 @@
+ #define SOLID_BACKENDS_UDISKS2_H
+ 
+ #include <KQMetaType>
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ #include <KQVariant>
+ #include <KQMap>
+ #include <KQList>
+--- a/solid/solid/backends/udisks2/udisksmanager.cpp
++++ b/solid/solid/backends/udisks2/udisksmanager.cpp
+@@ -23,7 +23,7 @@
+ 
+ #include <KQtCore/KQCoreApplication>
+ #include <KQtCore/KQDebug>
+-#include <KQtDBus>
++#include <KQtDBus/KQtDBus>
+ #include <KQtXml/KQDomDocument>
+ 
+ #include "../shared/rootdevice.h"

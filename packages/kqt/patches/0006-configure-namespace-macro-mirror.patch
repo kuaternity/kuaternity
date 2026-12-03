@@ -1,0 +1,19 @@
+--- a/configure
++++ b/configure
+@@ -735,13 +735,13 @@
+ #ifndef KQT_3RDPARTY_COMPAT_H
+ #define KQT_3RDPARTY_COMPAT_H
+ #ifndef QT_BEGIN_NAMESPACE
+-#define QT_BEGIN_NAMESPACE namespace KQt {
++#define QT_BEGIN_NAMESPACE KQT_BEGIN_NAMESPACE
+ #endif
+ #ifndef QT_END_NAMESPACE
+-#define QT_END_NAMESPACE }
++#define QT_END_NAMESPACE KQT_END_NAMESPACE
+ #endif
+ #ifndef QT_USE_NAMESPACE
+-#define QT_USE_NAMESPACE using namespace KQt;
++#define QT_USE_NAMESPACE KQT_USE_NAMESPACE
+ #endif
+ #endif
+ EOF

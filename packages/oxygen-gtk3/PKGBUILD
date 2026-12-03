@@ -1,0 +1,49 @@
+# Maintainer: Kuaternity Build <builder@kuaternity.local>
+pkgname=kuaternity-oxygen-gtk3
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="Kuaternion Oxygen widget style engine for GTK3 3.24 (Oxygen theme for nm-applet, Firefox, Steam)"
+arch=('x86_64')
+url="https://download.kde.org/Attic/oxygen-gtk3/1.4.1/"
+license=('LGPL' 'GPL')
+depends=('kuaternity-kdelibs')
+makedepends=('cmake' 'pkgconf')
+options=(strip !libtool !staticlibs !debug)
+
+# The tarball is kept next to this PKGBUILD (makepkg looks in $startdir first),
+# so the package builds without a network download.
+source=("oxygen-gtk3-1.4.1.tar.bz2")
+sha256sums=('SKIP')
+
+MAKEFLAGS="-j12"
+
+prepare() {
+  cd "$srcdir/oxygen-gtk3-1.4.1"
+  python3 "$startdir/fix-cmake4.py" CMakeLists.txt
+}
+
+build() {
+  cd "$srcdir/oxygen-gtk3-1.4.1"
+  mkdir -p build && cd build
+
+  # GTK3 3.24 is 3+ minor versions newer than what oxygen-gtk3 1.4.1 was
+  # written against; the engine still compiles, but several GtkStyleContext
+  # helpers it uses are deprecated and -Werror flags must stay off.
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_C_FLAGS="-Wno-deprecated-declarations -Wno-error" \
+    -DCMAKE_CXX_FLAGS="-Wno-deprecated-declarations -Wno-error" \
+    -DOXYGEN_DEBUG=0 \
+    -DOXYGEN_ICON_HACK=1 \
+    -DOXYGEN_FORCE_KDE_ICONS_AND_FONTS=1 \
+    -DINSTALL_PATH_GTK_ENGINES=/opt/kuaternity/lib/gtk-3.0/3.0.0/theming-engines \
+    -DINSTALL_PATH_GTK_THEMES=/opt/kuaternity/share/themes
+  make -j12
+}
+
+package() {
+  cd "$srcdir/oxygen-gtk3-1.4.1/build"
+  make DESTDIR="$pkgdir" install
+}

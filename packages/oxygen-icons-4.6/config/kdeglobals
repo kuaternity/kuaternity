@@ -1,0 +1,10 @@
+# Kuaternity global KDE defaults (lowest precedence layer - a user's
+# ~/.kde4/share/config/kdeglobals always overrides these values).
+#
+# The theme directory is oxygen-4.6: KDE resolves an icon theme by *directory
+# name* (KIconTheme builds "<dir>/<Theme value>/index.theme" and falls back to
+# KIconTheme::defaultThemeName() == "oxygen" when it is not found), so the
+# configuration value has to be the directory name even though the theme's own
+# Name= is "Oxygen 4.6".
+[Icons]
+Theme=oxygen-4.6

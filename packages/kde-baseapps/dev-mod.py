@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""Deterministic scratch-tree modifications for the kde-baseapps Phase 4 build.
+
+Run INSIDE the kuaternity-dev container.  Baseline is a pristine tarball
+extract + scripts/rename_kqt.py; this script adds only the Kuaternity
+compatibility/rebrand changes that become packages/kde-baseapps/patches/*.patch.
+"""
+from pathlib import Path
+import re
+
+ROOT = Path("/tmp/kba-work/kde-baseapps-16.08.3")
+
+
+def edit(rel, old, new, count=1):
+    p = ROOT / rel
+    s = p.read_text()
+    n = s.count(old)
+    if n < count:
+        raise SystemExit(f"MISSING in {rel}: {old[:90]!r} (found {n}, want {count})")
+    p.write_text(s.replace(old, new, count if count else -1))
+
+
+# ---- 0001: CMake 4.x minimum-version hygiene --------------------------------
+# CMake 4.5 rejects cmake_minimum_required(VERSION 2.8.9); only the top-level
+# CMakeLists.txt carries a minimum version in this tree.
+edit("CMakeLists.txt", "cmake_minimum_required(VERSION 2.8.9)",
+     "cmake_minimum_required(VERSION 3.10)")
+for q in list(ROOT.rglob("CMakeLists.txt")) + list(ROOT.rglob("*.cmake")):
+    s = q.read_text()
+    s2 = re.sub(r"cmake_minimum_required\(VERSION (?:2\.[0-9]+(?:\.[0-9]+)?)(?: FATAL_ERROR)?\)",
+                "cmake_minimum_required(VERSION 3.10)", s)
+    if s2 != s:
+        q.write_text(s2)
+
+# KDE 4 has many plain test executables that do not honour KDE4_BUILD_TESTS.
+# Guard every test subdirectory with the option we pass as OFF.
+for p in ROOT.rglob("CMakeLists.txt"):
+    lines = p.read_text().splitlines(keepends=True)
+    out = []
+    changed = False
+    for line in lines:
+        if re.match(r"^\s*add_subdirectory\s*\(\s*[^)]*test[^)]*\s*\)\s*$", line, re.I):
+            indent = re.match(r"^\s*", line).group(0)
+            out.append(f"{indent}if(KDE4_BUILD_TESTS)\n")
+            out.append(line)
+            out.append(f"{indent}endif(KDE4_BUILD_TESTS)\n")
+            changed = True
+        else:
+            out.append(line)
+    if changed:
+        p.write_text("".join(out))
+
+# ---- 0001: gutted subdirectories --------------------------------------------
+# The plasma/applets/folderview applet links ${KDE4_PLASMA_LIBS} (libplasma),
+# which kdelibs skips because Kqt gutted both KQtScript and KQtDeclarative.
+# CMake's if() treats the *-NOTFOUND strings the compat layer exports as false,
+# so this guard mirrors kdelibs/kde-runtime.
+edit("CMakeLists.txt", "macro_optional_add_subdirectory( plasma )",
+     "if(KQT_QTDECLARATIVE_LIBRARY AND KQT_QTSCRIPT_LIBRARY)\n"
+     "  macro_optional_add_subdirectory( plasma )\n"
+     "else(KQT_QTDECLARATIVE_LIBRARY AND KQT_QTSCRIPT_LIBRARY)\n"
+     '  message(STATUS "Kuaternity: KQtScript/KQtDeclarative gutted and libplasma not built; skipping plasma")\n'
+     "endif()")
+# doc/ is the handbook tree: it needs the DocBook XSL toolchain and meinproc4,
+# both gutted from Kuaternity (kdelibs kdoctools).  Gate it on WITH_KDOCTOOLS.
+edit("CMakeLists.txt", "macro_optional_add_subdirectory( doc )",
+     "if(WITH_KDOCTOOLS)\n"
+     "  macro_optional_add_subdirectory( doc )\n"
+     "else(WITH_KDOCTOOLS)\n"
+     '  message(STATUS "Kuaternity: DocBook toolchain gutted; skipping doc")\n'
+     "endif(WITH_KDOCTOOLS)")
+edit("CMakeLists.txt", 'find_package(KDE4 4.10.60 REQUIRED)\n',
+     'find_package(KDE4 4.10.60 REQUIRED)\n'
+     'option(WITH_KDOCTOOLS "Build the DocBook toolchain (needs DocBook DTD/XSL)" OFF)\n')
+
+print("scratch modifications applied")
+
+# ---- 0002: restore QUIET keyword collateral from rename_kqt.py -------------
+for q in list(ROOT.rglob("*.cmake")) + list(ROOT.rglob("CMakeLists.txt")):
+    s = q.read_text()
+    s2 = re.sub(r"\bKQUIETLY\b", "QUIETLY", s)
+    s2 = re.sub(r"\bKQUIET\b", "QUIET", s2)
+    if s2 != s:
+        q.write_text(s2)
+
+print("quiet restoration applied")
+
+# ---- 0003: D-Bus QtTypeName annotation names ---------------------------------
+# rename_kqt.py prefixed the annotation names to com.trolltech.KQtDBus.KQtTypeName,
+# but qdbusxml2cpp only recognises com.trolltech.QtDBus.QtTypeName (and the
+# org.qtproject spelling).  Keep the K-prefixed *values* (qdbusxml2cpp echoes them
+# as C++ type names and its output rewriting keeps them K-prefixed); revert only
+# the annotation *name* so type resolution works again.
+for p in ROOT.rglob("*.xml"):
+    s = p.read_text(encoding="utf-8", errors="surrogateescape")
+    s2 = s.replace("com.trolltech.KQtDBus.KQtTypeName",
+                   "com.trolltech.QtDBus.QtTypeName")
+    if s2 != s:
+        p.write_text(s2, encoding="utf-8", errors="surrogateescape")
+
+# ---- 0003: repair root-level forwarding includes ------------------------------
+# The deterministic rename turns <QtFoo> into <KQtFoo>, but only real module
+# directories are installed under /opt/kuaternity/include.  Map the module
+# shims to the concrete headers that exist in the isolated Kqt install.
+include_map = {
+    "KQtCore": "KQtCore/KQtCore",
+    "KQtGui": "KQtGui/KQtGui",
+    "KQtDBus": "KQtDBus/KQtDBus",
+    "KQtTest": "KQtTest/KQtTest",
+    "KQtDebug": "KQtCore/qdebug.h",
+    "KQtAlgorithms": "KQtCore/qalgorithms.h",
+    "KQtGlobal": "KQtCore/qglobal.h",
+    "KQtEndian": "KQtCore/qendian.h",
+    "KQtConcurrentRun": "KQtCore/KQtConcurrentRun",
+    "KQtConcurrentMap": "KQtCore/KQtConcurrentMap",
+    "KQtConcurrentFilter": "KQtCore/KQtConcurrentFilter",
+}
+for p in ROOT.rglob("*"):
+    if p.suffix not in (".h", ".cpp"):
+        continue
+    s = p.read_text(encoding="utf-8", errors="surrogateescape")
+    out = s
+    for old, new in include_map.items():
+        out = out.replace(f"#include <{old}>", f"#include <{new}>")
+    if out != s:
+        p.write_text(out, encoding="utf-8", errors="surrogateescape")
+
+# ---- 0003: rellinks Qt3Support insertItem removal ----------------------------
+# konq-plugins/rellinks uses the Qt3-compat KQMenu::insertItem().  Kuaternity's
+# Kqt was built with -no-qt3support, so KQMenu::insertAny() (the implementation
+# behind the inline insertItem wrappers) is not exported by libKQtGui.so and
+# librellinksplugin.so fails to link with "undefined symbol:
+# KQMenu::insertAny(...)".  Synthesize Qt4-style ids with a counter and
+# addAction()+setData() instead of reintroducing the gutted Qt3 support layer.
+RELLINKS = "konq-plugins/rellinks/plugin_rellinks.cpp"
+edit(RELLINKS, "K_EXPORT_PLUGIN(RelLinksFactory(aboutdata) )\n",
+     "K_EXPORT_PLUGIN(RelLinksFactory(aboutdata) )\n"
+     "\n"
+     "// Kuaternity: Kqt has no Qt3Support (insertItem/insertAny gutted);\n"
+     "// synthesise stable menu-item ids for element_map with a plain counter.\n"
+     "static int s_rellinksActionId = 0;\n")
+s = (ROOT / RELLINKS).read_text()
+n = s.count("int id = kactionmenu_map[lrel]->menu()->insertItem( title );")
+if n != 2:
+    raise SystemExit(f"expected 2 bare insertItem call sites, found {n}")
+s = s.replace("int id = kactionmenu_map[lrel]->menu()->insertItem( title );",
+              "int id = ++s_rellinksActionId;\n"
+              "            kactionmenu_map[lrel]->menu()->addAction( title )->setData( id );")
+old_unclassified = 'int id = kactionmenu_map["unclassified"]->menu()->insertItem( lrel + " : " + title );'
+if s.count(old_unclassified) != 1:
+    raise SystemExit("unclassified insertItem call site not found")
+s = s.replace(old_unclassified,
+              'int id = ++s_rellinksActionId;\n'
+              '                kactionmenu_map["unclassified"]->menu()->addAction( lrel + " : " + title )->setData( id );')
+(ROOT / RELLINKS).write_text(s)
+
+# ---- 0001/0003: dolphin knewstuff3 (libattica) removal -----------------------
+# kdelibs skips knewstuff3 because no Qt4 libattica exists, so
+# <knewstuff3/knewstuffbutton.h> is not installed and KDE4_KNEWSTUFF3_LIBS
+# resolves to the dangling imported-target name KDE4__knewstuff3 ("mold: fatal:
+# library not found").  Neither dolphinprivate4 nor kdeinit_dolphin4 uses KNS3
+# symbols; drop the link entries (never re-add attica).
+# dolphinprivate4's kitemviews/private/kpixmapmodifier.cpp calls XRender*
+# directly (guarded by HAVE_XRENDER); upstream's conditional link line uses
+# ${X11_Xrender_LIB}, which only resolves because the PKGBUILD passes
+# -DX11_Xrender_LIB=/usr/lib/libXrender.so.
+edit("dolphin/src/CMakeLists.txt",
+     "target_link_libraries(\n"
+     "    dolphinprivate4\n"
+     "    ${KDE4_KFILE_LIBS}\n"
+     "    konq\n"
+     "    ${KDE4_KNEWSTUFF3_LIBS}\n"
+     ")",
+     "target_link_libraries(\n"
+     "    dolphinprivate4\n"
+     "    ${KDE4_KFILE_LIBS}\n"
+     "    konq\n"
+     ")")
+edit("dolphin/src/CMakeLists.txt",
+     "    konq\n"
+     "    dolphinprivate4\n"
+     "    ${KDE4_KNEWSTUFF3_LIBS}\n"
+     "    ${KDE4_SOLID_LIBS}",
+     "    konq\n"
+     "    dolphinprivate4\n"
+     "    ${KDE4_SOLID_LIBS}")
+# kcm_dolphinservices really instantiates KNS3::Button; stub the "Download New
+# Services" button out instead of re-adding knewstuff3/libattica, exactly like
+# kde-runtime's IconThemesConfig/EmoticonList stubs.
+edit("dolphin/src/settings/services/servicessettingspage.cpp",
+     "#include <knewstuff3/knewstuffbutton.h>\n", "")
+edit("dolphin/src/settings/services/servicessettingspage.cpp",
+     "    KNS3::Button* downloadButton = new KNS3::Button(i18nc(\"@action:button\", \"Download New Services...\"),\n"
+     "                                                    \"servicemenu.knsrc\",\n"
+     "                                                    this);\n"
+     "    connect(downloadButton, SIGNAL(dialogFinished(KNS3::Entry::List)), this, SLOT(loadServices()));\n"
+     "\n",
+     "    // Kuaternity: knewstuff3/libattica unavailable; the\n"
+     "    // \"Download New Services\" button is disabled.\n"
+     "\n")
+edit("dolphin/src/settings/services/servicessettingspage.cpp",
+     "    topLayout->addWidget(downloadButton);\n", "")
+edit("dolphin/src/CMakeLists.txt",
+     "target_link_libraries(kcm_dolphinservices  ${KDE4_KDEUI_LIBS} ${KDE4_KFILE_LIBS} ${KDE4_KIO_LIBS} ${KDE4_KNEWSTUFF3_LIBRARY} dolphinprivate4)",
+     "target_link_libraries(kcm_dolphinservices  ${KDE4_KDEUI_LIBS} ${KDE4_KFILE_LIBS} ${KDE4_KIO_LIBS} dolphinprivate4)")
+
+print("dbus annotation and root-include repairs applied; rellinks insertItem removed; dolphin knewstuff3 stubbed")
+# ---- 0003: install dolphin.desktop and make it win over the host Plasma 6 ----
+# Upstream comment out the desktop-file install so /opt/kuaternity/share/
+# applications/dolphin.desktop does not exist.  On a shared machine the only
+# service offering inode/directory is then the *host* Plasma 6
+# org.kde.dolphin.desktop, so KRun/KLauncher/Kickoff always start the Qt6
+# /usr/bin/dolphin.  Install it, give it the standard KDE InitialPreference and
+# OnlyShowIn=KDE; so it is the preferred offer in both service lookup and menus.
+edit("dolphin/src/CMakeLists.txt",
+     "#install( PROGRAMS dolphin.desktop DESTINATION ${XDG_APPS_INSTALL_DIR} )",
+     "install( PROGRAMS dolphin.desktop DESTINATION ${XDG_APPS_INSTALL_DIR} )")
+
+edit("dolphin/src/dolphin.desktop",
+     "Terminal=false\n"
+     "MimeType=inode/directory;\n"
+     "InitialPreference=10\n",
+     "Terminal=false\n"
+     "MimeType=inode/directory;\n"
+     "# Kuaternity: OnlyShowIn=KDE; plus the standard KDE InitialPreference make\n"
+     "# this the preferred inode/directory offer in front of the host Plasma 6\n"
+     "# org.kde.dolphin.desktop, which carries the same InitialPreference=10.\n"
+     "# startkde puts /opt/kuaternity/share first in XDG_DATA_DIRS, so ties are\n"
+     "# resolved in our favour.\n"
+     "OnlyShowIn=KDE;\n"
+     "InitialPreference=10\n"
+     "X-KDE-StartupNotify=true\n")
+
+# rename_kqt.py turned the standard "Qt" category into "KQt"; restore it so the
+# .desktop file stays spec compliant and is still grouped with Qt/KDE apps.
+edit("dolphin/src/dolphin.desktop",
+     "Categories=KQt;KDE;System;FileTools;FileManager;\n",
+     "Categories=Qt;KDE;System;FileTools;FileManager;\n")
+
+# ---- 0003: konqueror.desktop gets the same precedence -----------------------
+edit("konqueror/konqueror.desktop",
+     "Exec=konqueror %U\n",
+     "OnlyShowIn=KDE;\n"
+     "Exec=konqueror %U\n")
+
+print("dolphin/konqueror desktop precedence applied")

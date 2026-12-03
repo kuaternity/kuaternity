@@ -1,0 +1,252 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,7 +1,7 @@
+ project(KDEBASE_WORKSPACE)
+ # set_package_properties appeared in cmake 2.8.6
+ # TODO: Remove when kdelibs >= 4.10 will be required
+-cmake_minimum_required(VERSION 2.8.6 FATAL_ERROR)
++cmake_minimum_required(VERSION 3.10)
+ 
+ # Used e.g. in KDE4WorkspaceConfig.cmake, Alex
+ set(KDE4WORKSPACE_VERSION_MAJOR 4)
+@@ -24,7 +24,7 @@
+ 
+ set_package_properties(Strigi PROPERTIES DESCRIPTION "Desktop indexing and search support"
+                        URL "http://strigi.sourceforge.net"
+-                       TYPE REQUIRED
++                       TYPE OPTIONAL
+                       )
+ 
+ find_package(ZLIB)
+@@ -42,16 +42,16 @@
+ find_package(DBusMenuQt 0.6.0)
+ set_package_properties(DBusMenuQt PROPERTIES DESCRIPTION "Support for notification area menus via the DBusMenu protocol"
+                        URL "https://launchpad.net/libdbusmenu-qt"
+-                       TYPE REQUIRED
++                       TYPE OPTIONAL
+                       )
+ 
+ find_package(KQImageBlitz)
+ set_package_properties(KQImageBlitz PROPERTIES DESCRIPTION "An image effects library"
+                        URL "http://sourceforge.net/projects/qimageblitz"
+-                       TYPE REQUIRED
+-                      )
+-
+-find_package(KDeclarative KQUIET CONFIG)
++                       TYPE OPTIONAL
++                      )
++
++find_package(KDeclarative QUIET CONFIG)
+ set_package_properties(KDeclarative PROPERTIES DESCRIPTION "KDE Declarative (KQML) support from kdelibs"
+                        URL "http://www.kde.org"
+                        TYPE REQUIRED
+@@ -157,7 +157,7 @@
+                        PURPOSE "Required to build Nepomuk features."
+                       )
+ 
+-macro_optional_find_package(NepomukCore KQUIET CONFIG)
++macro_optional_find_package(NepomukCore QUIET CONFIG)
+ set_package_properties(NepomukCore PROPERTIES DESCRIPTION "Nepomuk Core Library"
+                        URL "https://projects.kde.org/nepomuk-core"
+                        TYPE OPTIONAL
+@@ -171,14 +171,14 @@
+                        PURPOSE "Required to build certain Plasma DataEngines (Akonadi, RSS, Calendar)"
+                       )
+ 
+-macro_optional_find_package(Akonadi KQUIET CONFIG)
++macro_optional_find_package(Akonadi QUIET CONFIG)
+ set_package_properties(Akonadi PROPERTIES DESCRIPTION "An extensible cross-desktop storage service for PIM data"
+                        URL "http://pim.kde.org/akonadi"
+                        TYPE OPTIONAL
+                        PURPOSE "Required to build certain Plasma DataEngines (Akonadi, Calendar)"
+                       )
+ 
+-macro_optional_find_package(KdepimLibs 4.10.68 KQUIET CONFIG)
++macro_optional_find_package(KdepimLibs 4.10.68 QUIET CONFIG)
+ set_package_properties(KdepimLibs PROPERTIES DESCRIPTION "The KDEPIM libraries"
+                        URL "http://pim.kde.org"
+                        TYPE OPTIONAL
+@@ -200,6 +200,12 @@
+   if(NOT CMAKE_INSTALL_PREFIX STREQUAL "/usr")
+     set(EXPORT_XCURSOR_PATH "XCURSOR_PATH=${CMAKE_INSTALL_PREFIX}/share/icons:$XCURSOR_PATH\":~/.icons:/usr/share/icons:/usr/share/pixmaps:/usr/X11R6/lib/X11/icons\"; export XCURSOR_PATH")
+   endif(NOT CMAKE_INSTALL_PREFIX STREQUAL "/usr")
++  # Kuaternity: startkde exports XDG_CONFIG_DIRS with our sysconf prefix
++  # first (see the H section of this file); FindKDE4Internal only provides
++  # the relative SYSCONF_INSTALL_DIR.
++  if(NOT DEFINED SYSCONF_INSTALL_PREFIX)
++    set(SYSCONF_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}/etc")
++  endif(NOT DEFINED SYSCONF_INSTALL_PREFIX)
+   configure_file(startkde.cmake ${CMAKE_CURRENT_BINARY_DIR}/startkde  @ONLY)
+ endif(NOT WIN32)
+ configure_file(config-workspace.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-workspace.h )
+@@ -209,9 +215,14 @@
+ include_directories(${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR} ${KDE4_INCLUDES} ${KACTIVITIES_INCLUDE_DIRS} ${CMAKE_SOURCE_DIR}/libs)
+ 
+ add_definitions(-DDISABLE_NEPOMUK_LEGACY)
++# kdelibs cannot build knewstuff3 (no Qt4 libattica), so every
++# "Get New ..." download dialog becomes a no-op.
++add_definitions(-DKUATERNITY_NO_KNEWSTUFF3=1)
+ 
+ # libs
+ add_subdirectory(cmake)
++set(KDE4_KNEWSTUFF3_LIBS "")
++set(KDE4_KNEWSTUFF3_LIBRARY "")
+ add_subdirectory(libs)
+ 
+ # system settings (kcontrol replacement)
+@@ -243,12 +254,11 @@
+    macro_optional_add_subdirectory(krunner)
+    macro_optional_add_subdirectory(solid-actions-kcm)
+    macro_optional_add_subdirectory(kstartupconfig)
+-   macro_optional_add_subdirectory(freespacenotifier)
+    macro_optional_add_subdirectory(kscreensaver)
+    macro_optional_add_subdirectory(kinfocenter)
+ 
+-   # data
+-   macro_optional_add_subdirectory(doc)
++   # data: kdoctools/DocBook is gutted in Kuaternity
++   message(STATUS "Kuaternity: DocBook toolchain gutted; skipping doc/")
+ 
+    if (KQ_WS_X11)
+       macro_optional_add_subdirectory(ktouchpadenabler)
+@@ -259,14 +269,9 @@
+       macro_optional_add_subdirectory(khotkeys)
+       macro_optional_add_subdirectory(kwrited)
+       macro_optional_add_subdirectory(ksystraycmd)
+-      macro_optional_add_subdirectory(appmenu)
+    endif(NOT WIN32)
+ 
+-   if(X11_Xau_FOUND AND X11_Xdmcp_FOUND)
+-      macro_optional_add_subdirectory( kdm )
+-   else(X11_Xau_FOUND AND X11_Xdmcp_FOUND)
+-      message(STATUS "Xau lib or Xdmcp lib was missing. kdm will not compile")
+-   endif(X11_Xau_FOUND AND X11_Xdmcp_FOUND)
++   message(STATUS "Kuaternity: kdm gutted; the X11 session is display-manager agnostic")
+ endif(${KDE_PLATFORM_PROFILE} STREQUAL "Desktop")
+ 
+ if(NOT WIN32)
+--- a/kcontrol/keyboard/CMakeLists.txt
++++ b/kcontrol/keyboard/CMakeLists.txt
+@@ -143,4 +143,6 @@
+ 
+ # Unit tests
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+--- a/ksmserver/CMakeLists.txt
++++ b/ksmserver/CMakeLists.txt
+@@ -9,7 +9,9 @@
+    ${KDECLARATIVE_INCLUDE_DIR}
+ )
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ if(NOT WIN32)
+    macro_optional_add_subdirectory( screenlocker )
+@@ -83,5 +85,31 @@
+ ########### install files ###############
+ 
+ install( FILES ksmserver_shortcuts.upd DESTINATION  ${KCONF_UPDATE_INSTALL_DIR} )
++
++# Kuaternity: Plasma 6 autostart shadow entries (see ksmserver/autostart-shims).
++# SYSCONF_INSTALL_DIR/xdg is ahead of the host's /etc/xdg in startkde's
++# XDG_CONFIG_DIRS, and findAllResources(NoDuplicates) resolves the name clash.
++install( FILES autostart-shims/org.kde.plasmashell.desktop
++               autostart-shims/powerdevil.desktop
++               autostart-shims/org.kde.powerdevil.desktop
++               autostart-shims/xembedsniproxy.desktop
++               autostart-shims/org.kde.plasma-fallback-session-restore.desktop
++               autostart-shims/baloo_file.desktop
++               autostart-shims/gmenudbusmenuproxy.desktop
++               autostart-shims/kaccess.desktop
++               autostart-shims/org.kde.discover.notifier.desktop
++               autostart-shims/polkit-kde-authentication-agent-1.desktop
++               autostart-shims/xdg-user-dirs.desktop
++        DESTINATION  ${SYSCONF_INSTALL_DIR}/xdg/autostart )
+ install( FILES org.kde.KSMServerInterface.xml DESTINATION ${DBUS_INTERFACES_INSTALL_DIR})
+ install( DIRECTORY themes/ DESTINATION ${DATA_INSTALL_DIR}/ksmserver/themes )
++
++# Kuaternity: CMake 4 needs explicit Check module includes.
++include(CheckFunctionExists)
++include(CheckSymbolExists)
++include(CheckStructMember)
++include(CheckLibraryExists)
++include(CheckIncludeFiles)
++include(CheckCSourceRuns)
++include(CheckTypeSize)
++include(CheckCXXSourceCompiles)
+--- a/ksysguard/gui/CMakeLists.txt
++++ b/ksysguard/gui/CMakeLists.txt
+@@ -1,5 +1,7 @@
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/SensorDisplayLib/
+--- a/kwin/CMakeLists.txt
++++ b/kwin/CMakeLists.txt
+@@ -3,6 +3,11 @@
+ 
+ OPTION(KWIN_BUILD_DECORATIONS "Enable building of KWin decorations." ON)
+ OPTION(KWIN_BUILD_OXYGEN "Enable building of default decoration Oxygen" ON)
++OPTION(KWIN_BUILD_AURORAE "Enable building of the Aurorae QML decoration engine" OFF)
++# Kuaternity: keep fixed-function OpenGL 1.x (desktop GL compatibility
++# profile) compiled in as a runtime fallback alongside the GLSL 2.0/3.1
++# scene (SceneOpenGL2).  Wayland and OpenGL ES 2.0 stay disabled.
++OPTION(KWIN_BUILD_OPENGL_1_COMPOSITING "Enable support for OpenGL 1.x" ON)
+ OPTION(KWIN_BUILD_KCMS "Enable building of KWin configuration modules." ON)
+ OPTION(KWIN_MOBILE_EFFECTS "Only build effects relevant for mobile devices" OFF)
+ OPTION(KWIN_BUILD_TABBOX "Enable building of KWin Tabbox functionality" ON)
+@@ -344,4 +349,6 @@
+ 
+ kde4_install_icons( ${ICON_INSTALL_DIR} )
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+--- a/kwin/tabbox/CMakeLists.txt
++++ b/kwin/tabbox/CMakeLists.txt
+@@ -1,5 +1,7 @@
+ add_subdirectory( qml )
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ # Install the KWin/WindowSwitcher service type
+ install( FILES kwinwindowswitcher.desktop DESTINATION ${SERVICETYPES_INSTALL_DIR} )
+--- a/libs/ksysguard/CMakeLists.txt
++++ b/libs/ksysguard/CMakeLists.txt
+@@ -20,7 +20,9 @@
+ add_subdirectory( processui )
+ add_subdirectory( signalplotter )
+ add_subdirectory( ksgrd )
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ install(DIRECTORY scripts/ DESTINATION ${DATA_INSTALL_DIR}/ksysguard/scripts)
+ 
+--- a/libs/plasmagenericshell/CMakeLists.txt
++++ b/libs/plasmagenericshell/CMakeLists.txt
+@@ -1,4 +1,6 @@
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ set(appletbrowserdialog_SRCS
+     widgetsexplorer/kcategorizeditemsviewmodels.cpp
+--- a/plasma/generic/runners/bookmarks/CMakeLists.txt
++++ b/plasma/generic/runners/bookmarks/CMakeLists.txt
+@@ -41,5 +41,7 @@
+ 
+ # Currently tests include only chrome, so no need to get include them if json is not found
+ if(KQJSON_FOUND)
++    if(KDE4_BUILD_TESTS)
+     add_subdirectory(tests)
++    endif(KDE4_BUILD_TESTS)
+ endif(KQJSON_FOUND)

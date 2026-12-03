@@ -1,0 +1,13 @@
+--- a/tools/designer/src/uitools/uitools.pro
++++ b/tools/designer/src/uitools/uitools.pro
+@@ -2,6 +2,10 @@
+ TARGET = KQtUiTools
+ KQT += xml
+ CONFIG += qt staticlib
++# Kuaternity: libKQtUiTools.a is linked into shared libraries (kdelibs'
++# libplasma, kde-workspace's plasmagenericshell); build it position-independent.
++QMAKE_CFLAGS += -fPIC
++QMAKE_CXXFLAGS += -fPIC
+ DESTDIR = ../../../../lib
+ DLLDESTDIR = ../../../../bin
+ 

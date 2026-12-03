@@ -1,0 +1,157 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ project(KDEBASE_APPS)
+ 
+-cmake_minimum_required(VERSION 2.8.9)
++cmake_minimum_required(VERSION 3.10)
+ 
+ # where to look first for cmake modules, before ${CMAKE_ROOT}/Modules/ is checked
+ set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules )
+@@ -10,6 +10,7 @@
+ 
+ #search packages used by KDE
+ find_package(KDE4 4.10.60 REQUIRED)
++option(WITH_KDOCTOOLS "Build the DocBook toolchain (needs DocBook DTD/XSL)" OFF)
+ include (KDE4Defaults)
+ 
+ find_package(ZLIB)
+@@ -44,7 +45,11 @@
+ add_subdirectory( keditbookmarks )
+ add_subdirectory( konqueror )
+ add_subdirectory( kfind )
+-macro_optional_add_subdirectory( plasma )
++if(KQT_QTDECLARATIVE_LIBRARY AND KQT_QTSCRIPT_LIBRARY)
++  macro_optional_add_subdirectory( plasma )
++else(KQT_QTDECLARATIVE_LIBRARY AND KQT_QTSCRIPT_LIBRARY)
++  message(STATUS "Kuaternity: KQtScript/KQtDeclarative gutted and libplasma not built; skipping plasma")
++endif()
+ add_subdirectory( konq-plugins )
+ 
+ if ( KQ_WS_MAC )
+@@ -55,7 +60,11 @@
+   add_subdirectory( nsplugins )
+   add_subdirectory( kdepasswd )
+ endif ( KQ_WS_X11 )
+-macro_optional_add_subdirectory( doc )
++if(WITH_KDOCTOOLS)
++  macro_optional_add_subdirectory( doc )
++else(WITH_KDOCTOOLS)
++  message(STATUS "Kuaternity: DocBook toolchain gutted; skipping doc")
++endif(WITH_KDOCTOOLS)
+ 
+ feature_summary(WHAT ALL INCLUDE_QUIET_PACKAGES FATAL_ON_MISSING_REQUIRED_PACKAGES)
+ 
+--- a/dolphin/src/CMakeLists.txt
++++ b/dolphin/src/CMakeLists.txt
+@@ -33,7 +33,9 @@
+   include_directories(${BALOO_INCLUDE_DIR} ${BALOO_WIDGETS_INCLUDE_DIR} ${KFILEMETADATA_INCLUDE_DIR})
+ endif()
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ ########### next target ###############
+ 
+@@ -119,7 +121,6 @@
+     dolphinprivate4
+     ${KDE4_KFILE_LIBS}
+     konq
+-    ${KDE4_KNEWSTUFF3_LIBS}
+ )
+ 
+ if(HAVE_BALOO)
+@@ -249,7 +250,6 @@
+     ${KDE4_KCMUTILS_LIBRARY}
+     konq
+     dolphinprivate4
+-    ${KDE4_KNEWSTUFF3_LIBS}
+     ${KDE4_SOLID_LIBS}
+     ${KDE4_PHONON_LIBS}
+ )
+@@ -328,7 +328,7 @@
+ 
+ target_link_libraries(kcm_dolphinviewmodes  ${KDE4_KDEUI_LIBS} ${KDE4_KFILE_LIBS} dolphinprivate4)
+ target_link_libraries(kcm_dolphinnavigation  ${KDE4_KDEUI_LIBS} ${KDE4_KFILE_LIBS} dolphinprivate4)
+-target_link_libraries(kcm_dolphinservices  ${KDE4_KDEUI_LIBS} ${KDE4_KFILE_LIBS} ${KDE4_KIO_LIBS} ${KDE4_KNEWSTUFF3_LIBRARY} dolphinprivate4)
++target_link_libraries(kcm_dolphinservices  ${KDE4_KDEUI_LIBS} ${KDE4_KFILE_LIBS} ${KDE4_KIO_LIBS} dolphinprivate4)
+ target_link_libraries(kcm_dolphingeneral ${KDE4_KDEUI_LIBS} ${KDE4_KFILE_LIBS} ${KDE4_KIO_LIBS} dolphinprivate4)
+ 
+ install(TARGETS kcm_dolphinviewmodes DESTINATION ${PLUGIN_INSTALL_DIR} )
+@@ -347,7 +347,7 @@
+ ########### install files ###############
+ 
+ # Disabled since Applications/15.08 contains kf5-based dolphin from dolphin.git
+-#install( PROGRAMS dolphin.desktop DESTINATION ${XDG_APPS_INSTALL_DIR} )
++install( PROGRAMS dolphin.desktop DESTINATION ${XDG_APPS_INSTALL_DIR} )
+ 
+ #install( FILES settings/dolphin_directoryviewpropertysettings.kcfg
+ #settings/dolphin_generalsettings.kcfg
+--- a/keditbookmarks/kbookmarkmodel/CMakeLists.txt
++++ b/keditbookmarks/kbookmarkmodel/CMakeLists.txt
+@@ -1,4 +1,6 @@
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ set(kbookmarkmodel_SRCS
+   commandhistory.cpp
+--- a/konq-plugins/fsview/CMakeLists.txt
++++ b/konq-plugins/fsview/CMakeLists.txt
+@@ -1,5 +1,7 @@
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory(tests)
++endif(KDE4_BUILD_TESTS)
+ 
+ ########### next target ###############
+ 
+--- a/konqueror/sidebar/CMakeLists.txt
++++ b/konqueror/sidebar/CMakeLists.txt
+@@ -9,7 +9,9 @@
+ add_subdirectory( history_module )
+ add_subdirectory( places_module )
+ add_subdirectory( default_entries )
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( test )
++endif(KDE4_BUILD_TESTS)
+ 
+ ########### konqsidebarplugin lib: contains the base class for plugins ###############
+ 
+--- a/konqueror/src/CMakeLists.txt
++++ b/konqueror/src/CMakeLists.txt
+@@ -3,7 +3,9 @@
+     add_definitions(-DCOMPILING_TESTS)
+ endif(KDE4_BUILD_TESTS)
+ 
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ check_symbol_exists(mallinfo        "malloc.h"                 KDE_MALLINFO_MALLOC)
+ check_symbol_exists(mallinfo        "stdlib.h"                 KDE_MALLINFO_STDLIB)
+--- a/lib/konq/CMakeLists.txt
++++ b/lib/konq/CMakeLists.txt
+@@ -1,7 +1,9 @@
+ add_subdirectory( pics )
+ add_subdirectory( favicons )
+ add_subdirectory( Templates )
++if(KDE4_BUILD_TESTS)
+ add_subdirectory( tests )
++endif(KDE4_BUILD_TESTS)
+ 
+ ########### libkonq ###############
+ 
+--- a/nsplugins/CMakeLists.txt
++++ b/nsplugins/CMakeLists.txt
+@@ -72,7 +72,9 @@
+   install( FILES nspluginpart.rc  DESTINATION  ${DATA_INSTALL_DIR}/nsplugin )
+   install( FILES org.kde.nsplugins.CallBack.xml DESTINATION ${DBUS_INTERFACES_INSTALL_DIR} )
+ 
++  if(KDE4_BUILD_TESTS)
+   add_subdirectory( test )
++  endif(KDE4_BUILD_TESTS)
+ 
+ else (X11_Xt_LIB)
+ 

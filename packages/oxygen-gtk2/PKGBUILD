@@ -1,0 +1,53 @@
+# Maintainer: Kuaternity Build <builder@kuaternity.local>
+pkgname=kuaternity-oxygen-gtk2
+pkgver=1.4.6
+pkgrel=1
+pkgdesc="Kuaternity Oxygen widget style engine for GTK2 2.24 (Oxygen theme for nm-applet, Firefox, GIMP, Steam)"
+arch=('x86_64')
+url="https://download.kde.org/Attic/oxygen-gtk2/1.4.6/"
+license=('LGPL' 'GPL')
+depends=('kuaternity-kdelibs')
+makedepends=('cmake' 'pkgconf')
+options=(strip !libtool !staticlibs !debug)
+
+# GTK2 is no longer in Arch's repos (removed in favour of GTK3); the engine is
+# still built from the upstream tarball against the last Arch gtk2 package,
+# staged under /tmp/gtk2-stage so nothing touches the system tree.
+# The tarball is kept next to this PKGBUILD (makepkg looks in $startdir first),
+# so the package builds without a network download.
+source=("oxygen-gtk2-1.4.6.tar.bz2")
+sha256sums=('SKIP')
+
+MAKEFLAGS="-j12"
+
+prepare() {
+  cd "$srcdir/oxygen-gtk2-1.4.6"
+  python3 "$startdir/fix-cmake4.py" CMakeLists.txt
+}
+
+build() {
+  cd "$srcdir/oxygen-gtk2-1.4.6"
+  mkdir -p build && cd build
+
+  # GTK2 is gone from Arch's repos (removed in favour of GTK3); its headers and
+  # libraries are merged into the container's /usr from the archived
+  # gtk2-2.24.33 package so pkg-config resolves gtk+-2.0 with prefix=/usr.
+  # The engine links only against the *runtime* libgtk-x11-2.0.so.0, which is
+  # supplied by the host's own gtk2 package.
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DOXYGEN_DEBUG=0 \
+    -DOXYGEN_ICON_HACK=1 \
+    -DOXYGEN_FORCE_KDE_ICONS_AND_FONTS=1 \
+    -DBUILD_DECO_TEST=0 \
+    -DINSTALL_PATH_GTK_ENGINES=/opt/kuaternity/lib/gtk-2.0/2.10.0/engines \
+    -DINSTALL_PATH_GTK_THEMES=/opt/kuaternity/share/themes
+  make -j12
+}
+
+package() {
+  cd "$srcdir/oxygen-gtk2-1.4.6/build"
+  make DESTDIR="$pkgdir" install
+}

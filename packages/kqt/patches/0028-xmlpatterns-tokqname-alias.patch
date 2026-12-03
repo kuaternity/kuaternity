@@ -1,0 +1,15 @@
+--- a/src/xmlpatterns/type/qatomiccasterlocators_p.h
++++ b/src/xmlpatterns/type/qatomiccasterlocators_p.h
+@@ -355,6 +355,12 @@
+                                                    const SourceLocationReflection *const r) const;
+     };
+ 
++    // Kuaternity: rename_kqt.py rewrites the macro argument QName to
++    // KQName, so token pasting in qbuiltinatomictypes.cpp and
++    // qcommonsequencetypes.cpp produces ToKQNameCasterLocator.  The class
++    // name above is one embedded token and therefore stays unrenamed.
++    typedef ToQNameCasterLocator ToKQNameCasterLocator;
++
+     /**
+      * @author Frans Englich <frans.englich@nokia.com>
+      */
