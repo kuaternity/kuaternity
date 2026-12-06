@@ -1,0 +1,220 @@
+--- a/kwin/scene_opengl.cpp
++++ b/kwin/scene_opengl.cpp
+@@ -244,25 +244,33 @@
+         return NULL;
+     }
+     SceneOpenGL *scene = NULL;
+-    // first let's try an OpenGL 2 scene
+-    if (SceneOpenGL2::supported(backend)) {
+-        scene = new SceneOpenGL2(backend);
++    // Kuaternity (i686/pentium4, Intel GMA 950): force pure OpenGL 1.2
++    // fixed-function compositing.  GL 2.0/GLSL pushes the i915 Mesa driver into
++    // slow CPU vertex-shader emulation on Atom N270 and the 3.1 core profile is
++    // never appropriate here.  The fixed-function SceneOpenGL1 path is the
++    // hardware-accelerated path on GMA 950.
++#ifdef KWIN_HAVE_OPENGL_1
++    if (SceneOpenGL1::supported(backend)) {
++        scene = new SceneOpenGL1(backend);
+         if (scene->initFailed()) {
+             delete scene;
+             scene = NULL;
+         } else {
++            kDebug(1212) << "Kuaternity i686: using pure OpenGL 1.2 fixed-function compositing";
+             return scene;
+         }
+     }
+-#ifdef KWIN_HAVE_OPENGL_1
+-    if (SceneOpenGL1::supported(backend)) {
+-        scene = new SceneOpenGL1(backend);
++#endif
++    // Fallback: keep GL2 path only as a last resort if GL1 was not built.
++    if (SceneOpenGL2::supported(backend)) {
++        scene = new SceneOpenGL2(backend);
+         if (scene->initFailed()) {
+             delete scene;
+             scene = NULL;
++        } else {
++            return scene;
+         }
+     }
+-#endif
+     if (!scene) {
+         if (GLPlatform::instance()->recommendedCompositor() == XRenderCompositing) {
+             kError(1212) << "OpenGL driver recommends XRender based compositing. Falling back to XRender.";
+@@ -645,30 +653,13 @@
+ //****************************************
+ bool SceneOpenGL2::supported(OpenGLBackend *backend)
+ {
+-    const KQByteArray forceEnv = qgetenv("KWIN_COMPOSE");
+-    if (!forceEnv.isEmpty()) {
+-        if (qstrcmp(forceEnv, "O2") == 0) {
+-            kDebug(1212) << "OpenGL 2 compositing enforced by environment variable";
+-            return true;
+-        } else {
+-            // OpenGL 2 disabled by environment variable
+-            return false;
+-        }
+-    }
+-    if (!backend->isDirectRendering()) {
+-        return false;
+-    }
+-    if (GLPlatform::instance()->recommendedCompositor() < OpenGL2Compositing) {
+-        kDebug(1212) << "Driver does not recommend OpenGL 2 compositing";
+-#ifndef KWIN_HAVE_OPENGLES
+-        return false;
+-#endif
+-    }
+-    if (options->isGlLegacy()) {
+-        kDebug(1212) << "OpenGL 2 disabled by config option";
+-        return false;
+-    }
+-    return true;
++    // Kuaternity (i686/pentium4, Intel GMA 950): OpenGL 2.0 / GLSL and the
++    // 3.1 core profile are disabled on this target.  The i915 driver would run
++    // vertex shaders in software on Atom N270 (no hardware vertex shaders),
++    // which makes compositing slower than the fixed-function GL 1.2 path.
++    KQ_UNUSED(backend)
++    kDebug(1212) << "Kuaternity i686: OpenGL 2/GLSL compositing disabled (GMA 950 GL 1.2 fixed-function target)";
++    return false;
+ }
+ 
+ SceneOpenGL2::SceneOpenGL2(OpenGLBackend *backend)
+@@ -831,15 +822,17 @@
+         if (qstrcmp(forceEnv, "O1") == 0) {
+             kDebug(1212) << "OpenGL 1 compositing enforced by environment variable";
+             return true;
++        } else if (qstrcmp(forceEnv, "O2") == 0) {
++            // O2 explicitly requested but this is an i686 GL1.2-only build.
++            kDebug(1212) << "Kuaternity i686: O2 requested but this build is GL 1.2 fixed-function only; using O1";
++            return true;
+         } else {
+             // OpenGL 1 disabled by environment variable
+             return false;
+         }
+     }
+-    if (GLPlatform::instance()->recommendedCompositor() < OpenGL1Compositing) {
+-        kDebug(1212) << "Driver does not recommend OpenGL 1 compositing";
+-        return false;
+-    }
++    // Kuaternity i686: GL 1.2 fixed-function is the target path (GMA 950).
++    // Accept it even if the heuristic recommended something else.
+     return true;
+ }
+ 
+--- a/kwin/libkwineffects/kwinglplatform.cpp
++++ b/kwin/libkwineffects/kwinglplatform.cpp
+@@ -587,15 +587,21 @@
+         GLXContext ctx = glXGetCurrentContext();
+         m_directRendering = glXIsDirect(display(), ctx);
+ 
+-        m_supportsGLSL = m_directRendering &&
+-                         ((m_glVersion >= kVersionNumber(2, 0)) ||
+-                          (m_extensions.contains("GL_ARB_shader_objects") &&
+-                           m_extensions.contains("GL_ARB_fragment_shader") &&
+-                           m_extensions.contains("GL_ARB_vertex_shader")));
+-
+-        // Kuaternity: NPOT textures are core since GL 2.0 as well.
++        // Kuaternity i686/GMA 950: do not advertise GLSL on this target.
++        // The fixed-function GL 1.2 compositor is used instead.
++        m_supportsGLSL = false;
++
++        // Kuaternity: NPOT textures can trigger software fallbacks and
++        // corruption for large windows on GMA 950 (max texture size 2048,
++        // limited aperture).  Disable NPOT when max texture size is <= 2048.
+         m_textureNPOT = (m_glVersion >= kVersionNumber(2, 0)) ||
+                         m_extensions.contains("GL_ARB_texture_non_power_of_two");
++        GLint maxTextureSize = 0;
++        glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTextureSize);
++        if (maxTextureSize > 0 && maxTextureSize <= 2048) {
++            kqDebug() << "Kuaternity i686: GL_MAX_TEXTURE_SIZE" << maxTextureSize << "<= 2048, disabling NPOT for GMA 950 safety";
++            m_textureNPOT = false;
++        }
+ #endif
+     }
+ 
+@@ -867,22 +873,23 @@
+         m_virtualMachine = true;
+     }
+ 
+-    // Kuaternity: modern GPUs (Mesa 20+, GL 3.3+/4.x) advertise renderer
+-    // strings the 2013 chipset tables below cannot classify - e.g.
+-    // "Mesa Intel(R) UHD Graphics 620", "AMD Radeon Graphics (renoir)",
+-    // "NV124", "llvmpipe (LLVM 19)".  Without this fallback the driver
+-    // and chip-class branches above never run and the recommended
+-    // compositor stays XRender even though the driver can do GL 3+.
++    // Kuaternity i686/GMA 950: prefer the fixed-function OpenGL 1.2 path.
++    // Even when a driver reports GL 2.x, the GLSL path is slower/broken on
++    // i915 (no hardware vertex shaders).  Keep OpenGL1Compositing as the
++    // recommendation for any GL >= 1.2 capable stack.
+     if (m_driver == Driver_Unknown || m_chipClass == UnknownChipClass ||
+         m_chipClass == UnknownIntel || m_chipClass == UnknownRadeon ||
+         m_chipClass == UnknownNVidia) {
+-        if (m_glVersion >= kVersionNumber(2, 0)) {
+-            m_recommendedCompositor = OpenGL2Compositing;
+-            m_supportsGLSL = true;
+-        } else if (m_glVersion >= kVersionNumber(1, 4)) {
++        if (m_glVersion >= kVersionNumber(1, 2)) {
+             m_recommendedCompositor = OpenGL1Compositing;
++            m_supportsGLSL = false;
+         }
+     }
++    // GMA 950 / i915 class: force GL1 recommendation regardless of version.
++    if (m_chipClass == I915 || m_chipClass == I8XX) {
++        m_recommendedCompositor = OpenGL1Compositing;
++        m_supportsGLSL = false;
++    }
+ 
+     if (isVMware()) {
+         m_virtualMachine = true;
+--- a/kwin/options.cpp
++++ b/kwin/options.cpp
+@@ -963,12 +963,13 @@
+ 
+     setGlDirect(prefs.enableDirectRendering());
+     setGlSmoothScale(kqBound(-1, config.readEntry("GLTextureFilter", Options::defaultGlSmoothScale()), 2));
+-    setGlStrictBindingFollowsDriver(!config.hasKey("GLStrictBinding"));
+-    if (!isGlStrictBindingFollowsDriver()) {
+-        setGlStrictBinding(config.readEntry("GLStrictBinding", Options::defaultGlStrictBinding()));
+-    }
++    // Kuaternity i686/GMA 950: default to strict binding so large windows
++    // (>1024px) never corrupt/stall textures on the limited GMA 950 aperture.
++    setGlStrictBinding(true);
++    setGlStrictBindingFollowsDriver(false);
+     setGlLegacy(config.readEntry("GLLegacy", Options::defaultGlLegacy()));
+-    setGLCoreProfile(config.readEntry("GLCore", Options::defaultGLCoreProfile()));
++    // Kuaternity i686/GMA 950: never use GL 3.1 core profile on this target.
++    setGLCoreProfile(false);
+ 
+     char c = 0;
+     const KQString s = config.readEntry("GLPreferBufferSwap", KQString(Options::defaultGlPreferBufferSwap()));
+@@ -976,6 +977,8 @@
+         c = s.at(0).toAscii();
+     if (c != 'a' && c != 'c' && c != 'p' && c != 'e')
+         c = 0;
++    if (c == 0 || c == 'a')
++        c = 'n';
+     setGlPreferBufferSwap(c);
+ 
+     setColorCorrected(config.readEntry("GLColorCorrection", Options::defaultColorCorrected()));
+--- a/kwin/effects/blur/blur.kcfg
++++ b/kwin/effects/blur/blur.kcfg
+@@ -9,7 +9,7 @@
+             <default>12</default>
+         </entry>
+         <entry name="CacheTexture" type="Bool">
+-            <default>true</default>
++            <default>false</default>
+         </entry>
+     </group>
+ </kcfg>
+--- a/kwin/effects/blur/blur.desktop
++++ b/kwin/effects/blur/blur.desktop
+@@ -162,7 +162,7 @@
+ X-KDE-PluginInfo-Category=Appearance
+ X-KDE-PluginInfo-Depends=
+ X-KDE-PluginInfo-License=GPL
+-X-KDE-PluginInfo-EnabledByDefault=true
++X-KDE-PluginInfo-EnabledByDefault=false
+ X-KDE-Library=kwin4_effect_builtins
+ X-KDE-Ordering=75
+ X-KWin-Requires-OpenGL=true

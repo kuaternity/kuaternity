@@ -23,6 +23,13 @@ _patch_files=(
   rebrand-kuaternity.patch
 )
 
+# i686/pentium4 (Intel GMA 950 / Atom N270): force pure OpenGL 1.2
+# fixed-function compositing, disable GLSL/GL2/GL3.1 core, and apply GMA 950
+# texture/binding defaults.  Applied only for 32-bit builds.
+_i686_patch_files=(
+  0004-i686-gma950-gl12.patch
+)
+
 prepare() {
   # Never let a previous (already renamed) extraction poison the rename: a
   # half-renamed tree is exactly what makes rename_kqt.py abort with a path
@@ -47,6 +54,13 @@ prepare() {
     msg2 "Applying $patchfile"
     patch -p1 --forward -i "$startdir/patches/$patchfile"
   done
+
+  if [[ "$CARCH" == "i686" || "$CARCH" == "pentium4" ]]; then
+    for patchfile in "${_i686_patch_files[@]}"; do
+      msg2 "Applying i686/GMA950 patch $patchfile"
+      patch -p1 --forward -i "$startdir/patches/$patchfile"
+    done
+  fi
 }
 
 build() {
