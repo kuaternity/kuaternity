@@ -19,7 +19,7 @@
           <p>Classic KDE SC 4.14 &amp; Plasma 4.11 Preserved for Modern Linux</p>
         </td>
         <td id="banner-status-cell">
-          <a href="roadmap.html">Series 4.14-K0 (Beta) - Prefix: /opt/kuaternity</a>
+          <a href="roadmap.html">Release 4.14-K1.0 - Prefix: /opt/kuaternity</a>
         </td>
       </tr>
     </table>
@@ -31,8 +31,8 @@
         <div class="nav-group">
           <a href="index.html" class="nav-heading active">Home</a>
           <ul class="nav-links">
-            <li><a href="index.html#news">News</a></li>
-            <li><a href="index.html#install">Arch Packages</a></li>
+            <li><a href="index.html#news">Status</a></li>
+            <li><a href="index.html#install">Downloads &amp; Arch Packages</a></li>
           </ul>
         </div>
 
@@ -69,57 +69,73 @@
             The <strong>Kuaternity Desktop Environment</strong> is a complete X11 desktop built directly from the final
             <strong>KDE Software Compilation 4.14</strong> and <strong>Plasma 4.11</strong> releases. Built on an isolated
             Qt 4.8.7 fork (<strong>Kqt</strong>), it installs into <code>/opt/kuaternity</code> alongside modern Plasma 6
-            and Qt 6 without library or configuration conflicts, keeping the native C++ Oxygen style and KWin window manager intact.
-            <a href="about.html">Read more about Kuaternity</a>
+            and Qt 6 without library or configuration conflicts, keeping the native C++ Oxygen style, hardware-accelerated
+            KWin OpenGL compositing, and classic KDE 4 applications intact.
+            <a href="about.html">Read more about Kuaternity &gt;&gt;</a>
           </p>
 
           <div class="shot-box">
             <a href="about.html#preview"><img src="images/screenshot-preview.png" alt="Kuaternity Plasma 4.11 Desktop"></a>
-            <div class="shot-caption"><a href="about.html#preview">Desktop Preview - Plasma 4.11 &amp; Oxygen on Native X11</a></div>
+            <div class="shot-caption"><a href="about.html#preview">Desktop Preview - Plasma 4.11 &amp; Oxygen 4.6 on Native X11</a></div>
           </div>
 
-          <h2 id="news">Latest News</h2>
+          <h2 id="news">Current Status</h2>
 
           <div class="news-item">
-            <p><span class="news-date">2026.12.03: Plasma 4.11 Desktop Booted &amp; QML1 Panel Restored</span> <span class="news-badge">Active</span></p>
+            <p><strong>Kuaternity 4.14-K1.0 Released (23 Isolated Packages)</strong> <span class="news-badge">Done</span></p>
             <p>
-              All 8 core packages (<code>kqt</code>, <code>automoc4</code>, <code>phonon</code>, <code>kdelibs</code>,
+              <strong>4.14-K1.0</strong> is now complete for <code>x86-64-v2</code> Arch Linux. Hardware-accelerated KWin
+              OpenGL compositing (3.1, 2.0, and 1.2 fixed-function with Raster selected by default), PipeWire audio via
+              <code>phonon-backend-gstreamer</code>, <strong>Okular</strong> (14 formats including PDF via <code>poppler-qt4</code>),
+              <strong>KMix</strong>, <strong>NetworkManager</strong> applet, <strong>Kate</strong>, <strong>Konsole</strong>,
+              <strong>Ark</strong>, <strong>Gwenview</strong>, 70 <code>kdeplasma-addons</code> plugins, <strong>Oxygen 4.6</strong> icons,
+              and a new System Settings module for <strong>GTK2/3/4 and Qt 5/6</strong> themes are all verified on bare metal.
+            </p>
+          </div>
+
+          <div class="news-item">
+            <p><strong>Plasma 4.11 Desktop &amp; QML1 Panel Restored</strong> <span class="news-badge">Done</span></p>
+            <p>
+              Core platform packages (<code>kqt</code> 4.8.7, <code>automoc4</code>, <code>phonon</code>, <code>kdelibs</code>,
               <code>kactivities</code>, <code>kde-runtime</code>, <code>kde-workspace</code>, and <code>kde-baseapps</code>)
-              now boot cleanly into Plasma Desktop with working QML1 applets, Oxygen theming, and isolated D-Bus/XDG autostart handling.
+              boot cleanly into Plasma Desktop with working QML1 applets and isolated D-Bus/XDG autostart handling.
             </p>
           </div>
 
           <div class="news-item">
-            <p><span class="news-date">2026.12.02: Core Platform &amp; libplasma Verified</span> <span class="news-badge">Done</span></p>
+            <p><strong>Kqt 4.8.7 Symbol &amp; Toolchain Isolation</strong> <span class="news-badge">Done</span></p>
             <p>
-              <code>kdelibs</code> 4.14.38-7 and <code>kactivities</code> 4.13.3-2 are built with zero un-prefixed <code>Q*</code>
-              symbol leaks and full KDE 4 C++ API compatibility.
+              Kqt 4.8.7 renames public Qt classes and build tools (<code>Q</code> -&gt; <code>KQ</code>, <code>kqmake</code>,
+              <code>kmoc</code>) and ports networking, containers, and QML1 list properties to GCC 16 and OpenSSL 4.1 inside an
+              <code>x86-64-v2</code> Arch container.
             </p>
           </div>
 
-          <div class="news-item">
-            <p><span class="news-date">2026.12.01: Kqt 4.8.7 Symbol &amp; Toolchain Isolation</span> <span class="news-badge">Done</span></p>
-            <p>
-              Kqt 4.8.7 renames public Qt classes and build tools (<code>Q</code> becomes <code>KQ</code>, <code>kqmake</code>,
-              <code>kmoc</code>) and ports networking/containers to GCC 16 and OpenSSL 4.1 inside an <code>x86-64-v2</code> Arch container.
-            </p>
-          </div>
-
-          <h2 id="install">Arch Linux Installation</h2>
-          <p>Currently in <strong>4.14-K0 Beta</strong>. Once the <code>4.14-K1.0</code> binary repository is published, add it to <code>/etc/pacman.conf</code>:</p>
+          <h2 id="install">Downloads &amp; Arch Linux Packages</h2>
+          <p>
+            Prebuilt <strong>4.14-K1.0</strong> Arch Linux packages (<code>x86-64-v2</code>) are available via GitHub Releases:
+          </p>
+          <ul class="clean-list">
+            <li><strong>Full Package Bundle (<code>4.14-K1.0</code>):</strong> <a href="https://github.com/kuaternity/kuaternity/releases/tag/4.14-K1.0">Download <code>kuaternity-4.14-K1.0-x86_64.tar.zst</code> &amp; individual packages on GitHub Releases &gt;&gt;</a></li>
+            <li><strong>Build Scripts &amp; PKGBUILDs:</strong> <a href="https://github.com/kuaternity/kuaternity">View Source &amp; Build Instructions on GitHub &gt;&gt;</a></li>
+          </ul>
+          <p>Or install directly from the GitHub Release binary repository via <code>/etc/pacman.conf</code>:</p>
           <pre class="code-block"><code>[kuaternity]
 SigLevel = Optional TrustAll
-Server = https://github.com/&lt;your-user&gt;/kuaternity/releases/download/repo
+Server = https://github.com/kuaternity/kuaternity/releases/download/4.14-K1.0
 
-# Install the desktop packages
-sudo pacman -Syu kuaternity-desktop</code></pre>
+# Sync and install all 23 Kuaternity packages
+sudo pacman -Sy $(pacman -Slq kuaternity)
+
+# Or install a minimal desktop + terminal/files only:
+# sudo pacman -Sy kuaternity-kde-workspace kuaternity-kde-baseapps kuaternity-konsole kuaternity-phonon-backend-gstreamer kuaternity-oxygen-icons-4.6</code></pre>
         </div>
       </td>
     </tr>
   </table>
 
   <div id="footer">
-    &copy; 2026 Kuaternity Project - Independent preservation of KDE SC 4.14 for modern Linux - Solo maintained (GPLv2 / LGPLv2.1)
+    Kuaternity Project - Solo, non-profit preservation of KDE SC 4.14 for modern Linux - Not affiliated with KDE e.V. (GPLv2 / LGPLv2.1)
   </div>
 
 </body>

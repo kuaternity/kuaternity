@@ -19,7 +19,7 @@
           <p>Classic KDE SC 4.14 &amp; Plasma 4.11 Preserved for Modern Linux</p>
         </td>
         <td id="banner-status-cell">
-          <a href="roadmap.html">Series 4.14-K0 (Beta) - Prefix: /opt/kuaternity</a>
+          <a href="roadmap.html">Release 4.14-K1.0 - Prefix: /opt/kuaternity</a>
         </td>
       </tr>
     </table>
@@ -31,8 +31,8 @@
         <div class="nav-group">
           <a href="index.html" class="nav-heading">Home</a>
           <ul class="nav-links">
-            <li><a href="index.html#news">News</a></li>
-            <li><a href="index.html#install">Arch Packages</a></li>
+            <li><a href="index.html#news">Status</a></li>
+            <li><a href="index.html#install">Downloads &amp; Arch Packages</a></li>
           </ul>
         </div>
 
@@ -74,24 +74,26 @@
           <h2 id="goals">Project Goals</h2>
           <ul class="clean-list">
             <li>Keep the traditional Plasma 4 panel, task manager, system tray, and widget workflow intact.</li>
-            <li>Retain the native C++ Oxygen widget style, window decorations, and classic icon themes.</li>
-            <li>Support KWin OpenGL compositing alongside software XRender fallback across older and newer GPUs.</li>
-            <li>Run lean on <code>x86-64-v2</code> hardware (~400 MB idle RAM) while scaling smoothly on modern machines.</li>
+            <li>Retain the native C++ Oxygen widget style, window decorations, classic Oxygen 4.6 icons, and GTK2/GTK3/GTK4 plus Qt 5/Qt 6 theme integration.</li>
+            <li>Support hardware KWin OpenGL compositing (OpenGL 3.1, 2.0, and 1.2 fixed-function) alongside software XRender fallback.</li>
+            <li>Run lean on <code>x86-64-v2</code> hardware (~400 MB idle RAM) while scaling smoothly on modern GPUs.</li>
             <li>Compile cleanly with modern GCC 16, CMake 4, <code>mold</code>, and OpenSSL 4.1.</li>
             <li>Stay completely isolated inside <code>/opt/kuaternity</code> alongside host Plasma 6.</li>
           </ul>
 
           <h2 id="features">Major Features</h2>
           <ul class="clean-list">
-            <li>Classic Plasma 4.11 desktop shell, KRunner launcher, and System Settings.</li>
-            <li>Core KDE 4 applications: Dolphin 4, Konqueror (KHTML), KFind, and KDialog (with Konsole, Kate, and Ark in progress).</li>
-            <li>Isolated <strong>Kqt 4.8.7</strong> toolkit (<code>KQ*</code> symbols, <code>kqmake</code>, <code>kmoc</code>) with zero Qt 6 symbol collisions.</li>
-            <li>Full legacy KDE 4 C++ API compatibility in <code>kdelibs</code> 4.14.38.</li>
+            <li>Classic Plasma 4.11 desktop shell, KRunner launcher, System Settings, and 70 <code>kdeplasma-addons</code> applets &amp; runners.</li>
+            <li>Core KDE 4 applications: Dolphin 4 (with embedded Konsole drawer), Konsole, Kate, Ark, Gwenview, Okular (14 document formats including PDF via Poppler), KMix, NetworkManager applet, Konqueror (KHTML), KFind, and KDialog.</li>
+            <li>Hardware-accelerated KWin OpenGL compositing defaulting to the Raster Qt graphics system (with Native retained as Deprecated).</li>
+            <li>System Settings External Toolkits module to configure themes and color schemes for GTK2, GTK3, GTK4, Qt 5, and Qt 6 applications.</li>
+            <li>Full KDE 4 system notifications and audio via <code>knotify4</code> and <code>phonon-backend-gstreamer</code> (routed to PipeWire).</li>
+            <li>Isolated <strong>Kqt 4.8.7</strong> toolkit (<code>KQ*</code> symbols, <code>kqmake</code>, <code>kmoc</code>) with zero Qt 5 or Qt 6 symbol collisions.</li>
           </ul>
 
           <h2 id="preview">Desktop Preview</h2>
           <div class="shot-box">
-            <img src="images/screenshot-preview.png" alt="Kuaternity Desktop Preview">
+            <img src="images/screenshot-preview2.png" alt="Kuaternity Desktop Preview">
             <div class="shot-caption">Plasma Desktop 4.11 running Konqueror, System Settings, and About Kuaternity on native X11</div>
           </div>
 
@@ -103,11 +105,12 @@
             KDE 4 source porting straightforward.
           </p>
           <p>
-            Kuaternity is a solo, non-profit project released under <strong>GPLv2 / LGPLv2.1</strong> and does not accept donations.
-            If you would like to support open-source desktop software, please join and help KDE instead.
+            Kuaternity is a solo, non-profit passion project released under <strong>GPLv2 / LGPLv2.1</strong> and does not accept donations.
+            If you would like to support open-source desktop software, please consider joining or donating to KDE instead.
+            Oxygen artwork is copyright KDE e.V. / Oxygen Team (LGPLv3 / CC-BY-SA 3.0). Kuaternity is an independent preservation project and is not affiliated with KDE e.V.
           </p>
 
-          <h2 id="stack">Core Desktop Stack</h2>
+          <h2 id="stack">Core Desktop Stack (23 Packages)</h2>
           <table class="data-table">
             <thead>
               <tr>
@@ -118,14 +121,19 @@
             </thead>
             <tbody>
               <tr>
-                <td><strong>kuaternity-kqt</strong></td>
-                <td>Qt 4.8.7</td>
+                <td><strong>kuaternity-kqt &amp; automoc4</strong></td>
+                <td>Qt 4.8.7 / 0.9.88</td>
                 <td>Isolated GUI, OpenGL, DBus, SVG, Declarative QML1, and OpenSSL 4.1 toolkit</td>
+              </tr>
+              <tr>
+                <td><strong>kuaternity-phonon / gstreamer</strong></td>
+                <td>4.9.1 / 4.8.0</td>
+                <td>Multimedia abstraction and GStreamer backend for <code>knotify4</code> system audio</td>
               </tr>
               <tr>
                 <td><strong>kuaternity-kdelibs / kactivities</strong></td>
                 <td>4.14.38 / 4.13.3</td>
-                <td>KIO, KParts, Solid hardware layer, and libplasma core</td>
+                <td>KIO, KParts, Solid hardware layer, and libplasma core (plus libdbusmenu-qt, qimageblitz, attica, soprano)</td>
               </tr>
               <tr>
                 <td><strong>kuaternity-kde-runtime</strong></td>
@@ -133,14 +141,19 @@
                 <td><code>kded4</code> daemon, KIO slaves, global shortcuts, and QML1 script engines</td>
               </tr>
               <tr>
-                <td><strong>kuaternity-kde-workspace</strong></td>
-                <td>4.11.22</td>
-                <td>KWin X11 window manager &amp; compositor, Plasma Desktop, KRunner, Oxygen C++ style, System Settings</td>
+                <td><strong>kuaternity-kde-workspace &amp; wallpapers</strong></td>
+                <td>4.11.22 / 4.14.3</td>
+                <td>KWin X11 compositor (GL 3.1/2.0/1.2 + XRender), Plasma Desktop, KRunner, Oxygen C++ style, System Settings, Air wallpapers</td>
               </tr>
               <tr>
-                <td><strong>kuaternity-kde-baseapps</strong></td>
-                <td>16.08.3</td>
-                <td>Dolphin 4 file manager, Konqueror, KFind, and core kioslaves</td>
+                <td><strong>kuaternity-kde-baseapps &amp; Apps</strong></td>
+                <td>16.08.3 / 4.14.3</td>
+                <td>Dolphin 4, Konqueror, Kate, Konsole, Ark, Gwenview, Okular (+ poppler-qt4), KMix, NetworkManager applet, and 70 <code>kdeplasma-addons</code> plugins</td>
+              </tr>
+              <tr>
+                <td><strong>kuaternity-oxygen-4.6, GTK2/3 &amp; External Toolkits</strong></td>
+                <td>4.6.0 / 1.4.x / 1.0</td>
+                <td>Classic KDE 4.6 Oxygen icon set, Oxygen GTK2/GTK3 engines, and System Settings KCM for GTK2/3/4 and Qt 5/6 themes</td>
               </tr>
             </tbody>
           </table>
@@ -150,7 +163,7 @@
   </table>
 
   <div id="footer">
-    &copy; 2026 Kuaternity Project - Independent preservation of KDE SC 4.14 for modern Linux - Solo maintained (GPLv2 / LGPLv2.1)
+    Kuaternity Project - Solo, non-profit preservation of KDE SC 4.14 for modern Linux - Not affiliated with KDE e.V. (GPLv2 / LGPLv2.1)
   </div>
 
 </body>
