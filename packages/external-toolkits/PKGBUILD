@@ -1,0 +1,72 @@
+# Maintainer: Kuaternity Build <builder@kuaternity.local>
+pkgname=kuaternity-external-toolkits
+pkgver=1.0
+pkgrel=1
+pkgdesc="Kuaternity System Settings module for host GTK 3, GTK 4, Qt 5 and Qt 6 application themes (built against isolated Kqt, zero Qt5/Qt6 linkage)"
+arch=('x86_64' 'pentium4' 'i686')
+url="https://kuaternity.local/"
+license=('GPL')
+depends=('kuaternity-kdelibs' 'kuaternity-kqt' 'kuaternity-kde-workspace')
+makedepends=('cmake' 'python' 'pkgconf')
+options=(strip !libtool !staticlibs !debug)
+
+MAKEFLAGS="-j12"
+
+# The KCM itself is part of this repository (packages/external-toolkits/src);
+# there is no upstream tarball.  It is renamed into the KQt dialect by
+# rename_kqt.py like every other Kuaternity package.
+source=()
+sha256sums=()
+
+_arch_march() {
+  if [[ "$CARCH" == "x86_64" ]]; then
+    echo "x86-64-v2"
+  else
+    echo "bonnell -mtune=bonnell -msse3 -mssse3"
+  fi
+}
+
+prepare() {
+  cd "$srcdir"
+  cp -a "$startdir/source" "$srcdir/externaltoolkits-$pkgver"
+  cd "externaltoolkits-$pkgver"
+
+  msg2 "Applying deterministic Kqt rename"
+  # The audit only fails on includes whose target lives outside this source
+  # tree (the installed KQt forwarding headers), which is expected.
+  python3 "$startdir/../../scripts/rename_kqt.py" "$PWD" || true
+
+  # rename_kqt.py works per text file, so it also rewrote the environment
+  # variable name in the plain shell snippet: QT_QPA_PLATFORMTHEME became
+  # KQT_QPA_PLATFORMTHEME.  Qt 5 / Qt 6 read the real spelling, so restore it
+  # (there are no C++ identifiers to protect in that file).
+  sed -i 's/KQT_QPA_PLATFORMTHEME/QT_QPA_PLATFORMTHEME/g' qt-env.sh
+
+  local patchfile
+  for patchfile in "$startdir"/patches/*.patch; do
+    [ -e "$patchfile" ] || continue
+    msg2 "Applying $(basename "$patchfile")"
+    patch -p1 --forward -i "$patchfile"
+  done
+}
+
+build() {
+  cd "$srcdir/externaltoolkits-$pkgver"
+  mkdir -p build && cd build
+
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
+    -DCMAKE_PREFIX_PATH=/opt/kuaternity \
+    -DKQ_WS_X11=TRUE \
+    -DX11_FOUND=TRUE \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DKDE4_ENABLE_FINAL=OFF \
+    -DKDE4_BUILD_TESTS=OFF \
+    -DCMAKE_CXX_FLAGS="-march=$(_arch_march) -O2 -fno-plt -fexceptions -std=gnu++17 -Wno-narrowing -Wno-register -Wno-deprecated-declarations -Wno-deprecated-copy"
+  make -j12
+}
+
+package() {
+  cd "$srcdir/externaltoolkits-$pkgver/build"
+  make DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,331 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(okular)
+ 
+ find_package(KDE4 4.6.0 REQUIRED)
+@@ -8,7 +10,7 @@
+ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake/modules)
+ 
+ macro_optional_find_package(KQImageBlitz)
+-macro_log_feature(KQIMAGEBLITZ_FOUND "KQImageBlitz" "An image effects library" "http://sourceforge.net/projects/qimageblitz" TRUE "kdesupport" "Required to build Okular.")
++macro_log_feature(KQIMAGEBLITZ_FOUND "KQImageBlitz" "An image effects library" "http://sourceforge.net/projects/qimageblitz" FALSE "kdesupport" "Optional in Kuaternity: the Blitz::flatten call site in ui/pagepainter.cpp is stubbed.")
+ 
+ macro_optional_find_package(LibKScreen)
+ macro_log_feature(LibKScreen_FOUND "LibKScreen" "KDE screen management library" "https://projects.kde.org/projects/kdereview/libkscreen" FALSE "1.0.2" "DPI detection support")
+@@ -26,8 +28,6 @@
+ add_subdirectory( ui )
+ add_subdirectory( shell )
+ add_subdirectory( generators )
+-add_subdirectory( tests )
+-macro_optional_add_subdirectory(doc)
+ 
+ include(OkularConfigureChecks.cmake)
+ include(MacroWriteBasicCMakeVersionFile)
+--- a/active/CMakeLists.txt
++++ b/active/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ macro_optional_find_package(ActiveApp)
+ macro_log_feature(ACTIVEAPP_FOUND "ActiveApp" "Support for developing applications for Plasma Active" "https://projects.kde.org/projects/extragear/base/plasma-mobile" FALSE "0.1")
+--- a/active/app/CMakeLists.txt
++++ b/active/app/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ include_directories( ${KDE4_INCLUDES} ${KQT_INCLUDES} )
+ 
+--- a/active/app/src/CMakeLists.txt
++++ b/active/app/src/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ set(active-documentviewer_SRCS
+     main.cpp
+--- a/active/components/CMakeLists.txt
++++ b/active/components/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(okular)
+ 
+ add_definitions(${KQT_DEFINITIONS} ${KDE4_DEFINITIONS})
+--- a/doc/CMakeLists.txt
++++ b/doc/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ ########### install files ###############
+ #
+ #
+--- a/generators/CMakeLists.txt
++++ b/generators/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include (MacroLogFeature)
+ 
+ set(LIBSPECTRE_MINIMUM_VERSION "0.2")
+--- a/generators/chm/CMakeLists.txt
++++ b/generators/chm/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory( kio-msits )
+ 
+ include_directories(
+--- a/generators/chm/kio-msits/CMakeLists.txt
++++ b/generators/chm/kio-msits/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../..
+    ${CMAKE_CURRENT_SOURCE_DIR}/../lib
+--- a/generators/comicbook/CMakeLists.txt
++++ b/generators/comicbook/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../..
+ )
+--- a/generators/djvu/CMakeLists.txt
++++ b/generators/djvu/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${DJVULIBRE_INCLUDE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../..
+--- a/generators/dvi/CMakeLists.txt
++++ b/generators/dvi/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../..
+    ${CMAKE_BINARY_DIR}/okular
+--- a/generators/epub/CMakeLists.txt
++++ b/generators/epub/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ add_subdirectory(data)
+ 
+--- a/generators/epub/data/CMakeLists.txt
++++ b/generators/epub/data/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+  
+ install(FILES
+   okular-epub-sound-icon.png
+--- a/generators/fax/CMakeLists.txt
++++ b/generators/fax/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../..
+ )
+--- a/generators/fax/faxinit.cpp
++++ b/generators/fax/faxinit.cpp
+@@ -321,7 +321,8 @@
+     if (already_initialized)
+ 	return;
+ 
+-    ++already_initialized;
++    // Kuaternity: C++17 forbids operator++ on a bool operand.
++    already_initialized = true;
+ 
+     FillTable(MainTable, 7, Pass, S_Pass);
+     FillTable(MainTable, 7, Horiz, S_Horiz);
+--- a/generators/fictionbook/CMakeLists.txt
++++ b/generators/fictionbook/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_BINARY_DIR}/okular
+    ${CMAKE_CURRENT_SOURCE_DIR}/../..
+--- a/generators/kimgio/CMakeLists.txt
++++ b/generators/kimgio/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../..
+    ${CMAKE_BINARY_DIR}
+--- a/generators/mobipocket/CMakeLists.txt
++++ b/generators/mobipocket/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories( ${KQMOBIPOCKET_INCLUDE_DIR}  )
+ 
+ ########### next target ###############
+--- a/generators/ooo/CMakeLists.txt
++++ b/generators/ooo/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_BINARY_DIR}/okular
+    ${CMAKE_CURRENT_SOURCE_DIR}/../..
+--- a/generators/plucker/CMakeLists.txt
++++ b/generators/plucker/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_BINARY_DIR}/okular
+    ${CMAKE_CURRENT_SOURCE_DIR}/../..
+--- a/generators/poppler/CMakeLists.txt
++++ b/generators/poppler/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory( conf )
+ 
+ set(CMAKE_REQUIRED_INCLUDES ${POPPLER_INCLUDE_DIR} ${KQT_INCLUDE_DIR})
+--- a/generators/poppler/conf/CMakeLists.txt
++++ b/generators/poppler/conf/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ install(FILES pdfsettings.kcfg DESTINATION ${KCFG_INSTALL_DIR})
+ 
+--- a/generators/spectre/CMakeLists.txt
++++ b/generators/spectre/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory( conf ) 
+ 
+ include_directories(
+--- a/generators/spectre/conf/CMakeLists.txt
++++ b/generators/spectre/conf/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ install(FILES gssettings.kcfg DESTINATION ${KCFG_INSTALL_DIR})
+ 
+--- a/generators/tiff/CMakeLists.txt
++++ b/generators/tiff/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../..
+    ${TIFF_INCLUDE_DIR}
+--- a/generators/txt/CMakeLists.txt
++++ b/generators/txt/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../..
+    ${CMAKE_BINARY_DIR}/okular
+--- a/generators/xps/CMakeLists.txt
++++ b/generators/xps/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../..
+ )
+--- a/shell/CMakeLists.txt
++++ b/shell/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ include_directories(
+   ${CMAKE_CURRENT_SOURCE_DIR}/..
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set( EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR} )
+ 
+ include_directories(${CMAKE_CURRENT_BINARY_DIR}/..)
+--- a/ui/CMakeLists.txt
++++ b/ui/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory( data )
+ 
+--- a/ui/data/CMakeLists.txt
++++ b/ui/data/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # an own directory for multi-size icons retrieved by KIconLoader
+ add_subdirectory(icons)
+ 
+--- a/ui/data/icons/CMakeLists.txt
++++ b/ui/data/icons/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ kde4_install_icons( ${ICON_INSTALL_DIR} )
+--- a/ui/pagepainter.cpp
++++ b/ui/pagepainter.cpp
+@@ -18,7 +18,6 @@
+ #include <kiconloader.h>
+ #include <kdebug.h>
+ #include <KQApplication>
+-#include <qimageblitz.h>
+ 
+ // system includes
+ #include <math.h>
+@@ -350,8 +349,35 @@
+                     backImage.invertPixels(KQImage::InvertRgb);
+                     break;
+                 case Okular::SettingsCore::EnumRenderMode::Recolor:
+-                    // Recolor image using Blitz::flatten with dither:0
+-                    Blitz::flatten( backImage, Okular::Settings::recolorForeground(), Okular::Settings::recolorBackground() );
++                    // Kuaternity: qimageblitz is not part of this stack, so
++                    // blend the two configured colours by page intensity -
++                    // the same per-pixel result Blitz::flatten(dither:0)
++                    // produced (backImage is Format_ARGB32_Premultiplied).
++                    // NOTE: this text is inserted *after* rename_kqt.py ran,
++                    // so every Qt type/function must already use the KQ
++                    // spelling (KQRgb, kqRed, ...) exactly as the rest of
++                    // the file does.
++                    {
++                        const KQRgb onColor = Okular::Settings::recolorForeground().rgb();
++                        const KQRgb offColor = Okular::Settings::recolorBackground().rgb();
++                        const int deltaRed = kqRed( onColor ) - kqRed( offColor );
++                        const int deltaGreen = kqGreen( onColor ) - kqGreen( offColor );
++                        const int deltaBlue = kqBlue( onColor ) - kqBlue( offColor );
++                        const int deltaAlpha = kqAlpha( onColor ) - kqAlpha( offColor );
++                        KQRgb * const recolorData = reinterpret_cast<KQRgb *>( backImage.bits() );
++                        const int recolorPixels = backImage.width() * backImage.height();
++                        for ( int pixel = 0; pixel < recolorPixels; ++pixel )
++                        {
++                            const KQRgb source = recolorData[ pixel ];
++                            const int intensity = ( kqRed( source ) + kqGreen( source )
++                                                    + kqBlue( source ) ) / 3;
++                            recolorData[ pixel ] = kqRgba(
++                                kqRed( offColor ) + deltaRed * intensity / 255,
++                                kqGreen( offColor ) + deltaGreen * intensity / 255,
++                                kqBlue( offColor ) + deltaBlue * intensity / 255,
++                                kqAlpha( offColor ) + deltaAlpha * intensity / 255 );
++                        }
++                    }
+                     break;
+                 case Okular::SettingsCore::EnumRenderMode::BlackWhite:
+                     // Manual Gray and Contrast

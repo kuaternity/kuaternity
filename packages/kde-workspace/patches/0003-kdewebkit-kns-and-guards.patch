@@ -189,59 +189,6 @@
 +include(CheckCSourceRuns)
 +include(CheckTypeSize)
 +include(CheckCXXSourceCompiles)
---- a/kcontrol/kfontinst/dbus/org.kde.fontinst.xml
-+++ b/kcontrol/kfontinst/dbus/org.kde.fontinst.xml
-@@ -4,8 +4,8 @@
-     <signal name="fontList">
-       <arg name="pid" type="i" direction="out"/>
-       <arg name="families" type="a(ba(sa(utba(ssi))))" direction="out"/>
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out1" value="const KQList&lt;KFI::Families&gt; &amp;"/>
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In1" value="const KQList&lt;KFI::Families&gt; &amp;"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.Out1" value="const KQList&lt;KFI::Families&gt; &amp;"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.In1" value="const KQList&lt;KFI::Families&gt; &amp;"/>
-     </signal>
-     <signal name="status">
-       <arg name="pid" type="i" direction="out"/>
-@@ -14,29 +14,29 @@
-     <signal name="fontStat">
-       <arg name="pid" type="i" direction="out"/>
-       <arg name="family" type="(sa(utba(ssi)))" direction="out"/>
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out1" value="const KFI::Family &amp;"/>
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In1" value="const KFI::Family &amp;"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.Out1" value="const KFI::Family &amp;"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.In1" value="const KFI::Family &amp;"/>
-     </signal>
-     <signal name="fontsAdded">
-       <arg name="families" type="(ba(sa(utba(ssi))))" direction="out"/>
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="const KFI::Families &amp;"/>
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="const KFI::Families &amp;"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="const KFI::Families &amp;"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="const KFI::Families &amp;"/>
-     </signal>
-     <signal name="fontsRemoved">
-       <arg name="families" type="(ba(sa(utba(ssi))))" direction="out"/>
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="const KFI::Families &amp;"/>
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="const KFI::Families &amp;"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="const KFI::Families &amp;"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="const KFI::Families &amp;"/>
-     </signal>
-     <method name="list">
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="KQList&lt;KFI::Families&gt;"/>
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="KQList&lt;KFI::Families&gt;"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="KQList&lt;KFI::Families&gt;"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="KQList&lt;KFI::Families&gt;"/>
-       <arg name="folders" type="i" direction="in"/>
-       <arg name="pid" type="i" direction="in"/>
-       <annotation name="org.freedesktop.DBus.Method.NoReply" value="true"/>
-     </method>
-     <method name="stat">
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="KFI::Family"/>
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="KFI::Family"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="KFI::Family"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="KFI::Family"/>
-       <arg name="name" type="s" direction="in"/>
-       <arg name="folders" type="i" direction="in"/>
-       <arg name="pid" type="i" direction="in"/>
 --- a/kcontrol/kfontinst/kcmfontinst/KCmFontInst.cpp
 +++ b/kcontrol/kfontinst/kcmfontinst/KCmFontInst.cpp
 @@ -68,7 +68,6 @@
@@ -726,6 +673,26 @@
  #include <KQFutureWatcher>
  #include <KQMenu>
  #include <KQTimerEvent>
+@@ -218,7 +218,18 @@
+             m_scene = NULL;
+         }
+ 
+-        // Do not Fall back to XRender - it causes problems when selfcheck fails during startup, but works later on
++        // Kuaternity: 4.11 deliberately does NOT fall back to XRender
++        // ("it causes problems when selfcheck fails during startup"), so
++        // any stack where the GL scene cannot be created - Mesa without
++        // GLX, a hybrid-GPU laptop, llvmpipe refusing the profile - ended
++        // with *no* compositing at all instead of XRender.  The selfcheck
++        // hang that motivated the comment is gone (the 2 second
++        // m_releaseSelectionTimer replaced it), so use XRender instead of
++        // showing the user a dead, non-composited desktop.
++#ifdef KWIN_HAVE_XRENDER_COMPOSITING
++        kDebug(1212) << "OpenGL compositing failed, falling back to XRender";
++        m_scene = new SceneXrender(Workspace::self());
++#endif
+         break;
+     }
+ #ifdef KWIN_HAVE_XRENDER_COMPOSITING
 --- a/kwin/compositingprefs.cpp
 +++ b/kwin/compositingprefs.cpp
 @@ -150,7 +150,13 @@
@@ -829,7 +796,36 @@
          return false;
      }
  
-@@ -384,14 +399,18 @@
+@@ -283,6 +298,28 @@
+ 
+     if (count > 0) {
+         fbconfig = configs[0];
++        // Kuaternity: prefer a 32-bit ARGB config if the server offers
++        // one.  glXChooseFBConfig() sorts by closeness to the requested
++        // *minimums*, and GLX_ALPHA_SIZE 0 means "at least zero alpha
++        // bits", so configs[0] is a 24-bit RGB config with alphaSize 0 on
++        // every driver.  The compositing window is then created from a
++        // visual that has no alpha channel, and both the per-window alpha
++        // fades and the translucent XRender shadow pictures that the GL
++        // scene blends into that surface lose their alpha.  Mesa exposes
++        // 32-bit ARGB double-buffered renderable configs (see
++        // tests/glxfbdump.c), so take the first one.
++        for (int i = 0; i < count; ++i) {
++            int bufferSize = 0;
++            int alphaSize = 0;
++            glXGetFBConfigAttrib(display(), configs[i], GLX_BUFFER_SIZE, &bufferSize);
++            glXGetFBConfigAttrib(display(), configs[i], GLX_ALPHA_SIZE, &alphaSize);
++            if (bufferSize == 32 && alphaSize >= 8) {
++                fbconfig = configs[i];
++                kDebug(1212) << "Using 32-bit ARGB framebuffer config #" << i
++                             << "- per-window alpha fades and translucent shadows keep their alpha";
++                break;
++            }
++        }
+         XFree(configs);
+     }
+ 
+@@ -384,14 +421,18 @@
      if (count)
          XFree(configs);
  
@@ -865,7 +861,43 @@
  
  #include <KQtDBus/KQtDBus>
  #include <KQPainter>
-@@ -901,13 +905,7 @@
+@@ -372,8 +376,12 @@
+ 
+ void KWinCompositingConfig::suggestGraphicsSystem()
+ {
+-    if (!ui.useCompositing->isChecked() || ui.compositingType->currentIndex() == XRENDER_INDEX)
+-        ui.graphicsSystem->setCurrentIndex(0);
++    // Kuaternity: raster (index 1) is the default for every backend, and
++    // selecting a compositing mode must never reset an explicit native
++    // choice back to native - nor force native when the user never
++    // chose anything.  Only an untouched kwinrc gets the default.
++    if (originalGraphicsSystem.isEmpty())
++        ui.graphicsSystem->setCurrentIndex(1);
+ }
+ 
+ void KWinCompositingConfig::alignGuiToCompositingType(int compositingType)
+@@ -428,12 +436,14 @@
+     }
+ 
+     originalGraphicsSystem = config.readEntry("GraphicsSystem", KQString());
+-    if (originalGraphicsSystem.isEmpty()) { // detect system default
+-        KQPixmap pix(1,1);
+-        KQPainter p(&pix);
+-        originalGraphicsSystem = (p.paintEngine()->type() == KQPaintEngine::X11) ? "native" : "raster";
+-        p.end();
+-    }
++    if (originalGraphicsSystem.isEmpty()) { // Kuaternity: default to raster
++        // Upstream probed the paint engine of a 1x1 pixmap ("native" if
++        // this Qt build still ships the X11 engine) and therefore always
++        // started on native on X11.  The native engine is deprecated, so
++        // raster is the default; an explicit choice in kwinrc still wins.
++        originalGraphicsSystem = "raster";
++    }
++    // combobox: 0 = Native (Deprecated), 1 = Raster
+     ui.graphicsSystem->setCurrentIndex((originalGraphicsSystem == "native") ? 0 : 1);
+ 
+     // 4 - off, 5 - shown, 6 - always, other are old values
+@@ -901,13 +911,7 @@
  
  void KWinCompositingConfig::slotGHNS()
  {
@@ -880,6 +912,17 @@
  }
  
  } // namespace
+--- a/kwin/kcmkwin/kwincompositing/main.ui
++++ b/kwin/kcmkwin/kwincompositing/main.ui
+@@ -879,7 +879,7 @@
+            </property>
+            <item>
+             <property name="text">
+-             <string>Native</string>
++             <string>Native (Deprecated)</string>
+             </property>
+            </item>
+            <item>
 --- a/kwin/kcmkwin/kwindecoration/kwindecoration.cpp
 +++ b/kwin/kcmkwin/kwindecoration/kwindecoration.cpp
 @@ -43,13 +43,15 @@
@@ -1086,17 +1129,67 @@
      sSaturationSupported = ((hasGLExtension("GL_ARB_texture_env_crossbar")
                               && hasGLExtension("GL_ARB_texture_env_dot3")) || hasGLVersion(1, 4))
                             && (glTextureUnitsCount >= 4) && glActiveTexture != NULL;
---- a/kwin/org.kde.KWin.xml
-+++ b/kwin/org.kde.KWin.xml
-@@ -71,7 +71,7 @@
- <!-- @deprecated, @todo remove KDE5     -->
-     <method name="decorationSupportedColors">
-       <arg type="ai" direction="out"/>
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="KQList&lt;int>"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="KQList&lt;int>"/>
-     </method>
-     <method name="stopActivity">
-       <arg type="s" direction="in"/>
+--- a/kwin/scene_xrender.cpp
++++ b/kwin/scene_xrender.cpp
+@@ -59,29 +59,35 @@
+     if (xcb_render_pictformat_t format = s_cache.value(visual, 0)) {
+         return format;
+     }
+-    if (!s_cache.isEmpty()) {
+-        return 0;
+-    }
+-
+-    ScopedCPointer<xcb_render_query_pict_formats_reply_t> formats(xcb_render_query_pict_formats_reply(
+-        connection(), xcb_render_query_pict_formats_unchecked(connection()), NULL));
+-    if (!formats) {
+-        return 0;
+-    }
+-    int screen = KQX11Info::appScreen();
+-    for (xcb_render_pictscreen_iterator_t sit = xcb_render_query_pict_formats_screens_iterator(formats.data());
+-            sit.rem;
+-            --screen, xcb_render_pictscreen_next(&sit)) {
+-        if (screen != 0) {
+-            continue;
+-        }
+-        for (xcb_render_pictdepth_iterator_t dit = xcb_render_pictscreen_depths_iterator(sit.data);
+-                dit.rem;
+-                xcb_render_pictdepth_next(&dit)) {
+-            for (xcb_render_pictvisual_iterator_t vit = xcb_render_pictdepth_visuals_iterator(dit.data);
+-                    vit.rem;
+-                    xcb_render_pictvisual_next(&vit)) {
+-                s_cache.insert(vit.data->visual, vit.data->format);
++    // Kuaternity: upstream bailed out here with a plain "return 0" as
++    // soon as the cache was non-empty, and only ever indexed screen 0
++    // below.  Two consequences, both fatal for XRender:
++    //   * any *second* lookup (different visual) in the same process got
++    //     0 without the server ever being asked;
++    //   * on a multi-screen (Zaphod) setup the overlay window lives on
++    //     screen > 0, which was never indexed at all.
++    // The result was kError() "Failed to find XRender format for overlay
++    // window" / "... for root window" and SceneXrender never came up.
++    // Index every screen exactly once, then answer from the cache.
++    static bool s_queried = false;
++    if (!s_queried) {
++        s_queried = true;
++        ScopedCPointer<xcb_render_query_pict_formats_reply_t> formats(xcb_render_query_pict_formats_reply(
++            connection(), xcb_render_query_pict_formats_unchecked(connection()), NULL));
++        if (!formats) {
++            return 0;
++        }
++        for (xcb_render_pictscreen_iterator_t sit = xcb_render_query_pict_formats_screens_iterator(formats.data());
++                sit.rem;
++                xcb_render_pictscreen_next(&sit)) {
++            for (xcb_render_pictdepth_iterator_t dit = xcb_render_pictscreen_depths_iterator(sit.data);
++                    dit.rem;
++                    xcb_render_pictdepth_next(&dit)) {
++                for (xcb_render_pictvisual_iterator_t vit = xcb_render_pictdepth_visuals_iterator(dit.data);
++                        vit.rem;
++                        xcb_render_pictvisual_next(&vit)) {
++                    s_cache.insert(vit.data->visual, vit.data->format);
++                }
+             }
+         }
+     }
 --- a/kwin/scripting/genericscriptedconfig.cpp
 +++ b/kwin/scripting/genericscriptedconfig.cpp
 @@ -28,7 +28,7 @@
@@ -1558,26 +1651,6 @@
 +include(CheckCSourceRuns)
 +include(CheckTypeSize)
 +include(CheckCXXSourceCompiles)
---- a/plasma/generic/dataengines/activities/org.kde.ActivityManager.ActivityRanking.xml
-+++ b/plasma/generic/dataengines/activities/org.kde.ActivityManager.ActivityRanking.xml
-@@ -8,7 +8,7 @@
- 
-       <method name="activities">
-           <arg type="a(sd)" direction="out" />
--          <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="ActivityDataList" />
-+          <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="ActivityDataList" />
-       </method>
- 
-       <method name="test">
-@@ -17,7 +17,7 @@
-       <signal name="rankingChanged">
-           <arg name="topActivities" type="as" direction="out" />
-           <arg name="activities" type="a(sd)" direction="out" />
--          <annotation name="com.trolltech.KQtDBus.KQtTypeName.In1" value="ActivityDataList" />
-+          <annotation name="com.trolltech.QtDBus.QtTypeName.In1" value="ActivityDataList" />
-       </signal>
- 
-   </interface>
 --- a/plasma/generic/dataengines/mpris2/playercontainer.cpp
 +++ b/plasma/generic/dataengines/mpris2/playercontainer.cpp
 @@ -30,7 +30,7 @@
@@ -1589,17 +1662,6 @@
  #include <KQDateTime>
  
  static KQVariant::Type expPropType(const KQString& propName)
---- a/plasma/generic/dataengines/notifications/org.freedesktop.Notifications.xml
-+++ b/plasma/generic/dataengines/notifications/org.freedesktop.Notifications.xml
-@@ -10,7 +10,7 @@
-       <arg name="action_key" type="s" direction="out"/>
-     </signal>
-     <method name="Notify">
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.In6" value="KQVariantMap"/>
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.In6" value="KQVariantMap"/>
-       <arg type="u" direction="out"/>
-       <arg name="app_name" type="s" direction="in"/>
-       <arg name="replaces_id" type="u" direction="in"/>
 --- a/plasma/generic/dataengines/nowplaying/playerinterface/dbuswatcher.cpp
 +++ b/plasma/generic/dataengines/nowplaying/playerinterface/dbuswatcher.cpp
 @@ -19,7 +19,7 @@
@@ -1633,60 +1695,6 @@
  #include <KQFile>
  
  #include <kdebug.h>
---- a/plasma/generic/dataengines/nowplaying/playerinterface/mpris/org.freedesktop.MediaPlayer.player.xml
-+++ b/plasma/generic/dataengines/nowplaying/playerinterface/mpris/org.freedesktop.MediaPlayer.player.xml
-@@ -26,12 +26,12 @@
- 
-     <method name="GetStatus">
-         <arg type="(iiii)" direction="out"/>
--        <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="MprisDBusStatus" />
-+        <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="MprisDBusStatus" />
-     </method>
- 
-     <method name="GetMetadata">
-         <arg type="a{sv}" direction="out"/>
--        <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="KQVariantMap"/>
-+        <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="KQVariantMap"/>
-     </method>
- 
-     <method name="GetCaps">
-@@ -56,12 +56,12 @@
- 
-     <signal name="TrackChange">
-         <arg type="a{sv}"/>
--        <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="KQVariantMap"/>
-+        <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="KQVariantMap"/>
-     </signal>
- 
-     <signal name="StatusChange">
-         <arg type="(iiii)"/>
--        <annotation name="com.trolltech.KQtDBus.KQtTypeName.In0" value="MprisDBusStatus"/>
-+        <annotation name="com.trolltech.QtDBus.QtTypeName.In0" value="MprisDBusStatus"/>
-     </signal>
- 
-     <signal name="CapsChange">
---- a/plasma/generic/dataengines/nowplaying/playerinterface/mpris/org.freedesktop.MediaPlayer.root.xml
-+++ b/plasma/generic/dataengines/nowplaying/playerinterface/mpris/org.freedesktop.MediaPlayer.root.xml
-@@ -13,7 +13,7 @@
- 
-         <method name="MprisVersion">
-             <arg type="(qq)" direction="out"/>
--            <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="MprisDBusVersion"/>
-+            <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="MprisDBusVersion"/>
-         </method>
-     </interface>
- </node>
---- a/plasma/generic/dataengines/nowplaying/playerinterface/mpris/org.freedesktop.MediaPlayer.tracklist.xml
-+++ b/plasma/generic/dataengines/nowplaying/playerinterface/mpris/org.freedesktop.MediaPlayer.tracklist.xml
-@@ -7,7 +7,7 @@
-     <method name="GetMetadata">
-         <arg type="i" direction="in" />
-         <arg type="a{sv}" direction="out" />
--        <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="KQVariantMap"/>
-+        <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="KQVariantMap"/>
-     </method>
- 
-     <method name="GetCurrentTrack">
 --- a/plasma/generic/dataengines/nowplaying/playerinterface/mpris2/mpris2.cpp
 +++ b/plasma/generic/dataengines/nowplaying/playerinterface/mpris2/mpris2.cpp
 @@ -19,7 +19,7 @@
@@ -1922,17 +1930,6 @@
  
  #include <KDebug>
  #include <KPluginFactory>
---- a/powerdevil/daemon/org.kde.Solid.PowerManagement.xml
-+++ b/powerdevil/daemon/org.kde.Solid.PowerManagement.xml
-@@ -27,7 +27,7 @@
- 
-     <!--<method name="getSupportedSuspendMethods">
-       <arg type="a{sv}" direction="out" />
--      <annotation name="com.trolltech.KQtDBus.KQtTypeName.Out0" value="KQVariantMap" />
-+      <annotation name="com.trolltech.QtDBus.QtTypeName.Out0" value="KQVariantMap" />
-     </method>-->
- 
-     <!--<signal name="DPMSconfigUpdated">
 --- a/qguiplatformplugin_kde/CMakeLists.txt
 +++ b/qguiplatformplugin_kde/CMakeLists.txt
 @@ -1,7 +1,7 @@

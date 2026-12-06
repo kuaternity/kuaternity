@@ -15,6 +15,29 @@ find_program(KQT_RCC_EXECUTABLE NAMES krcc HINTS "${KQT_PREFIX}/bin" NO_DEFAULT_
 find_program(KQT_DBUSXML2CPP_EXECUTABLE NAMES qdbusxml2cpp HINTS "${KQT_PREFIX}/bin" NO_DEFAULT_PATH)
 find_program(KQT_DBUSCPP2XML_EXECUTABLE NAMES qdbuscpp2xml HINTS "${KQT_PREFIX}/bin" NO_DEFAULT_PATH)
 
+# CMake's builtin AUTOMOC auto-detects Qt 4 by looking up the imported targets
+# Qt4::moc / Qt4::uic / Qt4::rcc that upstream Modules/FindQt4.cmake creates.
+# CMake 3.25 (Arch Linux 32) hard-fails the generate step with
+#   AUTOMOC for target X: Could not find moc executable target Qt4::moc
+# when they are absent.  CMAKE_AUTOMOC_EXECUTABLE is only a variable in newer
+# CMake releases, so define the imported targets here.  CMake 4.x (x86_64)
+# ignores them, which is why the omission only surfaced on i686.
+if(KQT_MOC_EXECUTABLE AND NOT TARGET Qt4::moc)
+  add_executable(Qt4::moc IMPORTED)
+  set_target_properties(Qt4::moc PROPERTIES
+    IMPORTED_LOCATION "${KQT_MOC_EXECUTABLE}")
+endif()
+if(KQT_UIC_EXECUTABLE AND NOT TARGET Qt4::uic)
+  add_executable(Qt4::uic IMPORTED)
+  set_target_properties(Qt4::uic PROPERTIES
+    IMPORTED_LOCATION "${KQT_UIC_EXECUTABLE}")
+endif()
+if(KQT_RCC_EXECUTABLE AND NOT TARGET Qt4::rcc)
+  add_executable(Qt4::rcc IMPORTED)
+  set_target_properties(Qt4::rcc PROPERTIES
+    IMPORTED_LOCATION "${KQT_RCC_EXECUTABLE}")
+endif()
+
 if(NOT KQT_QMAKE_EXECUTABLE)
   set(KQT4_FOUND FALSE)
   return()
@@ -67,6 +90,21 @@ endif()
 set(KQT_VERSION_MAJOR 4)
 set(KQT_VERSION_MINOR 8)
 set(KQT_VERSION_PATCH 7)
+
+# CMake's builtin AUTOMOC (Phonon enables it via CMAKE_AUTOMOC in
+# FindPhononInternal.cmake) derives the Qt major version from the plain
+# QT_VERSION_MAJOR/QT_VERSION_MINOR variables that upstream FindQt4.cmake
+# defines.  Without them CMake 3.25 - the version shipped by Arch Linux 32 -
+# aborts every target's autogen with
+#   AUTOGEN: No valid Qt version found for target phonon. AUTOMOC disabled.
+# and the sources then die on missing moc_<name>.cpp / <name>.moc includes
+# (CMake 4.5 tolerates the omission, which is why the x86_64 build worked).
+# Mirror upstream FindQt4.cmake so both CMake generations run AUTOMOC.
+set(QT_VERSION_MAJOR "${KQT_VERSION_MAJOR}")
+set(QT_VERSION_MINOR "${KQT_VERSION_MINOR}")
+set(QT_VERSION_PATCH "${KQT_VERSION_PATCH}")
+set(QT_VERSION "${KQT_VERSION}")
+
 set(KQT_MKSPECS_DIR "${KQT_INSTALL_DATA}/mkspecs")
 set(KQT_PLUGINS_DIR "${KQT_INSTALL_PLUGINS}")
 set(KQT_IMPORTS_DIR "${KQT_INSTALL_IMPORTS}")

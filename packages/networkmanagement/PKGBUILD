@@ -1,0 +1,68 @@
+# Maintainer: Kuaternnity Build <builder@kuaternity.local>
+pkgname=kuaternity-networkmanagement
+pkgver=0.9.0.11
+pkgrel=2
+pkgdesc="Kuaternity KDE 4 network management (NetworkManager system tray applet, kded backend and KCM) built against isolated Kqt (KQt4)"
+arch=('x86_64' 'pentium4' 'i686')
+url="https://download.kde.org/Attic/networkmanagement/0.9.0.11/src/"
+license=('GPL' 'LGPL')
+# libnm provides the NM 0.9 enums the KDE4 stack was written against, and the
+# NetworkManager daemon is what the tray applet and the kded module talk to
+# over D-Bus - without it the applet has nothing to configure, so it is a hard
+# dependency rather than an optional one.
+depends=('kuaternity-kdelibs' 'kuaternity-kqt' 'kuaternity-kde-runtime'
+         'kuaternity-kde-workspace'
+         'libnm' 'networkmanager')
+makedepends=('cmake' 'python' 'pkgconf' 'libnm')
+options=(strip !libtool !staticlibs !debug)
+
+MAKEFLAGS="-j12"
+
+source=("networkmanagement-0.9.0.11.tar.xz")
+sha256sums=('SKIP')
+
+_arch_march() {
+  if [[ "$CARCH" == "x86_64" ]]; then
+    echo "x86-64-v2"
+  else
+    echo "bonnell -mtune=bonnell -msse3 -mssse3"
+  fi
+}
+
+prepare() {
+  cd "$srcdir/networkmanagement-0.9.0.11"
+
+  msg2 "Applying deterministic Kqt rename"
+  python3 "$startdir/../../scripts/rename_kqt.py" "$PWD" || true
+
+  local patchfile
+  for patchfile in "$startdir"/patches/*.patch; do
+    [ -e "$patchfile" ] || continue
+    msg2 "Applying $(basename "$patchfile")"
+    patch -p1 --forward -i "$patchfile"
+  done
+}
+
+build() {
+  cd "$srcdir/networkmanagement-0.9.0.11"
+  mkdir -p build && cd build
+
+  # The Solid NetworkManager-0.9 backend and the KDE tests are disabled by the
+  # patch set; libnm (not libnm-util/libnm-glib) provides the headers.
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
+    -DCMAKE_PREFIX_PATH=/opt/kuaternity \
+    -DKQ_WS_X11=TRUE \
+    -DX11_FOUND=TRUE \
+    -DX11_Xrender_FOUND=TRUE \
+    -DCMAKE_CXX_FLAGS="-march=$(_arch_march) -O2 -std=gnu++17 -Wno-narrowing -Wno-register -Wno-deprecated-declarations" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DKDE4_ENABLE_FINAL=OFF \
+    -DKDE4_BUILD_TESTS=OFF
+  make -j12
+}
+
+package() {
+  cd "$srcdir/networkmanagement-0.9.0.11/build"
+  make DESTDIR="$pkgdir" install
+}

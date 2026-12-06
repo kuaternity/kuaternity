@@ -1,0 +1,202 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,8 +1,9 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(poppler)
+ 
+-cmake_minimum_required(VERSION 3.1.0 FATAL_ERROR)
+-
+-set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake/modules)
++set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake/modules
++                      ${CMAKE_INSTALL_PREFIX}/share/apps/cmake/modules)
+ 
+ include(PopplerDefaults)
+ include(PopplerMacros)
+@@ -10,13 +11,14 @@
+ find_package(PkgConfig)
+ include(MacroEnsureVersion)
+ include(MacroBoolTo01)
++include(MacroAddFileDependencies)
+ find_package(Threads)
+ include(TestBigEndian)
+ test_big_endian(WORDS_BIGENDIAN)
+ include(CheckFileOffsetBits)
+ CHECK_FILE_OFFSET_BITS()
+ 
+-find_package (ECM 1.6.0 KQUIET NO_MODULE)
++find_package (ECM 1.6.0 QUIET NO_MODULE)
+ if (ECM_FOUND)
+     include("${ECM_MODULE_DIR}/ECMEnableSanitizers.cmake")
+ endif()
+@@ -715,7 +717,15 @@
+ if(ENABLE_GLIB)
+   add_subdirectory(glib)
+ endif()
+-add_subdirectory(test)
++# Kuaternity: bridge the KQT_* names kdelibs' FindKQt4.cmake exports to the
++# KQT4_* names the renamed qt4 frontend reads.
++if(KQT4_FOUND)
++  set(KQT4_INCLUDE_DIR ${KQT_INCLUDE_DIR})
++  set(KQT4_DEFINITIONS "")
++  find_library(KQT4_QTCORE_LIBRARY NAMES KQtCore HINTS "${KQT_INSTALL_LIBS}")
++  find_library(KQT4_QTGUI_LIBRARY  NAMES KQtGui  HINTS "${KQT_INSTALL_LIBS}")
++  find_library(KQT4_QTXML_LIBRARY  NAMES KQtXml  HINTS "${KQT_INSTALL_LIBS}")
++endif()
+ if(KQT4_FOUND)
+   add_subdirectory(qt4)
+ endif()
+--- a/cmake/modules/MacroAddFileDependencies.cmake
++++ b/cmake/modules/MacroAddFileDependencies.cmake
+@@ -0,0 +1,12 @@
++# MacroAddFileDependencies.cmake -- supplied by Kuaternity (the kdelibs
++# original is a build-only module and is not installed with the Kcmake
++# modules that FindKQt4.cmake ships).  Used by KQT4_AUTOMOC.
++macro(MACRO_ADD_FILE_DEPENDENCIES _file)
++   get_source_file_property(_deps ${_file} OBJECT_DEPENDS)
++   if(_deps)
++      list(APPEND _deps ${ARGN})
++   else(_deps)
++      set(_deps ${ARGN})
++   endif(_deps)
++   set_source_files_properties(${_file} PROPERTIES OBJECT_DEPENDS "${_deps}")
++endmacro(MACRO_ADD_FILE_DEPENDENCIES)
+--- a/cmake/modules/PopplerDefaults.cmake
++++ b/cmake/modules/PopplerDefaults.cmake
+@@ -8,10 +8,7 @@
+ # colored output
+ set(CMAKE_COLOR_MAKEFILE ON)
+ 
+-# CMake policy #0002: we can have multiple targets with the same name (for the unit tests)
+-cmake_policy(SET CMP0002 OLD)
+-# CMake policy #0011 (>= 2.6.3): make policy changes (as done here) taking effect for all the tree
+-if(POLICY CMP0011)
+-    cmake_policy(SET CMP0011 OLD)
+-endif(POLICY CMP0011)
++# Kuaternity: CMP0002/CMP0011 OLD are rejected by CMake 4; upstream only
++# needed them for duplicate target names in the test programs, which are
++# not built here.
+ 
+--- a/cpp/CMakeLists.txt
++++ b/cpp/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+   ${CMAKE_CURRENT_SOURCE_DIR}
+   ${CMAKE_CURRENT_BINARY_DIR}
+--- a/cpp/tests/CMakeLists.txt
++++ b/cpp/tests/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+   ${CMAKE_CURRENT_SOURCE_DIR}
+   ${CMAKE_CURRENT_SOURCE_DIR}/..
+--- a/glib/CMakeLists.txt
++++ b/glib/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+   ${CMAKE_CURRENT_SOURCE_DIR}
+   ${CMAKE_CURRENT_BINARY_DIR}
+--- a/glib/demo/CMakeLists.txt
++++ b/glib/demo/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+   ${GTK3_INCLUDE_DIRS}
+ )
+--- a/qt4/CMakeLists.txt
++++ b/qt4/CMakeLists.txt
+@@ -1,6 +1,6 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # KQt4 headers are not override clean so disable suggest-override if it's there
+ string(REPLACE "-Wsuggest-override" " " CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS})
+ 
+ add_subdirectory(src)
+-add_subdirectory(tests)
+-add_subdirectory(demos)
+--- a/qt4/demos/CMakeLists.txt
++++ b/qt4/demos/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(${KQT4_DEFINITIONS})
+ 
+ include_directories(
+--- a/qt4/src/CMakeLists.txt
++++ b/qt4/src/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(${KQT4_DEFINITIONS})
+ 
+ include_directories(
+--- a/qt4/src/poppler-optcontent.cc
++++ b/qt4/src/poppler-optcontent.cc
+@@ -453,4 +453,4 @@
+   }
+ }
+ 
+-#include "poppler-optcontent.moc"
++#include "poppler-optcontent.kmoc"
+--- a/qt4/tests/CMakeLists.txt
++++ b/qt4/tests/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(${KQT4_DEFINITIONS})
+ add_definitions(-DTESTDATADIR=\"${TESTDATADIR}\")
+ 
+--- a/qt5/CMakeLists.txt
++++ b/qt5/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set(CMAKE_AUTOMOC ON)
+ 
+ add_subdirectory(src)
+--- a/qt5/demos/CMakeLists.txt
++++ b/qt5/demos/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(${KQT5_DEFINITIONS})
+ add_definitions(${KQt5Core_DEFINITIONS})
+ add_definitions(${KQt5Gui_DEFINITIONS})
+--- a/qt5/src/CMakeLists.txt
++++ b/qt5/src/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(${KQT5_DEFINITIONS})
+ add_definitions(${KQt5Core_DEFINITIONS})
+ 
+--- a/qt5/tests/CMakeLists.txt
++++ b/qt5/tests/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(${KQt5Core_DEFINITIONS})
+ add_definitions(-DTESTDATADIR=\"${TESTDATADIR}\")
+ 
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ if (ENABLE_SPLASH)
+ 
+--- a/utils/CMakeLists.txt
++++ b/utils/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ set(common_srcs
+   parseargs.cc

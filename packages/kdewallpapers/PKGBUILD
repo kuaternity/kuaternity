@@ -1,0 +1,50 @@
+# Maintainer: Kuardship Build <builder@kuaternity.local>
+pkgname=kuaternity-kdewallpapers
+pkgver=4.14.3
+pkgrel=2
+pkgdesc="Kuaternity KDE 4 desktop wallpapers (Air, Horos, Ariya, ... ) plus the classic Air wallpaper"
+arch=('any')
+# The first release shipped with a typo in the package name
+# (kuaturity-kdewallpapers).  replaces/conflicts make `pacman -U` replace it
+# cleanly on a host that already has the misspelled package installed.
+replaces=('kuaturity-kdewallpapers')
+conflicts=('kuaturity-kdewallpapers')
+url="https://download.kde.org/Attic/4.14.3/src/"
+license=('LGPL' 'GPL')
+# No code: pure data, no Kqt/kdelibs dependency needed.
+depends=()
+makedepends=()
+options=(!strip !libtool !staticlibs !debug docs)
+
+source=("kde-wallpapers-4.14.3.tar.xz")
+sha256sums=('SKIP')
+
+# Data-only package: no build step.  Every wallpaper package directory
+# (metadata.desktop + contents/images/<resolution>.*) is installed verbatim
+# below /opt/kuaternity/share/wallpapers, which is where Plasma::Theme looks
+# them up.  Nothing lands in /usr, so the host Plasma 6 wallpaper set is not
+# touched.
+package() {
+  install -d "$pkgdir/opt/kuaternity/share/wallpapers"
+
+  cd "$srcdir/kde-wallpapers-4.14.3"
+
+  # 15 wallpaper packages shipped by KDE 4.14.3.  Elarun is deliberately
+  # skipped: kuaternity-kde-workspace already ships an Elarun package (it is
+  # the desktop theme's [Wallpaper] default, so it must exist even on a
+  # workspace-only install) and two packages must not own the same file.
+  for name in Ariya Auros Autumn Azul Blue_Wood Castilla_Sky Flying_Field \
+              Fog_on_the_West_Lake Grass Hanami Horos Media_Life Prato Flores; do
+    if [ -f "$name/metadata.desktop" ]; then
+      cp -a "$name" "$pkgdir/opt/kuaternity/share/wallpapers/"
+    fi
+  done
+
+  # The classic Air wallpaper: KDE 4.0-4.7 shipped it in kde-wallpapers, and it
+  # was dropped from the 4.14.3 tarball (which only has the Elarun-era set).
+  # It is still the wallpaper most people expect to find in the list, so it is
+  # carried here from kde-wallpapers-4.8.0.
+  if [ -f "$startdir/air-wallpaper/Air/metadata.desktop" ]; then
+    cp -a "$startdir/air-wallpaper/Air" "$pkgdir/opt/kuaternity/share/wallpapers/"
+  fi
+}

@@ -82,4 +82,50 @@ if _cl.is_file() and "GStreamer lives in the system prefix" not in _cl.read_text
     _cl.write_text(_t)
     print("  documented the gstreamer install layout")
 
+# ---- audio sink selection: never lock the ALSA hardware -------------------
+# Symptom: Kuaternity's KDE apps (knotify4, Ark, Gwenview) grab the sound card
+# exclusively, so the host's PipeWire/PulseAudio apps and vice versa block each
+# other first-come-first-served.
+#
+# Root cause: DeviceManager::createAudioSink() tries the sinks in the order
+# gconfaudiosink -> alsasink -> autoaudiosink -> osssink.  alsasink opens
+# /dev/snd/pcmC*xD0 directly and modern ALSA cards have no dmix by default, so
+# the first client that gets there owns the device.  When a Pulse/PipeWire
+# server IS reachable, Phonon::PulseSupport::isActive() is true, and the
+# DeviceManager constructor already flips "auto" to "pulsesink" - but that only
+# works when the element actually exists (gst-plugins-good, a new runtime dep)
+# and when the sound server was already up when the backend was constructed.
+# Start the sound server later (or lose the plugin) and the code silently
+# returns to alsasink.
+#
+# Fix: try pulsesink first in the 'auto' branch as well, whenever the server is
+# active.  If pulsesink cannot be opened we still fall through to alsasink, so
+# this is strictly more permissive than before.
+edit("gstreamer/devicemanager.cpp",
+     "        if (!sink) {\n"
+     "            sink = gst_element_factory_make(\"alsasink\", NULL);\n"
+     "            if (canOpenDevice(sink)) {\n"
+     "                debug() << \"AudioOutput using alsa audio sink\";\n",
+     "        if (!sink && PulseSupport::getInstance()->isActive()) {\n"
+     "            // Kuaternity: prefer the sound server.  pulsesink hands the\n"
+     "            // stream to PipeWire/PulseAudio, which mixes it with every\n"
+     "            // other client; alsasink takes an exclusive lock on the\n"
+     "            // hardware instead, so the first program to open it wins and\n"
+     "            // all other clients (host PipeWire apps included) are blocked.\n"
+     "            // Needs gst-plugins-good for the element - now a runtime dep.\n"
+     "            sink = gst_element_factory_make(\"pulsesink\", NULL);\n"
+     "            if (canOpenDevice(sink)) {\n"
+     "                debug() << \"AudioOutput using pulse audio sink\";\n"
+     "            } else if (sink) {\n"
+     "                gst_object_unref(sink);\n"
+     "                sink = 0;\n"
+     "            }\n"
+     "        }\n"
+     "\n"
+     "        if (!sink) {\n"
+     "            sink = gst_element_factory_make(\"alsasink\", NULL);\n"
+     "            if (canOpenDevice(sink)) {\n"
+     "                debug() << \"AudioOutput using alsa audio sink\";\n")
+print("  devicemanager.cpp: auto sink prefers pulsesink over alsasink")
+
 print("phonon-backend-gstreamer scratch modifications applied")

@@ -5,9 +5,9 @@
 # /opt/kuaternity only, so these are metadata-only names.
 pkgname=kuaternity-kqt
 pkgver=4.8.7
-pkgrel=8
+pkgrel=9
 pkgdesc="Isolated Kqt fork of Qt 4.8.7 for Kuaternity/KDE 4 (incl. QtScript + QtDeclarative QML1 for Plasma 4)"
-arch=('x86_64')
+arch=('x86_64' 'pentium4' 'i686')
 url="https://download.qt.io/archive/qt/4.8/4.8.7/"
 license=('LGPL2.1' 'GPL3')
 options=(strip docs !libtool !staticlibs emptydirs zipman purge !debug)
@@ -55,6 +55,7 @@ _patch_files=(
    0038-qdbusadaptor-moc-blob-kq-signatures.patch
    0039-qdbusmessage-sanitize-error-name.patch
    0040-qml-listproperty-kq-type-names.patch
+   0041-designer-s60-candybar-resource-name.patch
 )
 
 source=(
@@ -99,6 +100,23 @@ build() {
     -no-gtkstyle -no-pch \
     -nomake examples -nomake demos -nomake docs -nomake tests \
     -continue
+
+  # GNU ld >= 2.36 defaults to --no-copy-dt-needed-entries and, unlike a
+  # library's -L paths, only searches the DT_NEEDED entries of a needed shared
+  # library in the -rpath-link directories.  Qt 4's own configure emits
+  #   KQMAKE_LFLAGS = -Wl,-rpath-link,$$KQT_BUILD_TREE/lib $$KQMAKE_LFLAGS
+  # into .kqmake.cache for exactly that reason, but our environment LDFLAGS
+  # re-apply (0001-configure-bootstrap-flags.patch) is cached *after* it and
+  # replaces KQMAKE_LFLAGS wholesale.  The result on Arch Linux 32 (ld 2.47) is
+  # that tools/assistant - which links only "-lKQtHelp" (libKQtHelp.prl has no
+  # -lKQtCLucene entry) - dies with
+  #   libKQtHelp.so: undefined reference to KQCLuceneDocument::...
+  # Re-emit the upstream rpath-link line last so the build-tree lib directory
+  # is searched for the transitive libKQtCLucene.so.4.  This is build-tree
+  # only; .kqmake.cache is never installed (qconfig.pri carries no srcdir path).
+  printf '%s\n' 'KQMAKE_LFLAGS    = -Wl,-rpath-link,$$KQT_BUILD_TREE/lib $$KQMAKE_LFLAGS' \
+    >> .kqmake.cache
+  touch .kqmake.cache
 
   # -j6 (not nproc): full cold rebuilds with 16 parallel g++ OOM-killed the
   # container (15 GB RAM); mold already keeps link memory low.

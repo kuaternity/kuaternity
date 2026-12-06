@@ -1,0 +1,25 @@
+[Desktop Entry]
+Exec=kcmshell4 externaltoolkits
+Icon=preferences-desktop-color
+Type=Service
+X-KDE-ServiceTypes=KCModule
+
+X-KDE-Library=kcm_externaltoolkits
+X-KDE-ParentApp=kcontrol
+
+X-KDE-System-Settings-Parent-Category=desktop-appearance
+X-KDE-Weight=80
+
+Name=External Toolkits
+Comment=Configure the themes of GTK 3, GTK 4, Qt 5 and Qt 6 applications
+Comment[ca]=Configura els temes de les aplicacions GTK 3, GTK 4, Qt 5 i Qt 6
+Comment[de]=Themen von GTK-3-, GTK-4-, Qt-5- und Qt-6-Anwendungen einrichten
+Comment[es]=Configure los temas de las aplicaciones GTK 3, GTK 4, Qt 5 y Qt 6
+Comment[fr]=Configurer les thèmes des applications GTK 3, GTK 4, Qt 5 et Qt 6
+Comment[nl]=Configureer de thema's van GTK 3-, GTK 4-, Qt 5- en Qt 6-toepassingen
+Comment[pl]=Ustawienia motywów programów GTK 3, GTK 4, Qt 5 i Qt 6
+Comment[ru]=Настройка тем приложений GTK 3, GTK 4, Qt 5 и Qt 6
+Comment[sv]=Anpassa teman för GTK 3-, GTK 4-, Qt 5- och Qt 6-program
+Comment[uk]=Налаштування тем програм GTK 3, GTK 4, Qt 5 і Qt 6
+Comment[x-test]=xxConfigure the themes of GTK 3, GTK 4, Qt 5 and Qt 6 applicationsxx
+Categories=Qt;KDE;Settings;X-KDE-settings-appearance;

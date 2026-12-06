@@ -243,4 +243,100 @@ edit("konqueror/konqueror.desktop",
      "OnlyShowIn=KDE;\n"
      "Exec=konqueror %U\n")
 
-print("dolphin/konqueror desktop precedence applied")
+# ---- 0003: KDE bug 352296 - stale anchored selection after Back ------------
+# Symptom: open a directory, shift-click a couple of items, double-click a
+# subdirectory, then press Back (or Alt+Left).  The view state of the parent
+# directory is restored - and suddenly far more items are selected than were
+# selected when we left, and the next click/shift-click extends a selection
+# range the user never started.
+#
+# Root cause: KItemListSelectionManager models shift-selections as an
+# "anchored selection" (m_isAnchoredSelectionActive + m_anchorItem) that is
+# *view* state, not item state.  selectedItems() and isSelected() are const
+# getters that synthesise the whole
+#
+#     [ kqMin(m_anchorItem, m_currentItem) .. kqMax(m_anchorItem, m_currentItem) ]
+#
+# range into their result whenever that state is active, and nothing resets it
+# when the URL changes.  endAnchoredSelection() is the only place that turns
+# the state off - and it is called from the *mouse* handlers, never from the
+# view-state restore.  So when DolphinView::updateViewState() restores a
+# directory it starts with a stale anchor:
+#   * "KItemSet selectedItems = selectionManager->selectedItems();" seeds the
+#     restored set with the stale range, then setSelectedItems() makes that
+#     pollution permanent;
+#   * the anchor stays active, so every later shift-click extends from an index
+#     that may not even exist in the new directory any more.
+#
+# Fix: (1) give KItemListSelectionManager a way to *discard* the anchored
+# selection without folding it into the item set (endAnchoredSelection() folds
+# it in, which would make the problem worse); (2) use it in
+# DolphinView::updateViewState() and re-anchor at the restored current item,
+# which is the state the equivalent interaction would have produced.
+
+edit("dolphin/src/kitemviews/kitemlistselectionmanager.h",
+     "    void beginAnchoredSelection(int anchor);\n"
+     "    void endAnchoredSelection();\n"
+     "    bool isAnchoredSelectionActive() const;\n",
+     "    void beginAnchoredSelection(int anchor);\n"
+     "    void endAnchoredSelection();\n"
+     "    bool isAnchoredSelectionActive() const;\n"
+     "\n"
+     "    // Kuaternity / KDE bug 352296: drop the anchored-selection state\n"
+     "    // *without* applying it.  endAnchoredSelection() folds the range\n"
+     "    // [m_anchorItem .. m_currentItem] into m_selectedItems first, which is\n"
+     "    // wrong when the anchor belongs to a directory the view has left.\n"
+     "    void resetAnchoredSelection();\n")
+
+edit("dolphin/src/kitemviews/kitemlistselectionmanager.cpp",
+     "bool KItemListSelectionManager::isAnchoredSelectionActive() const\n"
+     "{\n"
+     "    return m_isAnchoredSelectionActive;\n"
+     "}\n",
+     "bool KItemListSelectionManager::isAnchoredSelectionActive() const\n"
+     "{\n"
+     "    return m_isAnchoredSelectionActive;\n"
+     "}\n"
+     "\n"
+     "void KItemListSelectionManager::resetAnchoredSelection()\n"
+     "{\n"
+     "    // Discard the anchor.  Note that m_anchorItem must be reset as well:\n"
+     "    // the getters selectedItems()/isSelected() short-circuit on\n"
+     "    // m_isAnchoredSelectionActive, but leaving a stale -1...0 index behind\n"
+     "    // would make a later beginAnchoredSelection() extend from it if the\n"
+     "    // state were ever re-activated by something other than the mouse\n"
+     "    // handlers.\n"
+     "    m_isAnchoredSelectionActive = false;\n"
+     "    m_anchorItem = -1;\n"
+     "}\n")
+
+edit("dolphin/src/views/dolphinview.cpp",
+     "void DolphinView::updateViewState()\n"
+     "{\n"
+     "    if (m_currentItemUrl != KUrl()) {\n",
+     "void DolphinView::updateViewState()\n"
+     "{\n"
+     "    // Kuaternity / KDE bug 352296: the anchored selection is view state of\n"
+     "    // the directory we are *leaving*.  Reset it before restoring the state\n"
+     "    // of the directory we are entering, and re-anchor it at the restored\n"
+     "    // current item below, so that\n"
+     "    //   * selectionManager->selectedItems() does not seed the restored\n"
+     "    //     selection with the stale [anchor .. current] range, and\n"
+     "    //   * a shift-click after the restore extends from the item that has\n"
+     "    //     the keyboard focus rather than from a stale anchor.\n"
+     "    m_container->controller()->selectionManager()->resetAnchoredSelection();\n"
+     "\n"
+     "    if (m_currentItemUrl != KUrl()) {\n")
+
+edit("dolphin/src/views/dolphinview.cpp",
+     "        const int currentIndex = m_model->index(m_currentItemUrl);\n"
+     "        if (currentIndex != -1) {\n"
+     "            selectionManager->setCurrentItem(currentIndex);\n",
+     "        const int currentIndex = m_model->index(m_currentItemUrl);\n"
+     "        if (currentIndex != -1) {\n"
+     "            selectionManager->setCurrentItem(currentIndex);\n"
+     "            // Re-anchor at the restored current item: that is exactly\n"
+     "            // where a shift-selection would have started.\n"
+     "            selectionManager->beginAnchoredSelection(currentIndex);\n")
+
+print("dolphin/konqueror desktop precedence applied; KDE bug 352296 fixed")

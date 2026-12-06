@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Generate the canonical patch files from the phonon-backend-gstreamer scratch tree (container)."""
+"""Generate the canonical patch files from the phonon-backend-gstreamer scratch tree (container).
+
+Patch groups:
+  0001-cmake4-and-optional-deps.patch : CMake 4.x minimum-version hygiene
+  0002-audiosink-prefer-pulse.patch  : audio sink selection (avoid ALSA hardware locks)
+"""
 from pathlib import Path
 import difflib
 
-BASE = Path("/tmp/phonon-backend-gstreamer-renamed/phonon-backend-gstreamer-4.9.1")
-WORK = Path("/tmp/phonon-backend-gstreamer-work/phonon-backend-gstreamer-4.9.1")
+BASE = Path("/tmp/phonon-backend-gstreamer-renamed/phonon-backend-gstreamer-4.8.0")
+WORK = Path("/tmp/phonon-backend-gstreamer-work/phonon-backend-gstreamer-4.8.0")
 OUT = Path("/workspace/packages/phonon-backend-gstreamer/patches")
 
 
@@ -28,12 +33,22 @@ def diff_file(rel):
 
 
 files = changed_files()
-chunks = []
-for rel in files:
-    chunks.extend(diff_file(rel))
 OUT.mkdir(parents=True, exist_ok=True)
-if chunks:
-    (OUT / "0001-cmake4-and-optional-deps.patch").write_text(
-        "".join(chunks), encoding="utf-8", errors="surrogateescape")
-    print("0001-cmake4-and-optional-deps.patch: %d file(s), %d diff lines" % (len(files), len(chunks)))
+for f in OUT.glob("*.patch"):
+    f.unlink()
+
+groups = {
+    "0001-cmake4-and-optional-deps.patch": [],
+    "0002-audiosink-prefer-pulse.patch": [],
+}
+for rel in files:
+    tgt = groups["0002-audiosink-prefer-pulse.patch"] if rel.endswith("gstreamer/devicemanager.cpp") else groups["0001-cmake4-and-optional-deps.patch"]
+    tgt.extend(diff_file(rel))
+
+for name, chunks in groups.items():
+    if chunks:
+        (OUT / name).write_text("".join(chunks), encoding="utf-8", errors="surrogateescape")
+        print("%s: %d diff lines" % (name, len(chunks)))
+    else:
+        print("%s: (nothing)" % name)
 print("all %d changed files are covered" % len(files))

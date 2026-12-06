@@ -21,6 +21,42 @@
 +OnlyShowIn=KDE;
  InitialPreference=10
 +X-KDE-StartupNotify=true
+--- a/dolphin/src/kitemviews/kitemlistselectionmanager.cpp
++++ b/dolphin/src/kitemviews/kitemlistselectionmanager.cpp
+@@ -205,6 +205,18 @@
+     return m_isAnchoredSelectionActive;
+ }
+ 
++void KItemListSelectionManager::resetAnchoredSelection()
++{
++    // Discard the anchor.  Note that m_anchorItem must be reset as well:
++    // the getters selectedItems()/isSelected() short-circuit on
++    // m_isAnchoredSelectionActive, but leaving a stale -1...0 index behind
++    // would make a later beginAnchoredSelection() extend from it if the
++    // state were ever re-activated by something other than the mouse
++    // handlers.
++    m_isAnchoredSelectionActive = false;
++    m_anchorItem = -1;
++}
++
+ KItemModelBase* KItemListSelectionManager::model() const
+ {
+     return m_model;
+--- a/dolphin/src/kitemviews/kitemlistselectionmanager.h
++++ b/dolphin/src/kitemviews/kitemlistselectionmanager.h
+@@ -69,6 +69,12 @@
+     void endAnchoredSelection();
+     bool isAnchoredSelectionActive() const;
+ 
++    // Kuaternity / KDE bug 352296: drop the anchored-selection state
++    // *without* applying it.  endAnchoredSelection() folds the range
++    // [m_anchorItem .. m_currentItem] into m_selectedItems first, which is
++    // wrong when the anchor belongs to a directory the view has left.
++    void resetAnchoredSelection();
++
+     KItemModelBase* model() const;
+ 
+ signals:
 --- a/dolphin/src/kitemviews/private/kfileitemmodelsortalgorithm.h
 +++ b/dolphin/src/kitemviews/private/kfileitemmodelsortalgorithm.h
 @@ -22,7 +22,7 @@
@@ -59,6 +95,33 @@
  
      m_enabledVcsPlugins = VersionControlSettings::enabledPlugins();
      kqSort(m_enabledVcsPlugins);
+--- a/dolphin/src/views/dolphinview.cpp
++++ b/dolphin/src/views/dolphinview.cpp
+@@ -1288,11 +1288,24 @@
+ 
+ void DolphinView::updateViewState()
+ {
++    // Kuaternity / KDE bug 352296: the anchored selection is view state of
++    // the directory we are *leaving*.  Reset it before restoring the state
++    // of the directory we are entering, and re-anchor it at the restored
++    // current item below, so that
++    //   * selectionManager->selectedItems() does not seed the restored
++    //     selection with the stale [anchor .. current] range, and
++    //   * a shift-click after the restore extends from the item that has
++    //     the keyboard focus rather than from a stale anchor.
++    m_container->controller()->selectionManager()->resetAnchoredSelection();
++
+     if (m_currentItemUrl != KUrl()) {
+         KItemListSelectionManager* selectionManager = m_container->controller()->selectionManager();
+         const int currentIndex = m_model->index(m_currentItemUrl);
+         if (currentIndex != -1) {
+             selectionManager->setCurrentItem(currentIndex);
++            // Re-anchor at the restored current item: that is exactly
++            // where a shift-selection would have started.
++            selectionManager->beginAnchoredSelection(currentIndex);
+ 
+             // scroll to current item and reset the state
+             if (m_scrollToCurrentItem) {
 --- a/dolphin/src/views/draganddrophelper.cpp
 +++ b/dolphin/src/views/draganddrophelper.cpp
 @@ -25,7 +25,7 @@

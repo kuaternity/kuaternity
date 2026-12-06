@@ -3,7 +3,7 @@ pkgname=kuaternity-automoc4
 pkgver=0.9.88
 pkgrel=3
 pkgdesc="Automatic moc for Qt4/KQt (Kuaternity)"
-arch=('x86_64')
+arch=('x86_64' 'pentium4' 'i686')
 url="https://download.kde.org/Attic/automoc4/"
 license=('BSD')
 depends=('kuaternity-kqt')
@@ -44,12 +44,19 @@ build() {
   cd "$srcdir/automoc4-0.9.88"
   mkdir -p build && cd build
 
+  # Kuaternity: keep the codegen triple per-architecture.  x86_64 keeps the
+  # x86-64-v2 baseline; the 32-bit Atom N270 (bonnell) build uses
+  # -march=bonnell -mtune=bonnell -msse3 -mssse3 instead.
+  local _kde_march="x86-64-v2"
+  if [[ "$CARCH" != "x86_64" ]]; then
+    _kde_march="bonnell -mtune=bonnell -msse3 -mssse3"
+  fi
   cmake .. \
     -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
     -DCMAKE_PREFIX_PATH=/opt/kuaternity \
     -DKQT_PREFIX=/opt/kuaternity \
     -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_CXX_FLAGS="-march=x86-64-v2 -O2 -std=gnu++17 -fpermissive"
+    -DCMAKE_CXX_FLAGS="-march=$_kde_march -O2 -std=gnu++17 -fpermissive"
 
   make -j"$(nproc)"
 }

@@ -20,3 +20,8 @@ packages/*/pkg/
 *.tar.bz2
 __pycache__/
 patches/aur-ref/
+/archlinux32-rootfs.tar.zst
+*.tar.zst
+release-pentium4/
+docker/Dockerfile.i686
+docker/makepkg.i686.conf

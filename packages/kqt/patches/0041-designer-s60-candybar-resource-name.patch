@@ -1,0 +1,23 @@
+The deterministic rename_kqt.py rewrites path components whose words start
+with a capital Q, so tools/shared/deviceskin/skins/S60-QVGA-Candybar.qrc
+became S60-KQVGA-Candybar.qrc.  krcc derives the generated initialiser name
+from the file name (hyphens become underscores), so libKQtDesigner.so now
+defines kqInitResources_S60_KQVGA_Candybar(), while the KQ_INIT_RESOURCE()
+argument (a bare identifier that does not start with Q) was left as
+S60_QVGA_Candybar.  The result is an undefined
+kqInitResources_S60_QVGA_Candybar() reference in libKQtDesigner.so and, with
+binutils 2.47 on i686, a hard link failure of bin/designer.  Fix the argument
+to match the generated name; upstream's original spelling was
+S60_QVGA_Candybar because the .qrc file used hyphens, not underscores.
+
+--- a/tools/designer/src/lib/sdk/abstractformeditor.cpp
++++ b/tools/designer/src/lib/sdk/abstractformeditor.cpp
+@@ -73,7 +73,7 @@
+     KQ_INIT_RESOURCE(ClamshellPhone);
+     KQ_INIT_RESOURCE(PortableMedia);
+     KQ_INIT_RESOURCE(S60_nHD_Touchscreen);
+-    KQ_INIT_RESOURCE(S60_QVGA_Candybar);
++    KQ_INIT_RESOURCE(S60_KQVGA_Candybar);
+     KQ_INIT_RESOURCE(SmartPhone2);
+     KQ_INIT_RESOURCE(SmartPhone);
+     KQ_INIT_RESOURCE(SmartPhoneWithButtons);

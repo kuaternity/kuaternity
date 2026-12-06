@@ -33,21 +33,32 @@
 -		WORKSPACE_VERSION_STRING, ki18n("The KDE Info Center"), KAboutData::License_GPL,
 -		ki18n("(c) 2009-2010, The KDE SC KInfocenter Development Team"));
 +	KAboutData aboutKInfoCenter( "kinfocenter", 0, ki18n("Kuaternity Info Center"),
-+		"1.0", ki18n("The Kuaternity Info Center"), KAboutData::License_GPL,
++		"1.0", ki18n("Kuaternity is a solo, non-profit project and does not accept donations. If you would like to support open-source desktop software, please join and help KDE instead."), KAboutData::License_GPL,
 +		ki18n("(c) 2009-2010, The Kuaternity Developers"));
  
  	KQByteArray argv_0 = argv[0];
  	KAboutData *aboutData = &aboutKInfoCenter;
 --- a/ksmserver/main.cpp
 +++ b/ksmserver/main.cpp
-@@ -230,9 +230,9 @@
+@@ -50,6 +50,9 @@
+ 
+ static const char version[] = "0.4";
+ static const char description[] = I18N_NOOP( "The reliable KDE session manager that talks the standard X11R6 \nsession management protocol (XSMP)." );
++// Kuaternity: about-dialog shortDescription (see the copy policy: solo,
++// non-profit, no donations, help KDE instead).
++static const char kuaternityAbout[] = I18N_NOOP( "Kuaternity is a solo, non-profit project and does not accept donations. If you would like to support open-source desktop software, please join and help KDE instead." );
+ 
+ Display* dpy = 0;
+ Colormap colormap = 0;
+@@ -230,9 +233,9 @@
  
  extern "C" KDE_EXPORT int kdemain( int argc, char* argv[] )
  {
 -    KAboutData aboutData( "ksmserver", 0, ki18n("The KDE Session Manager"),
-+    KAboutData aboutData( "ksmserver", 0, ki18n("The Kuaternity Session Manager"),
-        version, ki18n(description), KAboutData::License_BSD,
+-       version, ki18n(description), KAboutData::License_BSD,
 -       ki18n("(C) 2000, The KDE Developers"));
++    KAboutData aboutData( "ksmserver", 0, ki18n("The Kuaternity Session Manager"),
++       version, ki18n(kuaternityAbout), KAboutData::License_BSD,
 +       ki18n("(C) 2000, The Kuaternity Developers"));
      aboutData.addAuthor(ki18n("Matthias Ettrich"),KLocalizedString(), "ettrich@kde.org");
      aboutData.addAuthor(ki18n("Luboš Luňák"), ki18n( "Maintainer" ), "l.lunak@kde.org" );

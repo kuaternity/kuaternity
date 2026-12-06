@@ -1,9 +1,9 @@
 # Maintainer: Kuaternity Build <builder@kuaternity.local>
 pkgname=kuaternity-kde-workspace
 pkgver=4.11.22
-pkgrel=7
+pkgrel=10
 pkgdesc="Kuaternity KDE 4 workspace (kwin, plasma-desktop, ksmserver, krunner, systemsettings, kcontrol) built against isolated Kqt (KQt4)"
-arch=('x86_64')
+arch=('x86_64' 'pentium4' 'i686')
 url="https://download.kde.org/Attic/applications/15.08.0/src/"
 license=('LGPL' 'GPL')
 depends=('kuaternity-kdelibs' 'kuaternity-kqt' 'kuaternity-phonon' 'kuaternity-kactivities' 'kuaternity-kde-runtime')
@@ -57,6 +57,13 @@ build() {
   cd "$srcdir/kde-workspace-4.11.22"
   mkdir -p build && cd build
 
+  # Kuaternity: keep the codegen triple per-architecture.  x86_64 keeps the
+  # x86-64-v2 baseline; the 32-bit Atom N270 (bonnell) build uses
+  # -march=bonnell -mtune=bonnell -msse3 -mssse3 instead.
+  local _kde_march="x86-64-v2"
+  if [[ "$CARCH" != "x86_64" ]]; then
+    _kde_march="bonnell -mtune=bonnell -msse3 -mssse3"
+  fi
   cmake .. \
     -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
     -DCMAKE_PREFIX_PATH=/opt/kuaternity \
@@ -68,7 +75,7 @@ build() {
     -DX11_Xkb_FOUND=TRUE \
     -DX11_Xrender_FOUND=TRUE \
     -DX11_LIBRARIES="X11;ICE;SM;Xext;Xrender;Xcursor;Xfixes;Xdamage;Xcomposite;Xinerama;Xrandr;Xss;Xt;Xtst;Xxf86vm;Xi;Xmu;Xau;Xdmcp;xkbfile;Xft" \
-    -DCMAKE_CXX_FLAGS="-march=x86-64-v2 -O2 -std=gnu++17" \
+    -DCMAKE_CXX_FLAGS="-march=$_kde_march -O2 -std=gnu++17 -Wno-narrowing -Wno-register -Wno-deprecated-declarations" \
     -DCMAKE_BUILD_TYPE=Release \
     -DKDE4_ENABLE_FINAL=OFF \
     -DKDE4_BUILD_TESTS=OFF \
@@ -114,4 +121,18 @@ package() {
     "$pkgdir/opt/kuaternity/share/wallpapers/Elarun/metadata.desktop"
   install -Dm644 "$startdir/default-wallpaper/Elarun/2560x1600.png" \
     "$pkgdir/opt/kuaternity/share/wallpapers/Elarun/contents/images/2560x1600.png"
+
+  # Kuaternity: the "Air for netbooks" desktop theme (plasma/netbook/
+  # desktoptheme/air-netbook) ships only colors/, widgets/ and metadata.desktop
+  # - no dialogs/.  Every Plasma dialog (KRunner, the Add Widgets / panel
+  # configuration dialogs, the shutdown dialog) asks the theme for
+  # dialogs/<name>.svgz and falls back to ... nothing, so with the netbook
+  # shell active KRunner renders as a black rectangle.  The classic Air theme
+  # does ship those four SVGZs, and air-netbook declares it as FallbackTheme,
+  # but Plasma's dialog lookup does not walk the fallback chain.  Ship the Air
+  # dialog backgrounds in air-netbook/dialogs/ as well.
+  for f in "$startdir"/air-netbook-dialogs/*.svgz; do
+    install -Dm644 "$f" \
+      "$pkgdir/opt/kuaternity/share/apps/desktoptheme/air-netbook/dialogs/$(basename "$f")"
+  done
 }

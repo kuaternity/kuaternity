@@ -1,0 +1,66 @@
+# Maintainer: Kuaternity Build <builder@kuaternity.local>
+pkgname=kuaternity-kmix
+pkgver=4.14.3
+pkgrel=1
+pkgdesc="Kuaternity KMix - the KDE 4 sound mixer (system tray volume/mixer applet) built against isolated Kqt (KQt4)"
+arch=('x86_64' 'pentium4' 'i686')
+url="https://download.kde.org/Attic/4.14.3/src/"
+license=('GPL')
+depends=('kuaternity-kdelibs' 'kuaternity-kqt' 'kuaternity-phonon'
+         'kuaternity-kde-runtime'
+         'alsa-lib' 'libpulse')
+makedepends=('cmake' 'python' 'pkgconf' 'alsa-lib' 'glib2' 'libpulse')
+options=(strip !libtool !staticlibs !debug)
+
+MAKEFLAGS="-j12"
+
+source=("kmix-4.14.3.tar.xz")
+sha256sums=('SKIP')
+
+_arch_march() {
+  if [[ "$CARCH" == "x86_64" ]]; then
+    echo "x86-64-v2"
+  else
+    echo "bonnell -mtune=bonnell -msse3 -mssse3"
+  fi
+}
+
+prepare() {
+  cd "$srcdir/kmix-4.14.3"
+
+  msg2 "Applying deterministic Kqt rename"
+  python3 "$startdir/../../scripts/rename_kqt.py" "$PWD" || true
+
+  local patchfile
+  for patchfile in "$startdir"/patches/*.patch; do
+    [ -e "$patchfile" ] || continue
+    msg2 "Applying $(basename "$patchfile")"
+    patch -p1 --forward -i "$patchfile"
+  done
+}
+
+build() {
+  cd "$srcdir/kmix-4.14.3"
+  mkdir -p build && cd build
+
+  # PulseAudio support is what makes the mixer use pulsesink/pipewire instead
+  # of addressing the ALSA card directly, so it is *required* here.  libcanberra
+  # (sound feedback) and the DocBook documentation are optional/absent.
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
+    -DCMAKE_PREFIX_PATH=/opt/kuaternity \
+    -DKQ_WS_X11=TRUE \
+    -DX11_FOUND=TRUE \
+    -DX11_Xrender_FOUND=TRUE \
+    -DCMAKE_CXX_FLAGS="-march=$(_arch_march) -O2 -std=gnu++17 -Wno-narrowing -Wno-register -Wno-deprecated-declarations" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DKDE4_ENABLE_FINAL=OFF \
+    -DKDE4_BUILD_TESTS=OFF \
+    -DWITH_KDOCTOOLS=OFF
+  make -j12
+}
+
+package() {
+  cd "$srcdir/kmix-4.14.3/build"
+  make DESTDIR="$pkgdir" install
+}

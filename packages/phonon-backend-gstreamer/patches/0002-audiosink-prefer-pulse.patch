@@ -1,0 +1,25 @@
+--- a/gstreamer/devicemanager.cpp
++++ b/gstreamer/devicemanager.cpp
+@@ -275,6 +275,22 @@
+             sink = createGNOMEAudioSink(category);
+             if (canOpenDevice(sink)) {
+                 debug() << "AudioOutput using gconf audio sink";
++            } else if (sink) {
++                gst_object_unref(sink);
++                sink = 0;
++            }
++        }
++
++        if (!sink && PulseSupport::getInstance()->isActive()) {
++            // Kuaternity: prefer the sound server.  pulsesink hands the
++            // stream to PipeWire/PulseAudio, which mixes it with every
++            // other client; alsasink takes an exclusive lock on the
++            // hardware instead, so the first program to open it wins and
++            // all other clients (host PipeWire apps included) are blocked.
++            // Needs gst-plugins-good for the element - now a runtime dep.
++            sink = gst_element_factory_make("pulsesink", NULL);
++            if (canOpenDevice(sink)) {
++                debug() << "AudioOutput using pulse audio sink";
+             } else if (sink) {
+                 gst_object_unref(sink);
+                 sink = 0;

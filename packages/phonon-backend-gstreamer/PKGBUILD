@@ -1,12 +1,17 @@
 # Maintainer: Kuaternity Build <builder@kuaternity.local>
 pkgname=kuaternity-phonon-backend-gstreamer
 pkgver=4.8.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Kuaternity Phonon GStreamer backend engine (Qt4/KQt4 audio for knotify4, Ark and Gwenview)"
-arch=('x86_64')
+arch=('x86_64' 'pentium4' 'i686')
 url="https://download.kde.org/Attic/stable/phonon/phonon-backend-gstreamer/4.8.0/"
 license=('LGPL')
-depends=('kuaternity-phonon' 'kuaternity-kdelibs' 'kuaternity-kqt' 'gstreamer')
+# gst-plugins-good ships pulsesink (libgstpulseaudio.so) - without it the
+# backend falls back to alsasink, which takes an exclusive lock on the sound
+# card and makes KDE apps and the host's PipeWire/PulseAudio apps block each
+# other.  libpulse comes in transitively; either pipewire-pulse or pulseaudio
+# acts as the server, so no sound-server dependency is forced here.
+depends=('kuaternity-phonon' 'kuaternity-kdelibs' 'kuaternity-kqt' 'gstreamer' 'gst-plugins-base' 'gst-plugins-good')
 makedepends=('cmake' 'python' 'pkgconf')
 options=(strip !libtool !staticlibs !debug)
 
@@ -22,22 +27,12 @@ prepare() {
 
   python3 "$startdir/../../scripts/rename_kqt.py" "$PWD" || true
 
-  # CMake 4.5 refuses a < 3.5 minimum, and two of the subdirectories carry none
-  # at all.  Deterministic inline fix (this package has no patches/ directory).
-  python3 - <<'PYEOF'
-import re
-from pathlib import Path
-root = Path(".")
-for p in list(root.rglob("CMakeLists.txt")):
-    t = p.read_text()
-    if "cmake_minimum_required" in t:
-        t = re.sub(r"cmake_minimum_required\s*\(\s*VERSION\s+2\.[0-9]+(?:\.[0-9]+)?(?:\s+FATAL_ERROR)?\s*\)",
-                   "cmake_minimum_required(VERSION 3.10)", t)
-    else:
-        t = "cmake_minimum_required(VERSION 3.10)\n\n" + t
-    p.write_text(t)
-print("cmake minimum versions normalised")
-PYEOF
+  # Patch 0001 normalises every CMake 4-5 incompatible minimum version (and
+  # documents the system GStreamer layout); patch 0002 makes the 'auto' audio
+  # sink prefer pulsesink over alsasink so we never grab the ALSA hardware.
+  for p in "$startdir"/patches/*.patch; do
+    patch -Np1 -i "$p"
+  done
 }
 
 build() {
@@ -49,11 +44,18 @@ build() {
   # lookup at the real config package (/opt/kuaternity/lib/cmake/phonon), which
   # sets PHONON_VERSION - otherwise the legacy FindPhononInternal.cmake that
   # kdelibs puts on CMAKE_MODULE_PATH wins and leaves PHONON_VERSION empty.
+  # Kuaternity: keep the codegen triple per-architecture.  x86_64 keeps the
+  # x86-64-v2 baseline; the 32-bit Atom N270 (bonnell) build uses
+  # -march=bonnell -mtune=bonnell -msse3 -mssse3 instead.
+  local _kde_march="x86-64-v2"
+  if [[ "$CARCH" != "x86_64" ]]; then
+    _kde_march="bonnell -mtune=bonnell -msse3 -mssse3"
+  fi
   cmake .. \
     -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
     -DCMAKE_PREFIX_PATH=/opt/kuaternity \
     -DKQ_WS_X11=TRUE \
-    -DCMAKE_CXX_FLAGS="-march=x86-64-v2 -O2 -std=gnu++17" \
+    -DCMAKE_CXX_FLAGS="-march=$_kde_march -O2 -std=gnu++17 -Wno-narrowing -Wno-register -Wno-deprecated-declarations" \
     -DCMAKE_BUILD_TYPE=Release \
     -DKDE4_BUILD_TESTS=OFF \
     -DPHONON_BUILD_PHONON4QT5=OFF \

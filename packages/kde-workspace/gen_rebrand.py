@@ -59,21 +59,31 @@ edit("CMakeLists.txt",
      "endif(NOT WIN32)\n")
 
 # 3. ksmserver about data
+# Kuaternity is a solo, non-profit project that does not accept donations, and
+# a user who wants to contribute or donate is pointed at KDE instead.  The
+# statement lives in the KAboutData shortDescription (the About dialog slot),
+# not in the --help description string, which stays upstream text.
+edit("ksmserver/main.cpp",
+     'static const char description[] = I18N_NOOP( "The reliable KDE session manager that talks the standard X11R6 \\nsession management protocol (XSMP)." );\n',
+     'static const char description[] = I18N_NOOP( "The reliable KDE session manager that talks the standard X11R6 \\nsession management protocol (XSMP)." );\n'
+     '// Kuaternity: about-dialog shortDescription (see the copy policy: solo,\n'
+     '// non-profit, no donations, help KDE instead).\n'
+     'static const char kuaternityAbout[] = I18N_NOOP( "Kuaternity is a solo, non-profit project and does not accept donations. If you would like to support open-source desktop software, please join and help KDE instead." );\n')
 edit("ksmserver/main.cpp",
      'ki18n("The KDE Session Manager"),\n'
      "       version, ki18n(description), KAboutData::License_BSD,\n"
      '       ki18n("(C) 2000, The KDE Developers"));',
      'ki18n("The Kuaternity Session Manager"),\n'
-     "       version, ki18n(description), KAboutData::License_BSD,\n"
+     "       version, ki18n(kuaternityAbout), KAboutData::License_BSD,\n"
      '       ki18n("(C) 2000, The Kuaternity Developers"));')
 
-# 4. kinfocenter about data
+# 4. kinfocenter about data (same statement in the shortDescription slot)
 edit("kinfocenter/main.cpp",
      'KAboutData aboutKInfoCenter( "kinfocenter", 0, ki18n("KDE Info Center"),\n'
      "\t\tWORKSPACE_VERSION_STRING, ki18n(\"The KDE Info Center\"), KAboutData::License_GPL,\n"
      '\t\tki18n("(c) 2009-2010, The KDE SC KInfocenter Development Team"));',
      'KAboutData aboutKInfoCenter( "kinfocenter", 0, ki18n("Kuaternity Info Center"),\n'
-     '\t\t"1.0", ki18n("The Kuaternity Info Center"), KAboutData::License_GPL,\n'
+     '\t\t"1.0", ki18n("Kuaternity is a solo, non-profit project and does not accept donations. If you would like to support open-source desktop software, please join and help KDE instead."), KAboutData::License_GPL,\n'
      '\t\tki18n("(c) 2009-2010, The Kuaternity Developers"));')
 
 # 5. splash screen KCM labels

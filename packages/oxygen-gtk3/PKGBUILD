@@ -3,7 +3,7 @@ pkgname=kuaternity-oxygen-gtk3
 pkgver=1.4.1
 pkgrel=1
 pkgdesc="Kuaternion Oxygen widget style engine for GTK3 3.24 (Oxygen theme for nm-applet, Firefox, Steam)"
-arch=('x86_64')
+arch=('x86_64' 'pentium4' 'i686')
 url="https://download.kde.org/Attic/oxygen-gtk3/1.4.1/"
 license=('LGPL' 'GPL')
 depends=('kuaternity-kdelibs')
@@ -25,6 +25,12 @@ prepare() {
 build() {
   cd "$srcdir/oxygen-gtk3-1.4.1"
   mkdir -p build && cd build
+
+  # Arch Linux 32's pango .pc files demand newer glib/harfbuzz/fontconfig than
+  # the same repositories provide (ABI-compatible older libs), so pkg-config
+  # refuses to resolve gtk+-3.0.  Prepend relaxed .pc copies.
+  export PKG_CONFIG_PATH="$srcdir/pc-override${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+  python3 "$startdir/../../scripts/relax_pkgconfig.py" "$srcdir/pc-override"
 
   # GTK3 3.24 is 3+ minor versions newer than what oxygen-gtk3 1.4.1 was
   # written against; the engine still compiles, but several GtkStyleContext

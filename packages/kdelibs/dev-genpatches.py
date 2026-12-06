@@ -122,7 +122,17 @@ for name, files in GROUPS:
         covered.add(rel)
         chunks.extend(diff_file(rel))
     if not chunks:
-        raise SystemExit(f"empty patch: {name}")
+        # An empty group is legitimate: the phase-11 rename_kqt.py annotation
+        # fix, for example, removed the need for the 0009 dbus-annotation
+        # repair entirely.  Write no file and make sure no stale one survives,
+        # so `patch -p1 --forward -i` never sees a zero-byte patch.
+        stale = OUT / name
+        if stale.exists():
+            stale.unlink()
+            print(f"{name}: empty (stale file removed)")
+        else:
+            print(f"{name}: empty (nothing to patch)")
+        continue
     (OUT / name).write_text("".join(chunks), encoding="utf-8", errors="surrogateescape")
     print(f"{name}: {len(files)} file(s), {len(chunks)} diff lines")
 

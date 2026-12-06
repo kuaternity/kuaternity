@@ -1,0 +1,81 @@
+# Maintainer: Kuaternity Build <builder@kuaternity.local>
+pkgname=kuaternity-poppler-qt4
+pkgver=0.59.0
+pkgrel=1
+pkgdesc="Kuaternity Poppler Qt4 bindings (libpoppler-qt4) - PDF support for okular, rebuilt against isolated Kqt (KQt4)"
+arch=('x86_64' 'pentium4' 'i686')
+url="https://poppler.freedesktop.org/"
+license=('GPL')
+# kdelibs/kqt provide the renamed FindKQt4.cmake + KQt4Macros.cmake that the
+# build needs; the actual runtime deps are the system libraries libpoppler
+# links against.
+depends=('kuaternity-kdelibs' 'kuaternity-kqt'
+         'freetype2' 'fontconfig' 'lcms2' 'libtiff' 'libjpeg-turbo'
+         'libpng' 'zlib' 'nss' 'nspr')
+makedepends=('cmake' 'python' 'pkgconf'
+             'freetype2' 'fontconfig' 'lcms2' 'libtiff' 'libjpeg-turbo'
+             'libpng' 'zlib' 'nss' 'nspr')
+options=(strip !libtool !staticlibs !debug)
+
+MAKEFLAGS="-j12"
+
+source=("poppler-0.59.0.tar.xz")
+sha256sums=('SKIP')
+
+_arch_march() {
+  if [[ "$CARCH" == "x86_64" ]]; then
+    echo "x86-64-v2"
+  else
+    echo "bonnell -mtune=bonnell -msse3 -mssse3"
+  fi
+}
+
+prepare() {
+  cd "$srcdir/poppler-0.59.0"
+
+  msg2 "Applying deterministic Kqt rename"
+  python3 "$startdir/../../scripts/rename_kqt.py" "$PWD" || true
+
+  local patchfile
+  for patchfile in "$startdir"/patches/*.patch; do
+    [ -e "$patchfile" ] || continue
+    msg2 "Applying $(basename "$patchfile")"
+    patch -p1 --forward -i "$patchfile"
+  done
+}
+
+build() {
+  cd "$srcdir/poppler-0.59.0"
+  mkdir -p build && cd build
+
+  # Only the core library and the Qt4 frontend are built: okular is the single
+  # consumer, so the glib/cairo/cpp/qt5 wrappers, the command line utilities
+  # and every test program stay off.  Splash is the renderer the Qt4 frontend
+  # uses, colour management and libjpeg stay on, and no openjpeg decoder is
+  # compiled (openjpeg2 is not installed in the build container - JPEG 2000
+  # images inside PDFs are decoded as a generic stream failure instead).
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
+    -DCMAKE_PREFIX_PATH=/opt/kuaternity \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DENABLE_SPLASH=ON \
+    -DENABLE_UTILS=OFF \
+    -DENABLE_CPP=OFF \
+    -DENABLE_XPDF_HEADERS=OFF \
+    -DENABLE_LIBOPENJPEG=none \
+    -DENABLE_CMS=lcms2 \
+    -DENABLE_DCTDECODER=libjpeg \
+    -DENABLE_ZLIB=ON \
+    -DBUILD_GTK_TESTS=OFF \
+    -DBUILD_QT4_TESTS=OFF \
+    -DBUILD_CPP_TESTS=OFF \
+    -DCMAKE_DISABLE_FIND_PACKAGE_Cairo=TRUE \
+    -DCMAKE_DISABLE_FIND_PACKAGE_GLIB2=TRUE \
+    -DCMAKE_CXX_FLAGS="-march=$(_arch_march) -O2 -fno-plt -fexceptions -std=gnu++17 -Wno-narrowing -Wno-register -Wno-deprecated-declarations"
+  make -j12
+}
+
+package() {
+  cd "$srcdir/poppler-0.59.0/build"
+  make DESTDIR="$pkgdir" install
+}

@@ -1379,4 +1379,264 @@ edit("kwin/libkwineffects/kwingltexture.cpp",
      "                                   hasGLExtension(\"GL_ARB_framebuffer_object\") ||\n"
      "                                   hasGLExtension(\"GL_EXT_framebuffer_object\");\n")
 
-print("startkde PATH/GTK defaults and modern-GL fixes applied")
+# ---- L: XRender fallback + 32-bit ARGB compositing surface ------------------
+# Two related user-visible problems, both diagnosed in this session with
+# tests/verify-xrender.sh (KWIN_COMPOSE=X) and tests/glxfbdump.c:
+#
+# L1. "XRender compositing fails to initialise / compositing ends up disabled".
+#     Composite::start() takes the OpenGL branch and, when the GL scene cannot
+#     be created, breaks out with *no* fallback - so the user gets no
+#     compositing at all ("Failed to initialize compositing, compositing
+#     disabled").  Upstream's comment says the XRender fallback "causes
+#     problems when selfcheck fails during startup", but that hang is long
+#     gone (the 2 s release timer in the Compositor ctor replaced it), and a
+#     working XRender scene beats a dead one.  Restore the fallback.
+edit("kwin/composite.cpp",
+     "            if (m_scene && !m_scene->initFailed())\n"
+     "                break; // -->\n"
+     "            delete m_scene;\n"
+     "            m_scene = NULL;\n"
+     "        }\n"
+     "\n"
+     "        // Do not Fall back to XRender - it causes problems when selfcheck fails during startup, but works later on\n"
+     "        break;\n",
+     "            if (m_scene && !m_scene->initFailed())\n"
+     "                break; // -->\n"
+     "            delete m_scene;\n"
+     "            m_scene = NULL;\n"
+     "        }\n"
+     "\n"
+     "        // Kuaternity: 4.11 deliberately does NOT fall back to XRender\n"
+     "        // (\"it causes problems when selfcheck fails during startup\"), so\n"
+     "        // any stack where the GL scene cannot be created - Mesa without\n"
+     "        // GLX, a hybrid-GPU laptop, llvmpipe refusing the profile - ended\n"
+     "        // with *no* compositing at all instead of XRender.  The selfcheck\n"
+     "        // hang that motivated the comment is gone (the 2 second\n"
+     "        // m_releaseSelectionTimer replaced it), so use XRender instead of\n"
+     "        // showing the user a dead, non-composited desktop.\n"
+     "#ifdef KWIN_HAVE_XRENDER_COMPOSITING\n"
+     "        kDebug(1212) << \"OpenGL compositing failed, falling back to XRender\";\n"
+     "        m_scene = new SceneXrender(Workspace::self());\n"
+     "#endif\n"
+     "        break;\n")
+
+# L2. scene_xrender.cpp: findFormatForVisual() only ever indexed screen 0 and
+# then refused to answer for any other visual.  On a multi-screen setup (or
+# whenever the caller asks for the composite overlay window's visual after a
+# first call already filled the cache) it returned 0 and SceneXrender aborted
+# with "Failed to find XRender format for overlay window".
+edit("kwin/scene_xrender.cpp",
+     "    if (xcb_render_pictformat_t format = s_cache.value(visual, 0)) {\n"
+     "        return format;\n"
+     "    }\n"
+     "    if (!s_cache.isEmpty()) {\n"
+     "        return 0;\n"
+     "    }\n"
+     "\n"
+     "    ScopedCPointer<xcb_render_query_pict_formats_reply_t> formats(xcb_render_query_pict_formats_reply(\n"
+     "        connection(), xcb_render_query_pict_formats_unchecked(connection()), NULL));\n"
+     "    if (!formats) {\n"
+     "        return 0;\n"
+     "    }\n"
+     "    int screen = KQX11Info::appScreen();\n"
+     "    for (xcb_render_pictscreen_iterator_t sit = xcb_render_query_pict_formats_screens_iterator(formats.data());\n"
+     "            sit.rem;\n"
+     "            --screen, xcb_render_pictscreen_next(&sit)) {\n"
+     "        if (screen != 0) {\n"
+     "            continue;\n"
+     "        }\n"
+     "        for (xcb_render_pictdepth_iterator_t dit = xcb_render_pictscreen_depths_iterator(sit.data);\n"
+     "                dit.rem;\n"
+     "                xcb_render_pictdepth_next(&dit)) {\n"
+     "            for (xcb_render_pictvisual_iterator_t vit = xcb_render_pictdepth_visuals_iterator(dit.data);\n"
+     "                    vit.rem;\n"
+     "                    xcb_render_pictvisual_next(&vit)) {\n"
+     "                s_cache.insert(vit.data->visual, vit.data->format);\n"
+     "            }\n"
+     "        }\n"
+     "    }\n"
+     "    return s_cache.value(visual, 0);\n",
+     "    if (xcb_render_pictformat_t format = s_cache.value(visual, 0)) {\n"
+     "        return format;\n"
+     "    }\n"
+     "    // Kuaternity: upstream bailed out here with a plain \"return 0\" as\n"
+     "    // soon as the cache was non-empty, and only ever indexed screen 0\n"
+     "    // below.  Two consequences, both fatal for XRender:\n"
+     "    //   * any *second* lookup (different visual) in the same process got\n"
+     "    //     0 without the server ever being asked;\n"
+     "    //   * on a multi-screen (Zaphod) setup the overlay window lives on\n"
+     "    //     screen > 0, which was never indexed at all.\n"
+     "    // The result was kError() \"Failed to find XRender format for overlay\n"
+     "    // window\" / \"... for root window\" and SceneXrender never came up.\n"
+     "    // Index every screen exactly once, then answer from the cache.\n"
+     "    static bool s_queried = false;\n"
+     "    if (!s_queried) {\n"
+     "        s_queried = true;\n"
+     "        ScopedCPointer<xcb_render_query_pict_formats_reply_t> formats(xcb_render_query_pict_formats_reply(\n"
+     "            connection(), xcb_render_query_pict_formats_unchecked(connection()), NULL));\n"
+     "        if (!formats) {\n"
+     "            return 0;\n"
+     "        }\n"
+     "        for (xcb_render_pictscreen_iterator_t sit = xcb_render_query_pict_formats_screens_iterator(formats.data());\n"
+     "                sit.rem;\n"
+     "                xcb_render_pictscreen_next(&sit)) {\n"
+     "            for (xcb_render_pictdepth_iterator_t dit = xcb_render_pictscreen_depths_iterator(sit.data);\n"
+     "                    dit.rem;\n"
+     "                    xcb_render_pictdepth_next(&dit)) {\n"
+     "                for (xcb_render_pictvisual_iterator_t vit = xcb_render_pictdepth_visuals_iterator(dit.data);\n"
+     "                        vit.rem;\n"
+     "                        xcb_render_pictvisual_next(&vit)) {\n"
+     "                    s_cache.insert(vit.data->visual, vit.data->format);\n"
+     "                }\n"
+     "            }\n"
+     "        }\n"
+     "    }\n"
+     "    return s_cache.value(visual, 0);\n")
+
+# L3. glxbackend.cpp: initFbConfig() takes configs[0], i.e. the config closest
+# to the requested *minimums* - and GLX_ALPHA_SIZE 0 is a minimum, so every
+# stock stack hands back a 24-bit RGB config with alphaSize 0 (verified with
+# tests/glxfbdump.c: indices 0..15 are 24/0, the ARGB32 ones are 16+).  KWin's
+# compositing surface therefore has no alpha channel at all, which is what
+# makes the per-window alpha fades and the translucent XRender shadow pictures
+# blended into it look wrong.  Prefer a 32-bit ARGB config when the server
+# offers one (Mesa does: 4 of them on a plain Xvfb screen).
+edit("kwin/glxbackend.cpp",
+     "    // Try to find a double buffered configuration\n"
+     "    int count = 0;\n"
+     "    GLXFBConfig *configs = glXChooseFBConfig(display(), DefaultScreen(display()), attribs, &count);\n"
+     "\n"
+     "    if (count > 0) {\n"
+     "        fbconfig = configs[0];\n"
+     "        XFree(configs);\n"
+     "    }\n",
+     "    // Try to find a double buffered configuration\n"
+     "    int count = 0;\n"
+     "    GLXFBConfig *configs = glXChooseFBConfig(display(), DefaultScreen(display()), attribs, &count);\n"
+     "\n"
+     "    if (count > 0) {\n"
+     "        fbconfig = configs[0];\n"
+     "        // Kuaternity: prefer a 32-bit ARGB config if the server offers\n"
+     "        // one.  glXChooseFBConfig() sorts by closeness to the requested\n"
+     "        // *minimums*, and GLX_ALPHA_SIZE 0 means \"at least zero alpha\n"
+     "        // bits\", so configs[0] is a 24-bit RGB config with alphaSize 0 on\n"
+     "        // every driver.  The compositing window is then created from a\n"
+     "        // visual that has no alpha channel, and both the per-window alpha\n"
+     "        // fades and the translucent XRender shadow pictures that the GL\n"
+     "        // scene blends into that surface lose their alpha.  Mesa exposes\n"
+     "        // 32-bit ARGB double-buffered renderable configs (see\n"
+     "        // tests/glxfbdump.c), so take the first one.\n"
+     "        for (int i = 0; i < count; ++i) {\n"
+     "            int bufferSize = 0;\n"
+     "            int alphaSize = 0;\n"
+     "            glXGetFBConfigAttrib(display(), configs[i], GLX_BUFFER_SIZE, &bufferSize);\n"
+     "            glXGetFBConfigAttrib(display(), configs[i], GLX_ALPHA_SIZE, &alphaSize);\n"
+     "            if (bufferSize == 32 && alphaSize >= 8) {\n"
+     "                fbconfig = configs[i];\n"
+     "                kDebug(1212) << \"Using 32-bit ARGB framebuffer config #\" << i\n"
+     "                             << \"- per-window alpha fades and translucent shadows keep their alpha\";\n"
+     "                break;\n"
+     "            }\n"
+     "        }\n"
+     "        XFree(configs);\n"
+     "    }\n")
+
+# ---- M: Qt graphics system defaults to Raster; Native is deprecated --------
+# Two user-visible problems in the compositing KCM (kwin/kcmkwin/kwincompositing):
+#
+# M1. The "Qt graphics system" combobox labels the native (X11) paint engine
+#     plainly as "Native".  Qt 4.8 deprecated it (QApplication::setGraphicsSystem
+#     is a no-op for "native" unless Qt was built with it, and it disappears in
+#     Qt 5), so the label has to say so.
+edit("kwin/kcmkwin/kwincompositing/main.ui",
+     "           <item>\n"
+     "            <property name=\"text\">\n"
+     "             <string>Native</string>\n"
+     "            </property>\n"
+     "           </item>\n"
+     "           <item>\n"
+     "            <property name=\"text\">\n"
+     "             <string>Raster</string>\n"
+     "            </property>\n"
+     "           </item>\n"
+     "          </widget>\n"
+     "         </item>\n"
+     "        </layout>\n",
+     "           <item>\n"
+     "            <property name=\"text\">\n"
+     "             <string>Native (Deprecated)</string>\n"
+     "            </property>\n"
+     "           </item>\n"
+     "           <item>\n"
+     "            <property name=\"text\">\n"
+     "             <string>Raster</string>\n"
+     "            </property>\n"
+     "           </item>\n"
+     "          </widget>\n"
+     "         </item>\n"
+     "        </layout>\n")
+
+# M2. load() derived the default from a one-pixel probe ("does this Qt build
+#     still ship the X11 paint engine?") and thereby *always* chose native on
+#     X11, and suggestGraphicsSystem() forced index 0 (native) whenever the
+#     user touched the compositing-type combobox with compositing disabled or
+#     the XRender backend selected - i.e. switching backends silently reset
+#     the graphics system away from what the user picked.  Raster is the
+#     default now, and an explicit choice is never overwritten.
+edit("kwin/kcmkwin/kwincompositing/main.cpp",
+     "    originalGraphicsSystem = config.readEntry(\"GraphicsSystem\", KQString());\n"
+     "    if (originalGraphicsSystem.isEmpty()) { // detect system default\n"
+     "        KQPixmap pix(1,1);\n"
+     "        KQPainter p(&pix);\n"
+     "        originalGraphicsSystem = (p.paintEngine()->type() == KQPaintEngine::X11) ? \"native\" : \"raster\";\n"
+     "        p.end();\n"
+     "    }\n"
+     "    ui.graphicsSystem->setCurrentIndex((originalGraphicsSystem == \"native\") ? 0 : 1);\n",
+     "    originalGraphicsSystem = config.readEntry(\"GraphicsSystem\", KQString());\n"
+     "    if (originalGraphicsSystem.isEmpty()) { // Kuaternity: default to raster\n"
+     "        // Upstream probed the paint engine of a 1x1 pixmap (\"native\" if\n"
+     "        // this Qt build still ships the X11 engine) and therefore always\n"
+     "        // started on native on X11.  The native engine is deprecated, so\n"
+     "        // raster is the default; an explicit choice in kwinrc still wins.\n"
+     "        originalGraphicsSystem = \"raster\";\n"
+     "    }\n"
+     "    // combobox: 0 = Native (Deprecated), 1 = Raster\n"
+     "    ui.graphicsSystem->setCurrentIndex((originalGraphicsSystem == \"native\") ? 0 : 1);\n")
+
+edit("kwin/kcmkwin/kwincompositing/main.cpp",
+     "void KWinCompositingConfig::suggestGraphicsSystem()\n"
+     "{\n"
+     "    if (!ui.useCompositing->isChecked() || ui.compositingType->currentIndex() == XRENDER_INDEX)\n"
+     "        ui.graphicsSystem->setCurrentIndex(0);\n"
+     "}\n",
+     "void KWinCompositingConfig::suggestGraphicsSystem()\n"
+     "{\n"
+     "    // Kuaternity: raster (index 1) is the default for every backend, and\n"
+     "    // selecting a compositing mode must never reset an explicit native\n"
+     "    // choice back to native - nor force native when the user never\n"
+     "    // chose anything.  Only an untouched kwinrc gets the default.\n"
+     "    if (originalGraphicsSystem.isEmpty())\n"
+     "        ui.graphicsSystem->setCurrentIndex(1);\n"
+     "}\n")
+
+# ---- N: source the external-toolkits Qt 5 / Qt 6 env snippet --------------
+# kuaternity-external-toolkits ships the System Settings KCM that configures
+# the themes of host GTK 3/GTK 4 and Qt 5/Qt 6 applications, plus a small
+# shell snippet that exports QT_QPA_PLATFORMTHEME for qt5ct/qt6ct.  startkde
+# sources that snippet when the package is installed, so a host without
+# qt5ct/qt6ct keeps the plain platform theme.
+edit("startkde.cmake",
+     "export GTK_EXE_PREFIX=@CMAKE_INSTALL_PREFIX@\n",
+     "export GTK_EXE_PREFIX=@CMAKE_INSTALL_PREFIX@\n"
+     "\n"
+     "# Kuaternity: Qt 5 / Qt 6 theming for host applications\n"
+     "# (kuaternity-external-toolkits).  The snippet decides on its own whether\n"
+     "# qt5ct/qt6ct is really installed, so nothing is exported on a host that\n"
+     "# has neither.\n"
+     'if test -f "@CMAKE_INSTALL_PREFIX@/share/externaltoolkits/qt-env.sh"; then\n'
+     '    . "@CMAKE_INSTALL_PREFIX@/share/externaltoolkits/qt-env.sh"\n'
+     "fi\n")
+
+print("startkde PATH/GTK defaults, modern-GL fixes, XRender fallback and 32-bit ARGB fixes applied")
+print("compositing KCM: Native (Deprecated) label, Raster default, no backend-switch reset")
+print("startkde sources the external-toolkits qt-env.sh snippet")

@@ -3,7 +3,7 @@ pkgname=kuaternity-gwenview
 pkgver=4.14.3
 pkgrel=1
 pkgdesc="Kuaternity KDE 4 image viewer (Gwenview) built against isolated Kqt (KQt4)"
-arch=('x86_64')
+arch=('x86_64' 'pentium4' 'i686')
 url="https://download.kde.org/Attic/4.14.3/src/"
 license=('LGPL' 'GPL')
 depends=('kuaternity-kdelibs' 'kuaternity-kqt' 'kuaternity-phonon' 'kuaternity-kactivities' 'kuaternity-kde-runtime')
@@ -23,11 +23,48 @@ prepare() {
     msg2 "Applying $(basename $patchfile)"
     patch -p1 --forward -i "$patchfile"
   done
+
+  # exiv2 0.28 renamed Image::AutoPtr to Image::UniquePtr; the patch set
+  # targets 0.28.  Arch Linux 32 still ships exiv2 0.27.5, whose image.hpp
+  # only defines AutoPtr (a std::auto_ptr typedef).  Revert the spelling when
+  # the installed header lacks UniquePtr; GCC 15 still provides std::auto_ptr
+  # under -std=gnu++17, so the 0.27 API builds unchanged.
+  if ! grep -q 'UniquePtr' /usr/include/exiv2/image.hpp 2>/dev/null; then
+    msg2 "exiv2 < 0.28 detected: adapting gwenview to the 0.27 API"
+    grep -rlZ 'Image::UniquePtr' --include='*.h' --include='*.cpp' . \
+      | xargs -0 -r sed -i \
+          's/Exiv2::Image::UniquePtr/Exiv2::Image::AutoPtr/g; s/Image::UniquePtr/Image::AutoPtr/g'
+    # 0.27 does not pull Exiv2::Error in through exif.hpp/image.hpp; add the
+    # header where it is used but not included.
+    python3 - "$PWD" <<'PY'
+import sys
+from pathlib import Path
+for name in ("lib/imagemetainfomodel.cpp", "lib/timeutils.cpp"):
+    p = Path(sys.argv[1]) / name
+    t = p.read_text()
+    if "Exiv2::Error" in t and "exiv2/error.hpp" not in t:
+        t = t.replace("#include <exiv2/exif.hpp>",
+                      "#include <exiv2/error.hpp>\n#include <exiv2/exif.hpp>", 1)
+        p.write_text(t)
+PY
+    # 0.27 DataBuf exposes public pData_/size_ members; c_str()/size() only
+    # exist from 0.28 on.
+    sed -i \
+      's/thumbnail\.c_str()/reinterpret_cast<const char*>(thumbnail.pData_)/g; s/int(thumbnail\.size())/int(thumbnail.size_)/g' \
+      lib/jpegcontent.cpp
+  fi
 }
 
 build() {
   cd "$srcdir/gwenview-4.14.3"
   mkdir -p build && cd build
+  # Kuaternity: keep the codegen triple per-architecture.  x86_64 keeps the
+  # x86-64-v2 baseline; the 32-bit Atom N270 (bonnell) build uses
+  # -march=bonnell -mtune=bonnell -msse3 -mssse3 instead.
+  local _kde_march="x86-64-v2"
+  if [[ "$CARCH" != "x86_64" ]]; then
+    _kde_march="bonnell -mtune=bonnell -msse3 -mssse3"
+  fi
   cmake .. \
     -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
     -DCMAKE_PREFIX_PATH=/opt/kuaternity \
@@ -36,7 +73,7 @@ build() {
     -DX11_LIBRARIES="X11;ICE;SM;Xext;Xrender;Xcursor;Xfixes;Xdamage;Xcomposite;Xinerama;Xrandr;Xss;Xt;Xtst;Xxf86vm;Xi;Xmu" \
     -DX11_X11_LIB=/usr/lib/libX11.so \
     -DX11_FOUND=TRUE \
-    -DCMAKE_CXX_FLAGS="-march=x86-64-v2 -O2 -std=gnu++17 -fexceptions" \
+    -DCMAKE_CXX_FLAGS="-march=$_kde_march -O2 -std=gnu++17 -fexceptions -Wno-narrowing -Wno-register -Wno-deprecated-declarations" \
     -DCMAKE_BUILD_TYPE=Release \
     -DKDE4_ENABLE_FINAL=OFF \
     -DKDE4_BUILD_TESTS=OFF

@@ -654,12 +654,85 @@ edit(rel,
      '        "contribute to KDE, including you.<br /><br />"\n'
      '        "Visit <a href=\\"%2\\">%2</a> for "\n'
      '        "more information about the KDE community and the software we produce.</html>",',
-     '        "<b>Kuaternity</b> is a KDE 4 desktop environment for X11, built against the isolated Kqt toolkit "\n'
-     '        "on modern Arch Linux. It keeps the classic Plasma desktop, window manager and applications "\n'
-     '        "usable without pulling in a second Qt ABI.<br /><br />"\n'
-     '        "Kuaternity is made possible by the <a href=\\"%1\\">Free Software</a> work of the worldwide "\n'
-     '        "KDE community, whose libraries and applications form its foundation.<br /><br />"\n'
-     '        "Visit <a href=\\"%2\\">%2</a> to learn more about that community and its software.</html>",')
+     '        "<b>Kuaternity</b> is a solo, non-profit project that preserves the KDE 4 desktop "\n'
+     '        "experience on modern Arch Linux and X11. It is built against the isolated Kqt "\n'
+     '        "toolkit, so Plasma, KWin and the KDE 4 applications can run next to a system "\n'
+     '        "Qt 5 or Qt 6 install.<br /><br />"\n'
+     '        "Kuaternity does not accept donations. It is made possible by the "\n'
+     '        "<a href=\\"%1\\">Free Software</a> work of the worldwide KDE community, whose "\n'
+     '        "libraries and applications form its foundation. If you want to contribute or "\n'
+     '        "support this kind of software, please join and help KDE instead.<br /><br />"\n'
+     '        "Visit <a href=\\"%2\\">%2</a> to learn more about the KDE community and the "\n'
+     '        "software it produces.</html>",')
+# ---- 0006: the "Join" tab ------------------------------------------------
+# Upstream sells the KDE contribution paths.  Kuaternity keeps the KDE
+# information but opens with the plain solo / non-profit / no-donations
+# statement, because this dialog is now About *Kuaternity*.
+edit(rel,
+     '    join->setText(i18n("<html>"\n'
+     '        "You do not have to be a software developer to be a member of the "\n'
+     '        "KDE team. You can join the national teams that translate "\n'
+     '        "program interfaces. You can provide graphics, themes, sounds, and "\n'
+     '        "improved documentation. You decide!"\n'
+     '        "<br /><br />"\n'
+     '        "Visit "\n'
+     '        "<a href=\\"%1\\">%1</a> "\n'
+     '        "for information on some projects in which you can participate."\n'
+     '        "<br /><br />"\n'
+     '        "If you need more information or documentation, then a visit to "\n'
+     '        "<a href=\\"%2\\">%2</a> "\n'
+     '        "will provide you with what you need.</html>",\n',
+     '    join->setText(i18n("<html>"\n'
+     '        "Kuaternity is a solo, non-profit project and does not accept donations."\n'
+     '        "<br /><br />"\n'
+     '        "Every application in this desktop is a KDE application, so the best "\n'
+     '        "way to help Kuaternity is to help KDE itself. You do not have to be "\n'
+     '        "a software developer to do that. You can join the national teams that "\n'
+     '        "translate program interfaces. You can provide graphics, themes, "\n'
+     '        "sounds, and improved documentation. You decide!"\n'
+     '        "<br /><br />"\n'
+     '        "Visit "\n'
+     '        "<a href=\\"%1\\">%1</a> "\n'
+     '        "for information on some projects in which you can participate."\n'
+     '        "<br /><br />"\n'
+     '        "If you need more information or documentation, then a visit to "\n'
+     '        "<a href=\\"%2\\">%2</a> "\n'
+     '        "will provide you with what you need.</html>",\n')
+# ---- 0006: the "Support" tab ---------------------------------------------
+# Upstream tab asks for money.  In the Kuaternity dialog it states plainly
+# that there are no Kuaternity donations and points at KDE e.V. instead.
+edit(rel,
+     '    support->setText(i18n("<html>"\n'
+     '        "KDE software is and will always be available free of charge, however creating it is not free.<br /><br />"\n'
+     '        "To support development the KDE community has formed the KDE e.V., a non-profit organization "\n'
+     '        "legally founded in Germany. KDE e.V. represents the KDE community in legal and financial matters. "\n'
+     '        "See <a href=\\"%1\\">%1</a>"\n'
+     '        " for information on KDE e.V.<br /><br />"\n'
+     '        "KDE benefits from many kinds of contributions, including financial. "\n'
+     '        "We use the funds to reimburse members and others for expenses "\n'
+     '        "they incur when contributing. Further funds are used for legal "\n'
+     '        "support and organizing conferences and meetings. <br /> <br />"\n'
+     '        "We would like to encourage you to support our efforts with a "\n'
+     '        "financial donation, using one of the ways described at "\n'
+     '        "<a href=\\"%2\\">%2</a>."\n'
+     '        "<br /><br />Thank you very much in advance for your support.</html>",\n',
+     '    support->setText(i18n("<html>"\n'
+     '        "Kuaternity is a solo, non-profit project and does not accept donations. "\n'
+     '        "There is nothing to pay for here, and Kuaternity has no donation page."\n'
+     '        "<br /><br />"\n'
+     '        "If you would like to support open-source desktop software, please join and "\n'
+     '        "help KDE instead. KDE software is and will always be available free of "\n'
+     '        "charge, however creating it is not free. To support development the KDE "\n'
+     '        "community has formed the KDE e.V., a non-profit organization legally "\n'
+     '        "founded in Germany. KDE e.V. represents the KDE community in legal and "\n'
+     '        "financial matters. See <a href=\\"%1\\">%1</a> for information on KDE e.V."\n'
+     '        "<br /><br />"\n'
+     '        "KDE benefits from many kinds of contributions, including financial. "\n'
+     '        "The funds reimburse members and others for expenses they incur when "\n'
+     '        "contributing, and they pay for legal support and community events. "\n'
+     '        "Anything you can give goes to KDE, using one of the ways described at "\n'
+     '        "<a href=\\"%2\\">%2</a>."\n'
+     '        "<br /><br />Thank you very much in advance for supporting KDE.</html>",\n')
 edit(rel, '        "Software can always be improved, and the KDE team is ready to "',
      '        "Software can always be improved, and the Kuaternity team is ready to "')
 edit(rel, '        "KDE has a bug tracking system. Visit "',

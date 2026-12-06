@@ -3,7 +3,7 @@ pkgname=kuaternity-kde-runtime
 pkgver=17.08.3
 pkgrel=4
 pkgdesc="Kuaternity KDE 4 runtime (kioslaves, knotify, kglobalaccel, kwalletd, kcontrol modules) built against isolated Kqt (KQt4)"
-arch=('x86_64')
+arch=('x86_64' 'pentium4' 'i686')
 url="https://download.kde.org/Attic/applications/17.08.3/src/"
 license=('LGPL' 'GPL')
 depends=('kuaternity-kdelibs' 'kuaternity-kqt' 'kuaternity-phonon' 'kuaternity-kactivities')
@@ -54,6 +54,13 @@ build() {
   cd "$srcdir/kde-runtime-17.08.3"
   mkdir -p build && cd build
 
+  # Kuaternity: keep the codegen triple per-architecture.  x86_64 keeps the
+  # x86-64-v2 baseline; the 32-bit Atom N270 (bonnell) build uses
+  # -march=bonnell -mtune=bonnell -msse3 -mssse3 instead.
+  local _kde_march="x86-64-v2"
+  if [[ "$CARCH" != "x86_64" ]]; then
+    _kde_march="bonnell -mtune=bonnell -msse3 -mssse3"
+  fi
   cmake .. \
     -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
     -DCMAKE_PREFIX_PATH=/opt/kuaternity \
@@ -65,7 +72,7 @@ build() {
     -DX11_Xkb_FOUND=TRUE \
     -DX11_Xrender_FOUND=TRUE \
     -DX11_LIBRARIES="X11;ICE;SM;Xext;Xrender;Xcursor;Xfixes;Xdamage;Xcomposite;Xinerama;Xrandr;Xss;Xt;Xtst;Xxf86vm;Xi;Xmu" \
-    -DCMAKE_CXX_FLAGS="-march=x86-64-v2 -O2 -std=gnu++17" \
+    -DCMAKE_CXX_FLAGS="-march=$_kde_march -O2 -std=gnu++17 -Wno-narrowing -Wno-register -Wno-deprecated-declarations" \
     -DCMAKE_BUILD_TYPE=Release \
     -DKDE4_ENABLE_FINAL=OFF \
     -DKDE4_BUILD_TESTS=OFF \

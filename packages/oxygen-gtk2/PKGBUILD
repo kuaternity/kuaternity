@@ -3,7 +3,7 @@ pkgname=kuaternity-oxygen-gtk2
 pkgver=1.4.6
 pkgrel=1
 pkgdesc="Kuaternity Oxygen widget style engine for GTK2 2.24 (Oxygen theme for nm-applet, Firefox, GIMP, Steam)"
-arch=('x86_64')
+arch=('x86_64' 'pentium4' 'i686')
 url="https://download.kde.org/Attic/oxygen-gtk2/1.4.6/"
 license=('LGPL' 'GPL')
 depends=('kuaternity-kdelibs')
@@ -28,6 +28,13 @@ prepare() {
 build() {
   cd "$srcdir/oxygen-gtk2-1.4.6"
   mkdir -p build && cd build
+
+  # Arch Linux 32's pango 1.58.2 .pc files demand glib>=2.88, harfbuzz>=11 and
+  # fontconfig>=2.17 while the same repositories ship older but ABI-compatible
+  # libraries (glib 2.80 / harfbuzz 7.1 / fontconfig 2.14), so pkg-config
+  # refuses to resolve gtk+-2.0.  Prepend relaxed .pc copies.
+  export PKG_CONFIG_PATH="$srcdir/pc-override${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+  python3 "$startdir/../../scripts/relax_pkgconfig.py" "$srcdir/pc-override"
 
   # GTK2 is gone from Arch's repos (removed in favour of GTK3); its headers and
   # libraries are merged into the container's /usr from the archived

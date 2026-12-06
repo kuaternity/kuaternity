@@ -1,0 +1,1894 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(plasma-networkmanagement)
+ 
+ option(INSTALL_KNM_AUTOSTART "Install the autostart file for knetworkmanager. Warning: This prevents the plasmoid from working properly")
+@@ -24,57 +26,43 @@
+ 
+ #include(ConfigureChecks.cmake)
+ 
+-find_package(NetworkManager ${MINIMUM_NM_VERSION_REQUIRED})
++# Kuaternity: NetworkManager 0.9.x's libnm-util/libnm-glib and the old
++# NetworkManager.h are gone since NetworkManager 1.0.  libnm replaced them and
++# still ships every enum this tree references, so probe libnm via pkg-config
++# and translate the old header name with the bundled nm09compat shim.
++find_package(PkgConfig)
++pkg_check_modules(LIBNM REQUIRED libnm)
++set(NETWORKMANAGER_FOUND TRUE)
++set(NETWORKMANAGER_VERSION "1.0.0")
++macro_log_feature(LIBNM_FOUND "libnm" "NetworkManager client library"
++    "https://gitlab.freedesktop.org/NetworkManager/NetworkManager" TRUE
++    "1.0" "Provides the NM 0.9 enums the KDE4 network management stack needs")
+ 
+-if (NETWORKMANAGER_FOUND)
+-    find_package(PkgConfig)
+-    PKG_SEARCH_MODULE( NM-UTIL libnm-util )
+-    PKG_SEARCH_MODULE( NM-GLIB libnm-glib )
++configure_file(backends/NetworkManager/config-nm09backend.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/backends/NetworkManager/config-nm09backend.h )
+ 
+-    if (NOT (NM-UTIL_FOUND AND NM-GLIB_FOUND))
+-        message(FATAL_ERROR "Could NOT find libnm-util or libnm-glib, check FindPkgConfig output above!")
+-    endif (NOT (NM-UTIL_FOUND AND NM-GLIB_FOUND))
++set(NM_0_9 TRUE)
++add_definitions(-DMINIMUM_NM_VERSION_REQUIRED=\"${MINIMUM_NM_VERSION_REQUIRED}\")
++include_directories(
++   ${LIBNM_INCLUDE_DIRS}
++   ${CMAKE_CURRENT_SOURCE_DIR}/nm09compat
++   ${CMAKE_CURRENT_BUILD_DIR}
++   solidcontrolfuture/libs
++   ${KDE4_INCLUDE_DIR}/solid/control
++)
+ 
+-    configure_file(backends/NetworkManager/config-nm09backend.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/backends/NetworkManager/config-nm09backend.h )
++add_subdirectory(solidcontrolfuture)
++add_subdirectory(applet)
++add_subdirectory(backends)
++add_subdirectory(dataengine)
++add_subdirectory(libs)
++add_subdirectory(settings)
++add_subdirectory(vpnplugins)
++add_subdirectory(kded)
+ 
+-    if (${NETWORKMANAGER_VERSION} VERSION_GREATER ${MINIMUM_NM_VERSION_REQUIRED} OR
+-        ${NETWORKMANAGER_VERSION} VERSION_EQUAL ${MINIMUM_NM_VERSION_REQUIRED})
++# This is unmaintained, do not use it.
++#add_subdirectory(monolithic)
+ 
+-        if (${NETWORKMANAGER_VERSION} VERSION_LESS "0.9.8")
+-            message(WARNING "Unfortunately with NetworkManager < 0.9.8 we cannot correctly detect when the connection is deactivated (see http://bugs.kde.org/320533)")
+-        endif()
+-
+-        set(NM_0_9 TRUE)
+-        add_definitions(-DMINIMUM_NM_VERSION_REQUIRED=\\"${MINIMUM_NM_VERSION_REQUIRED}\\")
+-        include_directories(
+-           ${NETWORKMANAGER_INCLUDE_DIRS}
+-           ${NM-UTIL_INCLUDE_DIRS}
+-           ${NM-GLIB_INCLUDE_DIRS}
+-           ${CMAKE_CURRENT_BUILD_DIR}
+-           solidcontrolfuture/libs
+-           ${KDE4_INCLUDE_DIR}/solid/control
+-        )
+-
+-        add_subdirectory(solidcontrolfuture)
+-        add_subdirectory(applet)
+-        add_subdirectory(backends)
+-        add_subdirectory(dataengine)
+-        add_subdirectory(libs)
+-        add_subdirectory(tests)
+-        add_subdirectory(settings)
+-        add_subdirectory(vpnplugins)
+-        add_subdirectory(kded)
+-
+-        # This is unmaintained, do not use it.
+-        #add_subdirectory(monolithic)
+-
+-        install( FILES networkmanagement.notifyrc DESTINATION ${DATA_INSTALL_DIR}/networkmanagement )
+-    else()
+-        message(FATAL_ERROR "ERROR: NetworkManager version '${NETWORKMANAGER_VERSION}' does not match minimum required (${MINIMUM_NM_VERSION_REQUIRED})")
+-    endif()
+-else(NETWORKMANAGER_FOUND)
+-    message(FATAL_ERROR "ERROR: NetworkManager headers >= ${MINIMUM_NM_VERSION_REQUIRED} not installed. http://projects.gnome.org/NetworkManager/")
+-endif(NETWORKMANAGER_FOUND)
++install( FILES networkmanagement.notifyrc DESTINATION ${DATA_INSTALL_DIR}/networkmanagement )
+ 
+ if(INSTALL_KNM_AUTOSTART)
+     message("Installing autostart file for knm, use cmake -DINSTALL_KNM_AUTOSTART=ON to switch it on. Note that this will break the plasmoid. For this to work, make sure the kded DBus service is NOT loaded.")
+--- a/applet/CMakeLists.txt
++++ b/applet/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../libs/client
+                     ${CMAKE_CURRENT_SOURCE_DIR}/../libs/internals
+                     ${CMAKE_CURRENT_SOURCE_DIR}/../libs/ui
+--- a/applet/icons/CMakeLists.txt
++++ b/applet/icons/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ kde4_install_icons(${ICON_INSTALL_DIR})
+ 
+ 
+--- a/backends/CMakeLists.txt
++++ b/backends/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory(NetworkManager)
+ 
+ if (I_KNOW_WICD_BACKEND_IS_BROKEN_AND_I_LIKE_TO_HURT_MYSELF)
+--- a/backends/NetworkManager/CMakeLists.txt
++++ b/backends/NetworkManager/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(-DKDE_DEFAULT_DEBUG_AREA=51020)
+ 
+ include_directories(
+--- a/backends/NetworkManager/connectiondbus.cpp
++++ b/backends/NetworkManager/connectiondbus.cpp
+@@ -20,13 +20,13 @@
+ 
+ #include "connectiondbus.h"
+ 
+-#include <nm-setting-connection.h>
+-#include <nm-setting-wired.h>
+-#include <nm-setting-wireless.h>
+-#include <nm-setting-gsm.h>
+-#include <nm-setting-cdma.h>
+-#include <nm-setting-pppoe.h>
+-#include <nm-setting-vpn.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
+ 
+ #include "internals/connection.h"
+ #include "internals/setting.h"
+--- a/backends/NetworkManager/nmdbusactiveconnectionmonitor.cpp
++++ b/backends/NetworkManager/nmdbusactiveconnectionmonitor.cpp
+@@ -21,7 +21,7 @@
+ #include "nmdbusactiveconnectionmonitor.h"
+ 
+ #include <NetworkManager.h>
+-#include <NetworkManagerVPN.h>
++#include <NetworkManager.h>
+ 
+ #include <KQMultiHash>
+ #include <KQUuid>
+--- a/backends/NetworkManager/remoteconnection.cpp
++++ b/backends/NetworkManager/remoteconnection.cpp
+@@ -21,14 +21,14 @@
+ #include "remoteconnection.h"
+ 
+ #include <NetworkManager.h>
+-#include <nm-setting-cdma.h>
+-#include <nm-setting-connection.h>
+-#include <nm-setting-gsm.h>
+-#include <nm-setting-bluetooth.h>
+-#include <nm-setting-pppoe.h>
+-#include <nm-setting-vpn.h>
+-#include <nm-setting-wired.h>
+-#include <nm-setting-wireless.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
+ 
+ #include <KQDBusConnection>
+ 
+--- a/backends/NetworkManager/settings/802-11-wireless-securitydbus.h
++++ b/backends/NetworkManager/settings/802-11-wireless-securitydbus.h
+@@ -3,7 +3,7 @@
+ #ifndef WIRELESSSECURITYDBUS_H
+ #define WIRELESSSECURITYDBUS_H
+ 
+-#include <nm-setting-wireless-security.h>
++#include <NetworkManager.h>
+ 
+ #include <kdebug.h>
+ #include <kcoreconfigskeleton.h>
+--- a/backends/NetworkManager/settings/802-11-wirelessdbus.h
++++ b/backends/NetworkManager/settings/802-11-wirelessdbus.h
+@@ -3,7 +3,7 @@
+ #ifndef WIRELESSDBUS_H
+ #define WIRELESSDBUS_H
+ 
+-#include <nm-setting-wireless.h>
++#include <NetworkManager.h>
+ 
+ #include <kdebug.h>
+ #include <kcoreconfigskeleton.h>
+--- a/backends/NetworkManager/settings/802-1xdbus.h
++++ b/backends/NetworkManager/settings/802-1xdbus.h
+@@ -3,7 +3,7 @@
+ #ifndef SECURITY8021XDBUS_H
+ #define SECURITY8021XDBUS_H
+ 
+-#include <nm-setting-8021x.h>
++#include <NetworkManager.h>
+ 
+ #include <kdebug.h>
+ #include <kcoreconfigskeleton.h>
+--- a/backends/NetworkManager/settings/802-3-ethernetdbus.h
++++ b/backends/NetworkManager/settings/802-3-ethernetdbus.h
+@@ -3,7 +3,7 @@
+ #ifndef WIREDDBUS_H
+ #define WIREDDBUS_H
+ 
+-#include <nm-setting-wired.h>
++#include <NetworkManager.h>
+ 
+ #include <kdebug.h>
+ #include <kcoreconfigskeleton.h>
+--- a/backends/NetworkManager/settings/bluetoothdbus.h
++++ b/backends/NetworkManager/settings/bluetoothdbus.h
+@@ -3,7 +3,7 @@
+ #ifndef BLUETOOTHDBUS_H
+ #define BLUETOOTHDBUS_H
+ 
+-#include <nm-setting-bluetooth.h>
++#include <NetworkManager.h>
+ 
+ #include <kdebug.h>
+ #include <kcoreconfigskeleton.h>
+--- a/backends/NetworkManager/settings/cdmadbus.h
++++ b/backends/NetworkManager/settings/cdmadbus.h
+@@ -3,7 +3,7 @@
+ #ifndef CDMADBUS_H
+ #define CDMADBUS_H
+ 
+-#include <nm-setting-cdma.h>
++#include <NetworkManager.h>
+ 
+ #include <kdebug.h>
+ #include <kcoreconfigskeleton.h>
+--- a/backends/NetworkManager/settings/gsmdbus.h
++++ b/backends/NetworkManager/settings/gsmdbus.h
+@@ -3,7 +3,7 @@
+ #ifndef GSMDBUS_H
+ #define GSMDBUS_H
+ 
+-#include <nm-setting-gsm.h>
++#include <NetworkManager.h>
+ 
+ #include <kdebug.h>
+ #include <kcoreconfigskeleton.h>
+--- a/backends/NetworkManager/settings/ipv4dbus.cpp
++++ b/backends/NetworkManager/settings/ipv4dbus.cpp
+@@ -24,17 +24,17 @@
+ 
+   Knm::Ipv4Setting * setting = static_cast<Knm::Ipv4Setting*>(m_setting);
+ 
+-  if (map.contains(KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD))) {
+-      setting->setMethod(methodStringToEnum(map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD)).value<KQString>())); }
+-
+-  if (map.contains(KQLatin1String(NM_SETTING_IP4_CONFIG_DNS))) {
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD))) {
++      setting->setMethod(methodStringToEnum(map.value(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD)).value<KQString>())); }
++
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_DNS))) {
+       KQList<KQHostAddress> dbusDns;
+       KQList<uint> temp;
+-      if (map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_DNS)).canConvert<KQDBusArgument>()) {
+-          KQDBusArgument dnsArg = map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_DNS)).value<KQDBusArgument>();
++      if (map.value(KQLatin1String(NM_SETTING_IP_CONFIG_DNS)).canConvert<KQDBusArgument>()) {
++          KQDBusArgument dnsArg = map.value(KQLatin1String(NM_SETTING_IP_CONFIG_DNS)).value<KQDBusArgument>();
+           temp = qdbus_cast<KQList<uint> >(dnsArg);
+       } else {
+-          temp = map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_DNS)).value<KQList<uint> >();
++          temp = map.value(KQLatin1String(NM_SETTING_IP_CONFIG_DNS)).value<KQList<uint> >();
+       }
+     
+       foreach(const uint utmp, temp) {
+@@ -46,20 +46,20 @@
+       setting->setDns(dbusDns);
+   }
+ 
+-  if (map.contains(KQLatin1String(NM_SETTING_IP4_CONFIG_DNS_SEARCH)) &&
+-      !map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_DNS_SEARCH)).value<KQStringList>().isEmpty()
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_DNS_SEARCH)) &&
++      !map.value(KQLatin1String(NM_SETTING_IP_CONFIG_DNS_SEARCH)).value<KQStringList>().isEmpty()
+      ) {
+-    setting->setDnssearch(map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_DNS_SEARCH)).value<KQStringList>());
+-  }
+-
+-  if (map.contains(KQLatin1String(NM_SETTING_IP4_CONFIG_ADDRESSES))) {
++    setting->setDnssearch(map.value(KQLatin1String(NM_SETTING_IP_CONFIG_DNS_SEARCH)).value<KQStringList>());
++  }
++
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_ADDRESSES))) {
+       KQList<Solid::Control::IPv4AddressNm09> addresses;
+       KQList<KQList<uint> > temp;
+-      if (map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_ADDRESSES)).canConvert< KQDBusArgument>()) {
+-          KQDBusArgument addressArg = map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_ADDRESSES)).value<KQDBusArgument>();
++      if (map.value(KQLatin1String(NM_SETTING_IP_CONFIG_ADDRESSES)).canConvert< KQDBusArgument>()) {
++          KQDBusArgument addressArg = map.value(KQLatin1String(NM_SETTING_IP_CONFIG_ADDRESSES)).value<KQDBusArgument>();
+           temp = qdbus_cast<KQList<KQList<uint> > >(addressArg);
+       } else {
+-          temp = map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_ADDRESSES)).value<KQList<KQList<uint> > >();
++          temp = map.value(KQLatin1String(NM_SETTING_IP_CONFIG_ADDRESSES)).value<KQList<KQList<uint> > >();
+       }
+ 
+       foreach(const KQList<uint> & uintList, temp) {
+@@ -84,15 +84,15 @@
+       setting->setAddresses(addresses);
+   }
+ 
+-  if (map.contains(KQLatin1String(NM_SETTING_IP4_CONFIG_ROUTES)))
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_ROUTES)))
+   {
+       KQList<Solid::Control::IPv4RouteNm09> routes;
+       KQList<KQList<uint> > temp;
+-      if (map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_ROUTES)).canConvert< KQDBusArgument>()) {
+-          KQDBusArgument routeArg = map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_ROUTES)).value<KQDBusArgument>();
++      if (map.value(KQLatin1String(NM_SETTING_IP_CONFIG_ROUTES)).canConvert< KQDBusArgument>()) {
++          KQDBusArgument routeArg = map.value(KQLatin1String(NM_SETTING_IP_CONFIG_ROUTES)).value<KQDBusArgument>();
+           temp = qdbus_cast<KQList<KQList<uint> > >(routeArg);
+       } else {
+-          temp = map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_ROUTES)).value<KQList<KQList<uint> > >();
++          temp = map.value(KQLatin1String(NM_SETTING_IP_CONFIG_ROUTES)).value<KQList<KQList<uint> > >();
+       }
+ 
+       foreach(const KQList<uint> & uintList, temp) {
+@@ -114,26 +114,26 @@
+           setting->setRoutes(routes);
+   }
+ 
+-  if (map.contains(KQLatin1String(NM_SETTING_IP4_CONFIG_IGNORE_AUTO_DNS))) {
+-    setting->setIgnoredhcpdns(map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_IGNORE_AUTO_DNS)).value<bool>());
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_IGNORE_AUTO_DNS))) {
++    setting->setIgnoredhcpdns(map.value(KQLatin1String(NM_SETTING_IP_CONFIG_IGNORE_AUTO_DNS)).value<bool>());
+   } else {
+     // this is needed when the connection is being updated instead of created.
+     setting->setIgnoredhcpdns(false);
+   }
+-  if (map.contains(KQLatin1String(NM_SETTING_IP4_CONFIG_IGNORE_AUTO_ROUTES))) {
+-    setting->setIgnoreautoroute(map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_IGNORE_AUTO_ROUTES)).value<bool>());
+-  }
+-  if (map.contains(KQLatin1String(NM_SETTING_IP4_CONFIG_NEVER_DEFAULT))) {
+-    setting->setNeverdefault(map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_NEVER_DEFAULT)).value<bool>());
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_IGNORE_AUTO_ROUTES))) {
++    setting->setIgnoreautoroute(map.value(KQLatin1String(NM_SETTING_IP_CONFIG_IGNORE_AUTO_ROUTES)).value<bool>());
++  }
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_NEVER_DEFAULT))) {
++    setting->setNeverdefault(map.value(KQLatin1String(NM_SETTING_IP_CONFIG_NEVER_DEFAULT)).value<bool>());
+   }
+   if (map.contains(KQLatin1String(NM_SETTING_IP4_CONFIG_DHCP_CLIENT_ID))) {
+     setting->setDhcpclientid(map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_DHCP_CLIENT_ID)).value<KQString>());
+   }
+-  if (map.contains(KQLatin1String(NM_SETTING_IP4_CONFIG_DHCP_HOSTNAME))) {
+-    setting->setDhcphostname(map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_DHCP_HOSTNAME)).value<KQString>());
+-  }
+-  if (map.contains(KQLatin1String(NM_SETTING_IP4_CONFIG_MAY_FAIL))) {
+-    setting->setMayfail(map.value(KQLatin1String(NM_SETTING_IP4_CONFIG_MAY_FAIL)).value<bool>());
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_DHCP_HOSTNAME))) {
++    setting->setDhcphostname(map.value(KQLatin1String(NM_SETTING_IP_CONFIG_DHCP_HOSTNAME)).value<KQString>());
++  }
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_MAY_FAIL))) {
++    setting->setMayfail(map.value(KQLatin1String(NM_SETTING_IP_CONFIG_MAY_FAIL)).value<bool>());
+   } else {
+     setting->setMayfail(true);
+   }
+@@ -164,19 +164,19 @@
+   Knm::Ipv4Setting * setting = static_cast<Knm::Ipv4Setting *>(m_setting);
+   switch (setting->method()) {
+       case Knm::Ipv4Setting::EnumMethod::Automatic:
+-          map.insert(KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD_AUTO));
++          map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD_AUTO));
+           break;
+       case Knm::Ipv4Setting::EnumMethod::LinkLocal:
+-          map.insert(KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD_LINK_LOCAL));
++          map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD_LINK_LOCAL));
+           break;
+       case Knm::Ipv4Setting::EnumMethod::Manual:
+-          map.insert(KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD_MANUAL));
++          map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD_MANUAL));
+           break;
+       case Knm::Ipv4Setting::EnumMethod::Shared:
+-          map.insert(KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD_SHARED));
++          map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD_SHARED));
+           break;
+        case Knm::Ipv4Setting::EnumMethod::Disabled:
+-          map.insert(KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD_DISABLED));
++          map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP4_CONFIG_METHOD_DISABLED));
+           break;
+   }
+ 
+@@ -185,11 +185,11 @@
+       foreach (const KQHostAddress &dns, setting->dns()) {
+           dbusDns << htonl(dns.toIPv4Address());
+       }
+-      map.insert(KQLatin1String(NM_SETTING_IP4_CONFIG_DNS), KQVariant::fromValue(dbusDns));
++      map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_DNS), KQVariant::fromValue(dbusDns));
+   }
+ 
+   if (!setting->dnssearch().isEmpty()) {
+-      map.insert(KQLatin1String(NM_SETTING_IP4_CONFIG_DNS_SEARCH), setting->dnssearch());
++      map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_DNS_SEARCH), setting->dnssearch());
+   }
+   if (!setting->addresses().isEmpty()) {
+       KQList<KQList<uint> > dbusAddresses;
+@@ -200,7 +200,7 @@
+               << htonl(addr.gateway());
+           dbusAddresses << dbusAddress;
+       }
+-      map.insert(KQLatin1String(NM_SETTING_IP4_CONFIG_ADDRESSES), KQVariant::fromValue(dbusAddresses));
++      map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_ADDRESSES), KQVariant::fromValue(dbusAddresses));
+   }
+   if (!setting->routes().isEmpty()) {
+       KQList<KQList<uint> > dbusRoutes;
+@@ -213,17 +213,17 @@
+           dbusRoutes << dbusRoute;
+       }
+ 
+-  map.insert(KQLatin1String(NM_SETTING_IP4_CONFIG_ROUTES), KQVariant::fromValue(dbusRoutes));
+-  }
+-
+-
+-  //map.insert(QLatin1String(NM_SETTING_IP4_CONFIG_IGNORE_AUTO_DNS), setting->ignoredhcpdns());
+-  insertIfTrue(map, NM_SETTING_IP4_CONFIG_IGNORE_AUTO_DNS, setting->ignoredhcpdns());
+-  insertIfTrue(map, NM_SETTING_IP4_CONFIG_IGNORE_AUTO_ROUTES, setting->ignoreautoroute());
+-  insertIfTrue(map, NM_SETTING_IP4_CONFIG_NEVER_DEFAULT, setting->neverdefault());
++  map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_ROUTES), KQVariant::fromValue(dbusRoutes));
++  }
++
++
++  //map.insert(QLatin1String(NM_SETTING_IP_CONFIG_IGNORE_AUTO_DNS), setting->ignoredhcpdns());
++  insertIfTrue(map, NM_SETTING_IP_CONFIG_IGNORE_AUTO_DNS, setting->ignoredhcpdns());
++  insertIfTrue(map, NM_SETTING_IP_CONFIG_IGNORE_AUTO_ROUTES, setting->ignoreautoroute());
++  insertIfTrue(map, NM_SETTING_IP_CONFIG_NEVER_DEFAULT, setting->neverdefault());
+   insertIfNonEmpty(map, NM_SETTING_IP4_CONFIG_DHCP_CLIENT_ID, setting->dhcpclientid());
+-  insertIfNonEmpty(map, NM_SETTING_IP4_CONFIG_DHCP_HOSTNAME, setting->dhcphostname());
+-  insertIfFalse(map, NM_SETTING_IP4_CONFIG_MAY_FAIL, setting->mayfail());
++  insertIfNonEmpty(map, NM_SETTING_IP_CONFIG_DHCP_HOSTNAME, setting->dhcphostname());
++  insertIfFalse(map, NM_SETTING_IP_CONFIG_MAY_FAIL, setting->mayfail());
+   return map;
+ }
+ 
+--- a/backends/NetworkManager/settings/ipv4dbus.h
++++ b/backends/NetworkManager/settings/ipv4dbus.h
+@@ -3,7 +3,7 @@
+ #ifndef IPV4DBUS_H
+ #define IPV4DBUS_H
+ 
+-#include <nm-setting-ip4-config.h>
++#include <NetworkManager.h>
+ 
+ #include <kdebug.h>
+ #include <kcoreconfigskeleton.h>
+--- a/backends/NetworkManager/settings/ipv6dbus.cpp
++++ b/backends/NetworkManager/settings/ipv6dbus.cpp
+@@ -23,17 +23,17 @@
+ 
+   Knm::Ipv6Setting * setting = static_cast<Knm::Ipv6Setting*>(m_setting);
+ 
+-  if (map.contains(KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD))) {
+-      setting->setMethod(methodStringToEnum(map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD)).value<KQString>())); }
+-
+-  if (map.contains(KQLatin1String(NM_SETTING_IP6_CONFIG_DNS))) {
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD))) {
++      setting->setMethod(methodStringToEnum(map.value(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD)).value<KQString>())); }
++
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_DNS))) {
+       KQList<KQHostAddress> dbusDns;
+       KQList<KQByteArray> temp;
+-      if (map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_DNS)).canConvert<KQDBusArgument>()) {
+-          KQDBusArgument dnsArg = map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_DNS)).value< KQDBusArgument>();
++      if (map.value(KQLatin1String(NM_SETTING_IP_CONFIG_DNS)).canConvert<KQDBusArgument>()) {
++          KQDBusArgument dnsArg = map.value(KQLatin1String(NM_SETTING_IP_CONFIG_DNS)).value< KQDBusArgument>();
+           temp = qdbus_cast<KQList<KQByteArray> >(dnsArg);
+       } else {
+-          temp = map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_DNS)).value<KQList<KQByteArray> >();
++          temp = map.value(KQLatin1String(NM_SETTING_IP_CONFIG_DNS)).value<KQList<KQByteArray> >();
+       }
+ 
+       foreach(const KQByteArray &utmp, temp) {
+@@ -50,19 +50,19 @@
+       setting->setDns(dbusDns);
+   }
+ 
+-  if (map.contains(KQLatin1String(NM_SETTING_IP6_CONFIG_DNS_SEARCH)) &&
+-      !map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_DNS_SEARCH)).value<KQStringList>().isEmpty()
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_DNS_SEARCH)) &&
++      !map.value(KQLatin1String(NM_SETTING_IP_CONFIG_DNS_SEARCH)).value<KQStringList>().isEmpty()
+      ) {
+-    setting->setDnssearch(map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_DNS_SEARCH)).value<KQStringList>());
+-  }
+-
+-  if (map.contains(KQLatin1String(NM_SETTING_IP6_CONFIG_ADDRESSES))) {
++    setting->setDnssearch(map.value(KQLatin1String(NM_SETTING_IP_CONFIG_DNS_SEARCH)).value<KQStringList>());
++  }
++
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_ADDRESSES))) {
+       KQList<IpV6AddressMap> temp;
+-      if (map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_DNS)).canConvert<KQDBusArgument>()) {
+-          KQDBusArgument addressArg = map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_ADDRESSES)).value< KQDBusArgument>();
++      if (map.value(KQLatin1String(NM_SETTING_IP_CONFIG_DNS)).canConvert<KQDBusArgument>()) {
++          KQDBusArgument addressArg = map.value(KQLatin1String(NM_SETTING_IP_CONFIG_ADDRESSES)).value< KQDBusArgument>();
+           temp = qdbus_cast<KQList<IpV6AddressMap> >(addressArg);
+       } else {
+-          temp = map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_ADDRESSES)).value<KQList<IpV6AddressMap> >();
++          temp = map.value(KQLatin1String(NM_SETTING_IP_CONFIG_ADDRESSES)).value<KQList<IpV6AddressMap> >();
+       }
+       KQList<Solid::Control::IPv6Address> addresses;
+ 
+@@ -96,14 +96,14 @@
+       setting->setAddresses(addresses);
+   }
+ 
+-  if (map.contains(KQLatin1String(NM_SETTING_IP6_CONFIG_ROUTES)))
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_ROUTES)))
+   {
+       KQList<IpV6RouteMap> temp;
+-      if (map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_ROUTES)).canConvert<KQDBusArgument>()) {
+-          KQDBusArgument routeArg = map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_ROUTES)).value< KQDBusArgument>();
++      if (map.value(KQLatin1String(NM_SETTING_IP_CONFIG_ROUTES)).canConvert<KQDBusArgument>()) {
++          KQDBusArgument routeArg = map.value(KQLatin1String(NM_SETTING_IP_CONFIG_ROUTES)).value< KQDBusArgument>();
+           temp = qdbus_cast<KQList<IpV6RouteMap> >(routeArg);
+       } else {
+-          temp = map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_ROUTES)).value<KQList<IpV6RouteMap> >();
++          temp = map.value(KQLatin1String(NM_SETTING_IP_CONFIG_ROUTES)).value<KQList<IpV6RouteMap> >();
+       }
+       KQList<Solid::Control::IPv6Route> routes;
+ 
+@@ -135,20 +135,20 @@
+       setting->setRoutes(routes);
+   }
+ 
+-  if (map.contains(KQLatin1String(NM_SETTING_IP6_CONFIG_IGNORE_AUTO_DNS))) {
+-    setting->setIgnoredhcpdns(map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_IGNORE_AUTO_DNS)).value<bool>());
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_IGNORE_AUTO_DNS))) {
++    setting->setIgnoredhcpdns(map.value(KQLatin1String(NM_SETTING_IP_CONFIG_IGNORE_AUTO_DNS)).value<bool>());
+   } else {
+     // this is needed when the connection is being updated instead of created.
+     setting->setIgnoredhcpdns(false);
+   }
+-  if (map.contains(KQLatin1String(NM_SETTING_IP6_CONFIG_IGNORE_AUTO_ROUTES))) {
+-    setting->setIgnoreautoroute(map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_IGNORE_AUTO_ROUTES)).value<bool>());
+-  }
+-  if (map.contains(KQLatin1String(NM_SETTING_IP6_CONFIG_NEVER_DEFAULT))) {
+-    setting->setNeverdefault(map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_NEVER_DEFAULT)).value<bool>());
+-  }
+-  if (map.contains(KQLatin1String(NM_SETTING_IP6_CONFIG_MAY_FAIL))) {
+-    setting->setMayfail(map.value(KQLatin1String(NM_SETTING_IP6_CONFIG_MAY_FAIL)).value<bool>());
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_IGNORE_AUTO_ROUTES))) {
++    setting->setIgnoreautoroute(map.value(KQLatin1String(NM_SETTING_IP_CONFIG_IGNORE_AUTO_ROUTES)).value<bool>());
++  }
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_NEVER_DEFAULT))) {
++    setting->setNeverdefault(map.value(KQLatin1String(NM_SETTING_IP_CONFIG_NEVER_DEFAULT)).value<bool>());
++  }
++  if (map.contains(KQLatin1String(NM_SETTING_IP_CONFIG_MAY_FAIL))) {
++    setting->setMayfail(map.value(KQLatin1String(NM_SETTING_IP_CONFIG_MAY_FAIL)).value<bool>());
+   } else {
+     setting->setMayfail(true);
+   }
+@@ -185,22 +185,22 @@
+   Knm::Ipv6Setting * setting = static_cast<Knm::Ipv6Setting *>(m_setting);
+   switch (setting->method()) {
+       case Knm::Ipv6Setting::EnumMethod::Automatic:
+-          map.insert(KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD_AUTO));
++          map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD_AUTO));
+           break;
+       case Knm::Ipv6Setting::EnumMethod::Dhcp:
+-          map.insert(KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD_DHCP));
++          map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD_DHCP));
+           break;
+       case Knm::Ipv6Setting::EnumMethod::LinkLocal:
+-          map.insert(KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD_LINK_LOCAL));
++          map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD_LINK_LOCAL));
+           break;
+       case Knm::Ipv6Setting::EnumMethod::Manual:
+-          map.insert(KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD_MANUAL));
++          map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD_MANUAL));
+           break;
+       case Knm::Ipv6Setting::EnumMethod::Shared:
+-          map.insert(KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD_SHARED));
++          map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD_SHARED));
+           break;
+       case Knm::Ipv6Setting::EnumMethod::Ignore:
+-          map.insert(KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD_IGNORE));
++          map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_METHOD), KQLatin1String(NM_SETTING_IP6_CONFIG_METHOD_IGNORE));
+           break;
+   }
+ 
+@@ -216,11 +216,11 @@
+ 
+           dbusDns << assembledDnsAddress;
+       }
+-      map.insert(KQLatin1String(NM_SETTING_IP6_CONFIG_DNS), KQVariant::fromValue(dbusDns));
++      map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_DNS), KQVariant::fromValue(dbusDns));
+   }
+ 
+   if (!setting->dnssearch().isEmpty()) {
+-      map.insert(KQLatin1String(NM_SETTING_IP6_CONFIG_DNS_SEARCH), setting->dnssearch());
++      map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_DNS_SEARCH), setting->dnssearch());
+   }
+   if (!setting->addresses().isEmpty()) {
+       KQList<IpV6AddressMap> dbusAddresses;
+@@ -245,7 +245,7 @@
+           dbusAddress.gateway = assembledGateway;
+           dbusAddresses << dbusAddress;
+       }
+-      map.insert(KQLatin1String(NM_SETTING_IP6_CONFIG_ADDRESSES), KQVariant::fromValue(dbusAddresses));
++      map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_ADDRESSES), KQVariant::fromValue(dbusAddresses));
+   }
+   if (!setting->routes().isEmpty()) {
+       KQList<IpV6RouteMap> dbusRoutes;
+@@ -273,14 +273,14 @@
+           dbusRoutes << dbusRoute;
+       }
+ 
+-      map.insert(KQLatin1String(NM_SETTING_IP6_CONFIG_ROUTES), KQVariant::fromValue(dbusRoutes));
+-  }
+-
+-
+-  insertIfTrue(map, NM_SETTING_IP6_CONFIG_IGNORE_AUTO_DNS, setting->ignoredhcpdns());
+-  insertIfTrue(map, NM_SETTING_IP6_CONFIG_IGNORE_AUTO_ROUTES, setting->ignoreautoroute());
+-  insertIfTrue(map, NM_SETTING_IP6_CONFIG_NEVER_DEFAULT, setting->neverdefault());
+-  insertIfFalse(map, NM_SETTING_IP6_CONFIG_MAY_FAIL, setting->mayfail());
++      map.insert(KQLatin1String(NM_SETTING_IP_CONFIG_ROUTES), KQVariant::fromValue(dbusRoutes));
++  }
++
++
++  insertIfTrue(map, NM_SETTING_IP_CONFIG_IGNORE_AUTO_DNS, setting->ignoredhcpdns());
++  insertIfTrue(map, NM_SETTING_IP_CONFIG_IGNORE_AUTO_ROUTES, setting->ignoreautoroute());
++  insertIfTrue(map, NM_SETTING_IP_CONFIG_NEVER_DEFAULT, setting->neverdefault());
++  insertIfFalse(map, NM_SETTING_IP_CONFIG_MAY_FAIL, setting->mayfail());
+   map.insert(KQLatin1String(NM_SETTING_IP6_CONFIG_IP6_PRIVACY), setting->privacy());
+   return map;
+ }
+--- a/backends/NetworkManager/settings/ipv6dbus.h
++++ b/backends/NetworkManager/settings/ipv6dbus.h
+@@ -3,7 +3,7 @@
+ #ifndef IPV6DBUS_H
+ #define IPV6DBUS_H
+ 
+-#include <nm-setting-ip6-config.h>
++#include <NetworkManager.h>
+ 
+ #include <kdebug.h>
+ #include <kcoreconfigskeleton.h>
+--- a/backends/NetworkManager/settings/pppdbus.h
++++ b/backends/NetworkManager/settings/pppdbus.h
+@@ -3,7 +3,7 @@
+ #ifndef PPPDBUS_H
+ #define PPPDBUS_H
+ 
+-#include <nm-setting-ppp.h>
++#include <NetworkManager.h>
+ 
+ #include <kdebug.h>
+ #include <kcoreconfigskeleton.h>
+--- a/backends/NetworkManager/settings/pppoedbus.h
++++ b/backends/NetworkManager/settings/pppoedbus.h
+@@ -3,7 +3,7 @@
+ #ifndef PPPOEDBUS_H
+ #define PPPOEDBUS_H
+ 
+-#include <nm-setting-pppoe.h>
++#include <NetworkManager.h>
+ 
+ #include <kdebug.h>
+ #include <kcoreconfigskeleton.h>
+--- a/backends/NetworkManager/settings/serialdbus.h
++++ b/backends/NetworkManager/settings/serialdbus.h
+@@ -3,7 +3,7 @@
+ #ifndef SERIALDBUS_H
+ #define SERIALDBUS_H
+ 
+-#include <nm-setting-serial.h>
++#include <NetworkManager.h>
+ 
+ #include <kdebug.h>
+ #include <kcoreconfigskeleton.h>
+--- a/backends/NetworkManager/settings/vpndbus.h
++++ b/backends/NetworkManager/settings/vpndbus.h
+@@ -3,7 +3,7 @@
+ #ifndef VPNDBUS_H
+ #define VPNDBUS_H
+ 
+-#include <nm-setting-vpn.h>
++#include <NetworkManager.h>
+ 
+ #include <kdebug.h>
+ #include <kcoreconfigskeleton.h>
+--- a/backends/wicd/CMakeLists.txt
++++ b/backends/wicd/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(-DKDE_DEFAULT_DEBUG_AREA=51021)
+ 
+ include_directories(
+--- a/dataengine/CMakeLists.txt
++++ b/dataengine/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../libs/client
+                     ${CMAKE_CURRENT_SOURCE_DIR}/../libs/internals
+--- a/kded/CMakeLists.txt
++++ b/kded/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../libs/
+    ${CMAKE_CURRENT_SOURCE_DIR}/../libs/internals
+--- a/kded/settingsnm08/bluetoothpersistence.cpp
++++ b/kded/settingsnm08/bluetoothpersistence.cpp
+@@ -1,7 +1,7 @@
+ // This file is generated by kconfig_compiler from bluetooth.kcfg.
+ // All changes you do to this file will be lost.
+ 
+-#include <nm-setting-bluetooth.h>
++#include <NetworkManager.h>
+ 
+ #include "bluetoothpersistence.h"
+ 
+--- a/libs/CMakeLists.txt
++++ b/libs/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # library knmsettingsservice providing access to the dbus interface of settings services
+ # Used by the Applet to access UserSettings and SystemSettings and provide a list of connections for the user to activate
+ # And by the Config to access SystemSettings so the user can import+modify system defined settings
+--- a/libs/client/CMakeLists.txt
++++ b/libs/client/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Disabled until someone updates them to use the new NM-0.9 code
+ #add_subdirectory(tests)
+ 
+--- a/libs/client/tests/CMakeLists.txt
++++ b/libs/client/tests/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/..
+    )
+--- a/libs/externals/CMakeLists.txt
++++ b/libs/externals/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/..
+--- a/libs/icons/CMakeLists.txt
++++ b/libs/icons/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ kde4_install_icons(${ICON_INSTALL_DIR})
+ 
+ if(${KDE_VERSION} VERSION_GREATER 4.10.50)
+--- a/libs/icons/extra/CMakeLists.txt
++++ b/libs/icons/extra/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ message("Will install extra icons")
+ kde4_install_icons(${ICON_INSTALL_DIR})
+--- a/libs/internals/CMakeLists.txt
++++ b/libs/internals/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(-DKDE_DEFAULT_DEBUG_AREA=51010)
+ 
+ include_directories(
+--- a/libs/internals/kconfig_compiler.cpp
++++ b/libs/internals/kconfig_compiler.cpp
+@@ -2394,7 +2394,7 @@
+   dH << "#define " << ( !nameSpace.isEmpty() ? nameSpace.toUpper() + '_' : "" )
+     << className.toUpper() << "DBUS_H" << endl << endl;
+ 
+-  dH << "#include <nm-setting-" << settingName << ".h>" << endl << endl;
++  dH << "#include <NetworkManager.h>" << endl << endl;
+ 
+   dH << "#include <kdebug.h>" << endl;
+   dH << "#include <kcoreconfigskeleton.h>" << endl;
+--- a/libs/internals/setting.cpp
++++ b/libs/internals/setting.cpp
+@@ -20,20 +20,20 @@
+ 
+ #include "setting.h"
+ 
+-#include <nm-setting-cdma.h>
+-#include <nm-setting-connection.h>
+-#include <nm-setting-wired.h>
+-#include <nm-setting-ip4-config.h>
+-#include <nm-setting-ip6-config.h>
+-#include <nm-setting-8021x.h>
+-#include <nm-setting-gsm.h>
+-#include <nm-setting-bluetooth.h>
+-#include <nm-setting-ppp.h>
+-#include <nm-setting-pppoe.h>
+-#include <nm-setting-serial.h>
+-#include <nm-setting-vpn.h>
+-#include <nm-setting-wireless.h>
+-#include <nm-setting-wireless-security.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
+ 
+ #include <KQString>
+ #include <KQStringList>
+--- a/libs/service/CMakeLists.txt
++++ b/libs/service/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(-DKDE_DEFAULT_DEBUG_AREA=51011)
+ 
+ include_directories(
+--- a/libs/service/pinwidget.ui
++++ b/libs/service/pinwidget.ui
+@@ -13,12 +13,12 @@
+   <property name="windowTitle">
+    <string>SIM PIN unlock required</string>
+   </property>
+-  <layout class="KQVBoxLayout">
++  <layout class="KQVBoxLayout" name="vBoxLayout">
+    <property name="margin">
+     <number>0</number>
+    </property>
+    <item>
+-    <layout class="KQGridLayout">
++    <layout class="KQGridLayout" name="gridLayout">
+      <property name="margin">
+       <number>0</number>
+      </property>
+--- a/libs/service/tests/CMakeLists.txt
++++ b/libs/service/tests/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../internals
+    )
+--- a/libs/ui/CMakeLists.txt
++++ b/libs/ui/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(-DKDE_DEFAULT_DEBUG_AREA=51012)
+ 
+ include_directories(
+--- a/libs/ui/bluetoothconnectioneditor.cpp
++++ b/libs/ui/bluetoothconnectioneditor.cpp
+@@ -18,7 +18,7 @@
+ License along with this library.  If not, see <http://www.gnu.org/licenses/>.
+ */
+ 
+-#include <nm-setting-bluetooth.h>
++#include <NetworkManager.h>
+ 
+ #include "bluetoothconnectioneditor.h"
+ 
+--- a/libs/ui/bluetoothwidget.cpp
++++ b/libs/ui/bluetoothwidget.cpp
+@@ -18,7 +18,7 @@
+ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+ 
+-#include <nm-setting-bluetooth.h>
++#include <NetworkManager.h>
+ 
+ #include "bluetoothwidget.h"
+ #include "settingwidget_p.h"
+--- a/libs/ui/connectioneditor.cpp
++++ b/libs/ui/connectioneditor.cpp
+@@ -20,12 +20,12 @@
+ 
+ #include "connectioneditor.h"
+ 
+-//#include <nm-setting-cdma.h>
+-//#include <nm-setting-gsm.h>
+-#include <nm-setting-pppoe.h>
+-#include <nm-setting-vpn.h>
+-#include <nm-setting-wired.h>
+-#include <nm-setting-wireless.h>
++//#include <NetworkManager.h>
++//#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
+ 
+ #include <KQDBusInterface>
+ #include <KQDir>
+--- a/libs/ui/connectionsecretsjob.cpp
++++ b/libs/ui/connectionsecretsjob.cpp
+@@ -21,19 +21,19 @@
+ 
+ #include "connectionsecretsjob.h"
+ 
+-#include <nm-setting-cdma.h>
+-#include <nm-setting-connection.h>
+-#include <nm-setting-wired.h>
+-#include <nm-setting-ip4-config.h>
+-#include <nm-setting-ip6-config.h>
+-#include <nm-setting-8021x.h>
+-#include <nm-setting-gsm.h>
+-#include <nm-setting-ppp.h>
+-#include <nm-setting-pppoe.h>
+-#include <nm-setting-serial.h>
+-#include <nm-setting-vpn.h>
+-#include <nm-setting-wireless.h>
+-#include <nm-setting-wireless-security.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
+ 
+ #include <KQTimer>
+ 
+--- a/libs/ui/security/securityeap.cpp
++++ b/libs/ui/security/securityeap.cpp
+@@ -23,8 +23,8 @@
+ 
+ #include <KDebug>
+ 
+-#include <nm-setting-wireless-security.h>
+-#include <nm-setting-8021x.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
+ 
+ #include "eapmethodleap.h"
+ #include "peapwidget.h"
+--- a/libs/ui/security/securityleap.cpp
++++ b/libs/ui/security/securityleap.cpp
+@@ -23,10 +23,10 @@
+ 
+ #include <KQWidget>
+ 
+-//#include <nm-setting-wireless-security.h>
+-//X #include <nm-setting-connection.h>
+-//X #include <nm-setting-wireless.h>
+-//X #include <nm-setting-8021x.h>
++//#include <NetworkManager.h>
++//X #include <NetworkManager.h>
++//X #include <NetworkManager.h>
++//X #include <NetworkManager.h>
+ //X
+ #include <KDebug>
+ #include <wpasecretidentifier.h>
+--- a/libs/ui/security/wepwidget.cpp
++++ b/libs/ui/security/wepwidget.cpp
+@@ -26,7 +26,7 @@
+ #include "wepwidget.h"
+ #include "securitywidget_p.h"
+ 
+-#include <nm-setting-wireless-security.h>
++#include <NetworkManager.h>
+ 
+ //#include "802_11_wireless_security_widget.h"
+ //#include "secretstoragehelper.h"
+--- a/libs/ui/security/wpapskwidget.cpp
++++ b/libs/ui/security/wpapskwidget.cpp
+@@ -23,10 +23,10 @@
+ 
+ #include <KQWidget>
+ 
+-#include <nm-setting-wireless-security.h>
+-#include <nm-setting-connection.h>
+-#include <nm-setting-wireless.h>
+-#include <nm-setting-8021x.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
+ 
+ #include <KDebug>
+ #include <wpasecretidentifier.h>
+--- a/libs/ui/vpnpreferences.cpp
++++ b/libs/ui/vpnpreferences.cpp
+@@ -31,9 +31,9 @@
+ #include <solid/control/networkmanager.h>
+ #include <solid/control/networkinterface.h>
+ 
+-#include <nm-setting-connection.h>
+-#include <nm-setting-vpn.h>
+-#include <nm-setting-ip4-config.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
+ 
+ #include "ipv4widget.h"
+ #include "ipv6widget.h"
+@@ -69,11 +69,11 @@
+         Knm::Ipv4Setting * ipv4Setting = static_cast<Knm::Ipv4Setting*>(m_connection->setting(Knm::Setting::Ipv4));
+         KQList <Solid::Control::IPv4RouteNm09> routes;
+         KQStringMap ipv4Data = Knm::VpnSetting::stringMapFromStringList(Knm::VpnSetting::variantMapToStringList(args[5].toMap()));
+-        if (ipv4Data.contains(KQLatin1String(NM_SETTING_IP4_CONFIG_NEVER_DEFAULT))) {
+-            ipv4Setting->setNeverdefault( static_cast<bool>(ipv4Data[KQLatin1String(NM_SETTING_IP4_CONFIG_NEVER_DEFAULT)].toUInt()) );
++        if (ipv4Data.contains(KQLatin1String(NM_SETTING_IP_CONFIG_NEVER_DEFAULT))) {
++            ipv4Setting->setNeverdefault( static_cast<bool>(ipv4Data[KQLatin1String(NM_SETTING_IP_CONFIG_NEVER_DEFAULT)].toUInt()) );
+         }
+-        if (ipv4Data.contains(KQLatin1String(NM_SETTING_IP4_CONFIG_ROUTES))) {
+-            foreach(const KQString &oneRoute, ipv4Data[NM_SETTING_IP4_CONFIG_ROUTES].split(' ')) { // Split at whitespace
++        if (ipv4Data.contains(KQLatin1String(NM_SETTING_IP_CONFIG_ROUTES))) {
++            foreach(const KQString &oneRoute, ipv4Data[NM_SETTING_IP_CONFIG_ROUTES].split(' ')) { // Split at whitespace
+                 KQStringList routeData = oneRoute.split('/');    // Host + Prefix (e.g: 192.168.2.0/24)
+                 if (routeData.count() == 2) {
+                     Solid::Control::IPv4RouteNm09 route(KQHostAddress(routeData[0]).toIPv4Address(), routeData[1].toUInt(),0,0);
+--- a/libs/ui/wiredpreferences.cpp
++++ b/libs/ui/wiredpreferences.cpp
+@@ -20,7 +20,7 @@
+ 
+ #include "wiredpreferences.h"
+ 
+-#include <nm-setting-wired.h>
++#include <NetworkManager.h>
+ 
+ #include <KQFile>
+ 
+--- a/libs/ui/wirelesspreferences.cpp
++++ b/libs/ui/wirelesspreferences.cpp
+@@ -41,8 +41,8 @@
+ #include "settings/802-11-wireless.h"
+ #include "settings/ipv4.h"
+ 
+-#include <nm-setting-connection.h>
+-#include <nm-setting-wireless.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
+ 
+ #include "wirelessnetworkinterfaceenvironment.h"
+ 
+--- a/monolithic/CMakeLists.txt
++++ b/monolithic/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(-DKDE_DEFAULT_DEBUG_AREA=51014)
+ 
+ add_subdirectory(icon)
+--- a/monolithic/icon/CMakeLists.txt
++++ b/monolithic/icon/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ kde4_install_icons(${ICON_INSTALL_DIR})
+ 
+--- a/nm09compat/NetworkManager.h
++++ b/nm09compat/NetworkManager.h
+@@ -0,0 +1,71 @@
++/* Kuaternity: NetworkManager 0.9 -> libnm compatibility shim.
++ *
++ * KDE 4's networkmanagement 0.9.0.11 only needs the NM 0.9 *enums*
++ * (NM_STATE_*, NM_DEVICE_STATE_*, NM_ACTIVE_CONNECTION_STATE_*,
++ * NM_VPN_CONNECTION_STATE_*, NM_802_11_MODE_*, NM_DEVICE_TYPE_*, the
++ * NM_SETTING_* constants and the NM_DBUS_* D-Bus names).  NetworkManager 1.0
++ * moved all of them into libnm and kept them bit-for-bit compatible, so
++ * including libnm's own NetworkManager.h is enough - with two exceptions:
++ *
++ *   * NM_CHECK_VERSION(), which was removed with libnm 1.0.  libnm is newer
++ *     than every version this code asks about, so it always evaluates true.
++ */
++#ifndef KQT_NM09_COMPAT_H
++#define KQT_NM09_COMPAT_H
++
++/* glib/gio is pulled in by libnm/NetworkManager.h, and Gio's
++ * GDBusIntrospection tables use `signals` as a *struct field name*.  KQt (like
++ * Qt 4) #defines the keywords `signals` to `protected` and `slots`/`emit` to
++ * nothing, so the glib headers must be parsed with those keywords temporarily
++ * undefined - the very same dance GStreamer and every other glib+Qt4 binding
++ * does.
++ */
++#if defined(signals) || defined(slots) || defined(emit)
++#  define KQ_NM09_KEYWORDS_DEFINED 1
++#endif
++
++#ifdef signals
++#  undef signals
++#endif
++#ifdef slots
++#  undef slots
++#endif
++#ifdef emit
++#  undef emit
++#endif
++
++#include <libnm/NetworkManager.h>
++
++#ifdef KQ_NM09_KEYWORDS_DEFINED
++#  define signals protected
++#  define slots
++#  define emit
++#  undef KQ_NM09_KEYWORDS_DEFINED
++#endif
++
++/* NM_CHECK_VERSION(major, minor, micro) - removed in libnm 1.0. */
++#define NM_CHECK_VERSION(major, minor, micro) 1
++
++/* D-Bus property names that NetworkManager 1.0 dropped completely.  KDE 4's
++ * networkmanagement still reads them (map.contains(...)), so keep the original
++ * NM 0.9 literals: modern NetworkManager never returns them, the contains()
++ * check stays false and the code falls back to its default - which is exactly
++ * what upstream NetworkManager does now too.
++ *   "sec"                    - deprecated with wireless-security 0.9.4
++ *   "network-type"           - GSM
++ *   "allowed-bands"          - GSM
++ */
++#ifndef NM_SETTING_WIRELESS_SEC
++#  define NM_SETTING_WIRELESS_SEC "sec"
++#endif
++#ifndef NM_SETTING_GSM_NETWORK_TYPE
++#  define NM_SETTING_GSM_NETWORK_TYPE "network-type"
++#endif
++#ifndef NM_SETTING_GSM_NETWORK_TYPE_ANY
++#  define NM_SETTING_GSM_NETWORK_TYPE_ANY 0
++#endif
++#ifndef NM_SETTING_GSM_ALLOWED_BANDS
++#  define NM_SETTING_GSM_ALLOWED_BANDS "allowed-bands"
++#endif
++
++#endif /* KQT_NM09_COMPAT_H */
+--- a/po/CMakeLists.txt
++++ b/po/CMakeLists.txt
+@@ -1,8 +1,12 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # The pofiles macro creates in some versions same name targets
+ # which since cmake 2.8 leads to target clashes.
+ # Hence force the old policy for all po directories.
+ # http://public.kitware.com/Bug/view.php?id=12952
+-cmake_policy(SET CMP0002 OLD)
++# Kuaternity: CMP0002 OLD is rejected by CMake 4.x and the NEW
++# behaviour it asks for is already in effect.
++
+ 
+ find_package(Gettext REQUIRED)
+ if (NOT GETTEXT_MSGMERGE_EXECUTABLE)
+--- a/po/ar/CMakeLists.txt
++++ b/po/ar/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(ar ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/bs/CMakeLists.txt
++++ b/po/bs/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(bs ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/ca/CMakeLists.txt
++++ b/po/ca/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(ca ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/ca@valencia/CMakeLists.txt
++++ b/po/ca@valencia/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(ca@valencia ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/cs/CMakeLists.txt
++++ b/po/cs/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(cs ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/da/CMakeLists.txt
++++ b/po/da/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(da ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/de/CMakeLists.txt
++++ b/po/de/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(de ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/el/CMakeLists.txt
++++ b/po/el/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(el ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/es/CMakeLists.txt
++++ b/po/es/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(es ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/et/CMakeLists.txt
++++ b/po/et/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(et ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/fa/CMakeLists.txt
++++ b/po/fa/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(fa ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/fi/CMakeLists.txt
++++ b/po/fi/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(fi ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/fr/CMakeLists.txt
++++ b/po/fr/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(fr ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/ga/CMakeLists.txt
++++ b/po/ga/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(ga ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/gl/CMakeLists.txt
++++ b/po/gl/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(gl ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/hu/CMakeLists.txt
++++ b/po/hu/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(hu ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/ia/CMakeLists.txt
++++ b/po/ia/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(ia ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/it/CMakeLists.txt
++++ b/po/it/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(it ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/ja/CMakeLists.txt
++++ b/po/ja/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(ja ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/kk/CMakeLists.txt
++++ b/po/kk/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(kk ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/km/CMakeLists.txt
++++ b/po/km/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(km ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/ko/CMakeLists.txt
++++ b/po/ko/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(ko ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/lt/CMakeLists.txt
++++ b/po/lt/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(lt ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/mr/CMakeLists.txt
++++ b/po/mr/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(mr ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/nb/CMakeLists.txt
++++ b/po/nb/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(nb ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/nds/CMakeLists.txt
++++ b/po/nds/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(nds ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/nl/CMakeLists.txt
++++ b/po/nl/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(nl ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/nn/CMakeLists.txt
++++ b/po/nn/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(nn ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/pl/CMakeLists.txt
++++ b/po/pl/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(pl ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/pt/CMakeLists.txt
++++ b/po/pt/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(pt ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/pt_BR/CMakeLists.txt
++++ b/po/pt_BR/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(pt_BR ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/ro/CMakeLists.txt
++++ b/po/ro/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(ro ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/ru/CMakeLists.txt
++++ b/po/ru/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(ru ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/se/CMakeLists.txt
++++ b/po/se/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(se ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/sk/CMakeLists.txt
++++ b/po/sk/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(sk ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/sl/CMakeLists.txt
++++ b/po/sl/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(sl ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/sr/CMakeLists.txt
++++ b/po/sr/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(sr ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/sr@ijekavian/CMakeLists.txt
++++ b/po/sr@ijekavian/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(sr@ijekavian ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/sr@ijekavianlatin/CMakeLists.txt
++++ b/po/sr@ijekavianlatin/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(sr@ijekavianlatin ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/sr@latin/CMakeLists.txt
++++ b/po/sr@latin/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(sr@latin ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/sv/CMakeLists.txt
++++ b/po/sv/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(sv ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/tr/CMakeLists.txt
++++ b/po/tr/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(tr ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/uk/CMakeLists.txt
++++ b/po/uk/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(uk ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/zh_CN/CMakeLists.txt
++++ b/po/zh_CN/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(zh_CN ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/po/zh_TW/CMakeLists.txt
++++ b/po/zh_TW/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ file(GLOB _po_files *.po)
+ GETTEXT_PROCESS_PO_FILES(zh_TW ALL INSTALL_DESTINATION ${LOCALE_INSTALL_DIR} ${_po_files} )
+--- a/qml/CMakeLists.txt
++++ b/qml/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(networkconnections)
+ 
+ install(DIRECTORY package/ DESTINATION ${DATA_INSTALL_DIR}/plasma/plasmoids/org.kde.networkconnections PATTERN .svn EXCLUDE)
+--- a/settings/CMakeLists.txt
++++ b/settings/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory(config)
+ add_subdirectory(configshell)
+--- a/settings/config/CMakeLists.txt
++++ b/settings/config/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(-DKDE_DEFAULT_DEBUG_AREA=51013)
+ 
+ include_directories(../../libs)
+--- a/settings/config/manageconnectionwidget.cpp
++++ b/settings/config/manageconnectionwidget.cpp
+@@ -25,9 +25,9 @@
+ 
+ #include <unistd.h>
+ 
+-#include <nm-setting-cdma.h>
+-#include <nm-setting-connection.h>
+-#include <nm-setting-gsm.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
++#include <NetworkManager.h>
+ #include <NetworkManager.h>
+ 
+ #include <KQDBusConnection>
+--- a/settings/configshell/CMakeLists.txt
++++ b/settings/configshell/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_definitions(-DKDE_DEFAULT_DEBUG_AREA=51013)
+ 
+ include_directories(../../libs)
+--- a/settings/configshell/bluetooth.cpp
++++ b/settings/configshell/bluetooth.cpp
+@@ -18,7 +18,7 @@
+ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+ 
+-#include <nm-setting-bluetooth.h>
++#include <NetworkManager.h>
+ 
+ #include <KQDBusInterface>
+ #include <KQDBusReply>
+--- a/solidcontrolfuture/CMakeLists.txt
++++ b/solidcontrolfuture/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # build solidcontrolnm09
+ add_subdirectory(libs)
+ macro_optional_add_subdirectory(solid)
+--- a/solidcontrolfuture/libs/CMakeLists.txt
++++ b/solidcontrolfuture/libs/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory(solid)
+--- a/solidcontrolfuture/libs/solid/CMakeLists.txt
++++ b/solidcontrolfuture/libs/solid/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory( control )
+ 
+--- a/solidcontrolfuture/libs/solid/control/CMakeLists.txt
++++ b/solidcontrolfuture/libs/solid/control/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ kde4_no_enable_final(solid)
+ 
+ include_directories( ${CMAKE_SOURCE_DIR}/workspace/libs )
+--- a/solidcontrolfuture/libs/solid/control/backends/CMakeLists.txt
++++ b/solidcontrolfuture/libs/solid/control/backends/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory( fakenet )
+--- a/solidcontrolfuture/libs/solid/control/backends/fakenet/CMakeLists.txt
++++ b/solidcontrolfuture/libs/solid/control/backends/fakenet/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ add_subdirectory( tests )
+ 
+--- a/solidcontrolfuture/libs/solid/control/backends/fakenet/tests/CMakeLists.txt
++++ b/solidcontrolfuture/libs/solid/control/backends/fakenet/tests/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set( EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR} )
+ 
+ include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/.. )
+--- a/solidcontrolfuture/libs/solid/control/ifaces/CMakeLists.txt
++++ b/solidcontrolfuture/libs/solid/control/ifaces/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ 
+ ########### next target ###############
+--- a/solidcontrolfuture/libs/solid/control/tests/CMakeLists.txt
++++ b/solidcontrolfuture/libs/solid/control/tests/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set( EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR} )
+ 
+ 
+--- a/solidcontrolfuture/solid/CMakeLists.txt
++++ b/solidcontrolfuture/solid/CMakeLists.txt
+@@ -1,6 +1,9 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include(MacroEnsureVersion)
+ 
+ add_subdirectory(modemmanager-0.5)
++# Kuartner: solid/networkmanager-0.9 needs the removed libnm-util GObject API; not built.
+ macro_optional_find_package(NetworkManager)
+ set(HAVE_NETWORKMANAGER FALSE)
+ if(NETWORKMANAGER_FOUND)
+--- a/solidcontrolfuture/solid/modemmanager-0.5/CMakeLists.txt
++++ b/solidcontrolfuture/solid/modemmanager-0.5/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${KDEBASE_WORKSPACE_SOURCE_DIR}/libs
+    ${CMAKE_CURRENT_SOURCE_DIR}/dbus
+--- a/solidcontrolfuture/solid/modemmanager-0.5/dbus/CMakeLists.txt
++++ b/solidcontrolfuture/solid/modemmanager-0.5/dbus/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Steps to generate the dbus interface files
+ # 1) Place the ModemManager introspection dbus xml in introspection/
+ # 2) Update the list of xml files below that we want to generate interfaces for
+--- a/solidcontrolfuture/solid/networkmanager-0.9/CMakeLists.txt
++++ b/solidcontrolfuture/solid/networkmanager-0.9/CMakeLists.txt
+@@ -1,8 +1,8 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(
+    ${KDEBASE_WORKSPACE_SOURCE_DIR}/libs
+-   ${NETWORKMANAGER_INCLUDE_DIRS}
+-   ${NM-UTIL_INCLUDE_DIRS}
+-   ${CMAKE_CURRENT_SOURCE_DIR}/dbus
++      ${CMAKE_CURRENT_SOURCE_DIR}/dbus
+    ${CMAKE_CURRENT_BUILD_DIR}
+ )
+ 
+--- a/solidcontrolfuture/solid/networkmanager-0.9/dbus/CMakeLists.txt
++++ b/solidcontrolfuture/solid/networkmanager-0.9/dbus/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Steps to generate the dbus interface files
+ # 1) Place the NetworkManager introspection dbus xml in introspection/
+ # 2) Update the list of xml files below that we want to generate interfaces for
+--- a/vpnplugins/CMakeLists.txt
++++ b/vpnplugins/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory(openvpn)
+ add_subdirectory(novellvpn)
+ add_subdirectory(pptp)
+--- a/vpnplugins/novellvpn/CMakeLists.txt
++++ b/vpnplugins/novellvpn/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/ui)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/internals)
+--- a/vpnplugins/novellvpn/novellvpnwidget.cpp
++++ b/vpnplugins/novellvpn/novellvpnwidget.cpp
+@@ -26,7 +26,7 @@
+ #include <KDebug>
+ #include <KLocale>
+ 
+-#include <nm-setting-vpn.h>
++#include <NetworkManager.h>
+ #include "settings/vpn.h"
+ #include "connection.h"
+ 
+--- a/vpnplugins/openconnect/CMakeLists.txt
++++ b/vpnplugins/openconnect/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set (MINIMUM_OPENCONNECT_VERSION_REQUIRED "3.99")
+ 
+ set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_MODULE_PATH})
+--- a/vpnplugins/openconnect/openconnectauth.cpp
++++ b/vpnplugins/openconnect/openconnectauth.cpp
+@@ -22,7 +22,7 @@
+ #include "openconnectauthworkerthread.h"
+ #include "ui_openconnectauth.h"
+ 
+-#include <nm-setting-vpn.h>
++#include <NetworkManager.h>
+ 
+ #include <KDialog>
+ #include <KQPushButton>
+--- a/vpnplugins/openconnect/openconnectwidget.cpp
++++ b/vpnplugins/openconnect/openconnectwidget.cpp
+@@ -21,7 +21,7 @@
+ #include "openconnectwidget.h"
+ #include <KDialog>
+ 
+-#include <nm-setting-vpn.h>
++#include <NetworkManager.h>
+ 
+ #include "ui_openconnectprop.h"
+ 
+--- a/vpnplugins/openswan/CMakeLists.txt
++++ b/vpnplugins/openswan/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/ui)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/ui/security)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs)
+--- a/vpnplugins/openswan/openswanauth.cpp
++++ b/vpnplugins/openswan/openswanauth.cpp
+@@ -21,7 +21,7 @@
+ #include "openswanauth.h"
+ #include "ui_openswanauth.h"
+ 
+-#include <nm-setting-vpn.h>
++#include <NetworkManager.h>
+ 
+ #include <KQString>
+ #include <KAcceleratorManager>
+--- a/vpnplugins/openvpn/CMakeLists.txt
++++ b/vpnplugins/openvpn/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/ui)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/internals)
+--- a/vpnplugins/openvpn/openvpn.cpp
++++ b/vpnplugins/openvpn/openvpn.cpp
+@@ -24,7 +24,7 @@
+ #include <KPluginFactory>
+ #include <KMessageBox>
+ 
+-#include <nm-setting-ip4-config.h>
++#include <NetworkManager.h>
+ 
+ #include "openvpnwidget.h"
+ #include "openvpnauth.h"
+@@ -446,7 +446,7 @@
+         }
+         // Import X-NM-Routes if present
+         if (key_value[0] == "X-NM-Routes") {
+-            ipv4Data.insert(NM_SETTING_IP4_CONFIG_ROUTES, key_value[1]);
++            ipv4Data.insert(NM_SETTING_IP_CONFIG_ROUTES, key_value[1]);
+             continue;
+         }
+     }
+--- a/vpnplugins/openvpn/openvpnauth.ui
++++ b/vpnplugins/openvpn/openvpnauth.ui
+@@ -13,7 +13,7 @@
+   <property name="windowTitle">
+    <string>OpenVPNAuthentication</string>
+   </property>
+-  <layout class="KQGridLayout">
++  <layout class="KQGridLayout" name="gridLayout">
+    <property name="margin">
+     <number>0</number>
+    </property>
+@@ -68,7 +68,7 @@
+   </layout>
+  </widget>
+  <layoutdefault spacing="6" margin="11"/>
+- <pixmapfunction>kqPixmapFromMimeSource</pixmapfunction>
++
+  <customwidgets>
+   <customwidget>
+    <class>KPasswordEdit</class>
+--- a/vpnplugins/pptp/CMakeLists.txt
++++ b/vpnplugins/pptp/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/ui)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/internals)
+--- a/vpnplugins/pptp/pptpauth.ui
++++ b/vpnplugins/pptp/pptpauth.ui
+@@ -63,7 +63,7 @@
+   </layout>
+  </widget>
+  <layoutdefault spacing="6" margin="11"/>
+- <pixmapfunction>kqPixmapFromMimeSource</pixmapfunction>
++
+  <customwidgets>
+   <customwidget>
+    <class>KLineEdit</class>
+--- a/vpnplugins/strongswan/CMakeLists.txt
++++ b/vpnplugins/strongswan/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/ui)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/ui/security)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs)
+--- a/vpnplugins/strongswan/strongswanauth.cpp
++++ b/vpnplugins/strongswan/strongswanauth.cpp
+@@ -21,7 +21,7 @@
+ #include "strongswanauth.h"
+ #include "ui_strongswanauth.h"
+ 
+-#include <nm-setting-vpn.h>
++#include <NetworkManager.h>
+ 
+ #include <KQDialog>
+ #include <KMessageBox>
+--- a/vpnplugins/strongswan/strongswanwidget.cpp
++++ b/vpnplugins/strongswan/strongswanwidget.cpp
+@@ -21,7 +21,7 @@
+ 
+ #include "strongswanwidget.h"
+ 
+-#include <nm-setting-vpn.h>
++#include <NetworkManager.h>
+ 
+ #include "ui_strongswanprop.h"
+ 
+--- a/vpnplugins/vpnc/CMakeLists.txt
++++ b/vpnplugins/vpnc/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/ui)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs)
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../libs/internals)
+--- a/vpnplugins/vpnc/vpnc.cpp
++++ b/vpnplugins/vpnc/vpnc.cpp
+@@ -22,7 +22,7 @@
+ 
+ #include "vpnc.h"
+ 
+-#include <nm-setting-ip4-config.h>
++#include <NetworkManager.h>
+ 
+ #include <KPluginFactory>
+ #include <KSharedConfig>
+@@ -266,10 +266,10 @@
+ 
+         // EnableLocalLAN and X-NM-Routes are to be added to IPv4Setting
+         if (!cg.readEntry("EnableLocalLAN").isEmpty()) {
+-            ipv4Data.insert(NM_SETTING_IP4_CONFIG_NEVER_DEFAULT, cg.readEntry("EnableLocalLAN"));
++            ipv4Data.insert(NM_SETTING_IP_CONFIG_NEVER_DEFAULT, cg.readEntry("EnableLocalLAN"));
+         }
+         if (!decrPlugin->readStringKeyValue(cg,"X-NM-Routes").isEmpty()) {
+-            ipv4Data.insert(NM_SETTING_IP4_CONFIG_ROUTES, decrPlugin->readStringKeyValue(cg,"X-NM-Routes"));
++            ipv4Data.insert(NM_SETTING_IP_CONFIG_ROUTES, decrPlugin->readStringKeyValue(cg,"X-NM-Routes"));
+         }
+ 
+         // Set the '...-type' and '...-flags' value also
+--- a/vpnplugins/vpnc/vpncauth.ui
++++ b/vpnplugins/vpnc/vpncauth.ui
+@@ -13,7 +13,7 @@
+   <property name="windowTitle">
+    <string>VPNCAuthentication</string>
+   </property>
+-  <layout class="KQGridLayout">
++  <layout class="KQGridLayout" name="gridLayout">
+    <property name="margin">
+     <number>0</number>
+    </property>
+@@ -123,7 +123,7 @@
+   </layout>
+  </widget>
+  <layoutdefault spacing="6" margin="11"/>
+- <pixmapfunction>kqPixmapFromMimeSource</pixmapfunction>
++
+  <customwidgets>
+   <customwidget>
+    <class>KLineEdit</class>

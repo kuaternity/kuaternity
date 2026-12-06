@@ -122,7 +122,7 @@
  export KQT_PLUGIN_PATH
  
  # Activate the kde font directories.
-@@ -267,6 +292,69 @@
+@@ -267,6 +292,77 @@
      XDG_DATA_DIRS="@SHARE_INSTALL_PREFIX@:$XDG_DATA_DIRS"
  fi
  export XDG_DATA_DIRS
@@ -160,6 +160,14 @@
 +# load for nm-applet, Firefox, Steam and GIMP.  Verified with
 +# tests/verify-gtk2.sh (Oxygen colours only appear with this exported).
 +export GTK_EXE_PREFIX=@CMAKE_INSTALL_PREFIX@
++
++# Kuaternity: Qt 5 / Qt 6 theming for host applications
++# (kuaternity-external-toolkits).  The snippet decides on its own whether
++# qt5ct/qt6ct is really installed, so nothing is exported on a host that
++# has neither.
++if test -f "@CMAKE_INSTALL_PREFIX@/share/externaltoolkits/qt-env.sh"; then
++    . "@CMAKE_INSTALL_PREFIX@/share/externaltoolkits/qt-env.sh"
++fi
 +
 +# Kuaternity: same treatment for XDG_CONFIG_DIRS.  Upstream startkde never
 +# exported it, so KStandardDirs fell back to its /etc/xdg default and the

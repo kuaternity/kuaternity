@@ -1,0 +1,14 @@
+# Keep the docker build context small: the builder images COPY nothing from
+# the repository working tree, and the 5 GB of built *.pkg.tar.zst artifacts,
+# unpacked src//pkg/ trees and sources/ tarballs are only needed at *runtime*
+# inside the container (via the -v "$PWD":/workspace bind mount).
+.git
+build.log
+sources/
+icons.zip
+*.pkg.tar.zst
+packages/*/src
+packages/*/pkg
+packages/*/build-report.txt
+__pycache__
+docs/

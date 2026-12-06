@@ -36,9 +36,18 @@ TOOL_PREFIXES = tuple(name + "_" for name in TOOLS)
 
 WORD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 INCLUDE_RE = re.compile(r"^\s*#\s*include\s*[<\"]([^>\"]+)[>\"]")
+# D-Bus protocol constants that must survive a token-wise rename untouched.
+# `org.*` covers the reverse-domain namespace of every modern D-Bus name
+# (org.freedesktop.*, org.qtproject.*), `com.*` covers the legacy Trolltech
+# one: com.trolltech.QtDBus.QtTypeName.In0 is the *old name* of the D-Bus
+# QtTypeName annotation that qdbusxml2cpp still looks up in introspection XML,
+# so renaming it to com.trolltech.KQtDBus.KQtTypeName makes the tool abort
+# with "Got unknown type `a{sv}'" for every annotated argument.
+# URLs and a{...} D-Bus signatures are protected for the same reason.
 PROTECTED_RE = re.compile(
     r'''org\.[A-Za-z0-9_.]+'''
     r'''|/org/[A-Za-z0-9_./-]+'''
+    r'''|com\.[A-Za-z0-9_.]+'''
     r'''|[A-Za-z][A-Za-z0-9+.-]*://[^\s"'<>]+'''
     r'''|a\{[^}]*\}'''
 )

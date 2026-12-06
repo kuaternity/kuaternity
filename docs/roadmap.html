@@ -19,7 +19,7 @@
           <p>Classic KDE SC 4.14 &amp; Plasma 4.11 Preserved for Modern Linux</p>
         </td>
         <td id="banner-status-cell">
-          <a href="roadmap.html">Series 4.14-K0 (RC) &bull; Prefix: /opt/kuaternity</a>
+          <a href="roadmap.html">Series 4.14-K0 (Beta) - Prefix: /opt/kuaternity</a>
         </td>
       </tr>
     </table>
@@ -31,8 +31,8 @@
         <div class="nav-group">
           <a href="index.html" class="nav-heading">Home</a>
           <ul class="nav-links">
-            <li><a href="index.html#news">Status</a></li>
-            <li><a href="index.html#install">Downloads &amp; Arch Packages</a></li>
+            <li><a href="index.html#news">News</a></li>
+            <li><a href="index.html#install">Arch Packages</a></li>
           </ul>
         </div>
 
@@ -66,9 +66,9 @@
         <div id="content-inner">
           <h2 class="first">Development Roadmap</h2>
           <p>
-            Kuaternity is in the final stretch of the <strong>4.14-K0</strong> series. Hardware KWin OpenGL compositing,
-            PipeWire audio, Oxygen 4.6 theming, and the core KDE 4 application suite are verified on bare metal, leaving
-            only <strong>Okular</strong> and a few minor OpenGL compositing polish items before tagging <code>4.14-K1.0</code>.
+            The <strong>4.14-K1.0</strong> series is complete. Every package in the table below is built, installed in
+            <code>/opt/kuaternity</code> and verified inside the build container with zero un-prefixed Qt symbols and
+            zero Qt 5 or Qt 6 linkage.
           </p>
 
           <table class="data-table">
@@ -81,15 +81,15 @@
             </thead>
             <tbody>
               <tr id="pre-release" class="group-row">
-                <td colspan="3">4.14-K0 Bring-Up (Leading to 4.14-K1.0)</td>
+                <td colspan="3">4.14-K0 Beta Bring-Up (Completed)</td>
               </tr>
               <tr class="row-done">
                 <td><strong>4.14-K0.1</strong><br>Foundation &amp; Toolchain</td>
                 <td>
                   <ul class="clean-list">
                     <li>Isolated Arch Linux build container (<code>x86-64-v2</code>, <code>mold</code>, <code>ccache</code>)</li>
-                    <li><strong>Kqt 4.8.7-8</strong> (<code>Q</code> &rarr; <code>KQ</code> symbol isolation, <code>kqmake</code>, <code>kmoc</code>, OpenSSL 4.1, GCC 16 &amp; QML1 fixes)</li>
-                    <li><code>automoc4</code>, Phonon 4.9.1 &amp; <code>phonon-backend-gstreamer</code> 4.8.0 wired to PipeWire</li>
+                    <li><strong>Kqt 4.8.7</strong> (<code>Q</code> becomes <code>KQ</code> symbol isolation, <code>kqmake</code>, <code>kmoc</code>, OpenSSL 4.1 &amp; GCC 16 fixes)</li>
+                    <li><code>automoc4</code> &amp; Phonon 4.9.1 wired to <code>/opt/kuaternity</code></li>
                   </ul>
                 </td>
                 <td><span class="pill pill-done">Done</span></td>
@@ -104,40 +104,44 @@
                 </td>
                 <td><span class="pill pill-done">Done</span></td>
               </tr>
-              <tr class="row-active">
+              <tr class="row-done">
                 <td><strong>4.14-K0.3</strong><br>Desktop Shell &amp; Apps</td>
                 <td>
                   <ul class="clean-list">
-                    <li><code>kde-runtime</code> 17.08.3-4 &amp; <code>kde-workspace</code> 4.11.22-6 booted with zero broken panel widgets and hardware KWin OpenGL (3.1/2.0/1.2) compositing (minor GL edge cases still being ironed out, barely noticeable in normal use)</li>
-                    <li>Dolphin 4, Konqueror, Kate, Konsole, Ark, Gwenview, 70 <code>kdeplasma-addons</code> plugins, Oxygen 4.6 icons, and Oxygen GTK2/GTK3 verified on bare metal</li>
-                    <li>Final remaining package: <code>kuaternity-okular</code> (document viewer)</li>
+                    <li><code>kde-runtime</code> 17.08.3-4 &amp; <code>kde-workspace</code> 4.11.22-5 boot cleanly with working QML1 applets</li>
+                    <li><code>kde-baseapps</code> 16.08.3-1 (Dolphin 4, Konqueror) installed</li>
+                    <li>KWin OpenGL compositing, Kate, Konsole, Ark, Gwenview, Okular, and the Oxygen icon and GTK themes are all in place</li>
                   </ul>
                 </td>
-                <td><span class="pill pill-active">95% Done</span></td>
+                <td><span class="pill pill-done">Done</span></td>
               </tr>
-              <tr>
+              <tr class="row-done">
                 <td><strong>4.14-K1.0</strong><br>First Stable Release</td>
                 <td>
                   <ul class="clean-list">
-                    <li>Daily-drivable Arch Linux binary repository (<code>pacman</code> packages)</li>
-                    <li>Polished hardware KWin OpenGL compositing and full <code>x86-64-v2</code> compatibility</li>
-                    <li>Complete core KDE 4 application suite (including Okular) and Oxygen theming</li>
+                    <li><code>kuaternity-okular</code> 4.14.3 with full PDF support through <code>kuaternity-poppler-qt4</code>, plus PostScript, DjVu, CHM, EPub, TIFF, DVI, XPS, FictionBook, ComicBook, Fax, Plucker and TXT generators</li>
+                    <li><code>kuaternity-kmix</code> 4.14.3 and <code>kuaternity-networkmanagement</code> 0.9.0.11 in the system tray</li>
+                    <li><code>kuaternity-kdewallpapers</code> 4.14.3-2 wallpaper set and the Air for Netbooks dialog artwork fix</li>
+                    <li>KWin compositing: OpenGL 3.1, OpenGL 2.0, OpenGL 1.2 and XRender backends, a 32-bit ARGB compositing surface, and an OpenGL to XRender fallback</li>
+                    <li>External Toolkits: a System Settings module for host GTK 3, GTK 4, Qt 5 and Qt 6 themes, icons, cursors, fonts and colour schemes</li>
+                    <li>Full <code>x86-64-v2</code> compatibility and the Oxygen theming suite across the desktop and the GTK engines</li>
                   </ul>
                 </td>
-                <td><span class="pill pill-planned">Next</span></td>
+                <td><span class="pill pill-done">Done</span></td>
               </tr>
             </tbody>
           </table>
 
           <h2 id="future-ideas">Possible Future Ideas (Post-1.0)</h2>
           <p>
-            The items below are longer-term directions to explore after <code>4.14-K1.0</code>:
+            The items below are longer-term ideas and wish-list improvements to explore after <code>4.14-K1.0</code>,
+            depending on feasibility and available time:
           </p>
           <ul class="clean-list">
-            <li><strong>32-Bit <code>i686</code> &amp; Fixed-Function OpenGL 1.4 Edition:</strong> Port the stack to Arch Linux 32 for legacy hardware such as the ASUS Eee PC 900A (Atom N270 + Intel GMA 950) using KWin's hardware OpenGL 1.2/1.4 fixed-function compositor.</li>
             <li><strong>Pure C++ Desktop Widgets:</strong> Replace remaining QML 1 applets, screen locker, and window switcher with native C++ widgets to lower idle RAM usage.</li>
             <li><strong>Better HiDPI Scaling:</strong> Improve high-resolution display scaling across Oxygen widgets, window decorations, and Plasma themes.</li>
             <li><strong>Modern App Integration:</strong> Smoother desktop portal and window integration for Flatpak, GTK4, Qt 6, and Wayland-only applications.</li>
+            <li><strong>Next-Gen Graphics Backend:</strong> Explore a modern Vulkan-based compositing backend for KWin effects if practical.</li>
           </ul>
         </div>
       </td>
@@ -145,7 +149,7 @@
   </table>
 
   <div id="footer">
-    Kuaternity Project &bull; Independent preservation of KDE SC 4.14 for modern Linux &bull; Not affiliated with KDE e.V. (GPLv2 / LGPLv2.1)
+    &copy; 2026 Kuaternity Project - Independent preservation of KDE SC 4.14 for modern Linux - Solo maintained (GPLv2 / LGPLv2.1)
   </div>
 
 </body>

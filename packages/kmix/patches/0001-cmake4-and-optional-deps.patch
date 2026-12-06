@@ -1,0 +1,70 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(kmix)
+ 
+ set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake/modules ${CMAKE_MODULE_PATH})
+@@ -8,8 +10,15 @@
+ 
+ # Do not yet REQUIRE Phonon. Hint: As long as we do not find_package(), ${KDE4_PHONON_LIBS} will be empty below, but that should not hurt.
+ #find_package(Phonon REQUIRED)
++# Kuaternity: keep Phonon optional. kmix's MediaController only needs it
++# for the MPRI2 (DBusMediaPlayer) backend; the KDelibs Phonon 4.9.1 that
++# KQt builds is found, but the media-player2 DBus interface it would talk
++# to belongs to the host audit stack, not to this desktop.
+ 
+ find_package(Alsa)
++if (NOT HAVE_LIBASOUND2)
++  message(FATAL_ERROR "libasound2 not found - kmix has no mixer backend without it")
++endif (NOT HAVE_LIBASOUND2)
+ 
+ set(PA_VER "0.9.16")
+ macro_optional_find_package(PulseAudio "${PA_VER}")
+@@ -48,7 +57,6 @@
+ 
+ include_directories( ${GLIB2_INCLUDE_DIR} /usr/lib/oss/include)
+ 
+-add_subdirectory( doc )
+ add_subdirectory( pics ) 
+ add_subdirectory( profiles ) 
+ #add_subdirectory( tests )
+--- a/pics/CMakeLists.txt
++++ b/pics/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ 
+ 
+ 
+--- a/plasma/CMakeLists.txt
++++ b/plasma/CMakeLists.txt
+@@ -1 +1,3 @@
++cmake_minimum_required(VERSION 3.10)
++
+ add_subdirectory( engine )
+--- a/plasma/engine/CMakeLists.txt
++++ b/plasma/engine/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ include_directories( ../../ )
+ 
+ set(mixer_engine_SRCS
+--- a/profiles/CMakeLists.txt
++++ b/profiles/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ install( FILES 
+   OSS.default.xml 
+   ALSA.default.xml 
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ set( EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR} )
+ 
+ include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/.. ${CMAKE_CURRENT_BINARY_DIR}/.. )

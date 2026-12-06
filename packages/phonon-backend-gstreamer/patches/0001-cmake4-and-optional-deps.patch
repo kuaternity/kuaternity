@@ -1,0 +1,24 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,5 +1,5 @@
+ project(PhononGStreamer)
+-cmake_minimum_required(VERSION 2.8.6 FATAL_ERROR)
++cmake_minimum_required(VERSION 3.10)
+ 
+ option(USE_INSTALL_PLUGIN "Use GStreamer codec installation API" TRUE)
+ 
+--- a/gstreamer/CMakeLists.txt
++++ b/gstreamer/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ # Copyright (C) 2009 Nokia Corporation. All rights reserved.
+ # Copyright (C) 2008 Matthias Kretz <kretz@kde.org>
+ #
+--- a/gstreamer/icons/CMakeLists.txt
++++ b/gstreamer/icons/CMakeLists.txt
+@@ -1,2 +1,4 @@
++cmake_minimum_required(VERSION 3.10)
++
+ phonon_install_icons(${ICON_INSTALL_DIR})
+ phonon_update_iconcache()

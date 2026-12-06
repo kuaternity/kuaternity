@@ -14,7 +14,7 @@
                           KQString(KDE_VERSION_STRING)));
      titleWidget->setPixmap(KIcon("kde").pixmap(48), KTitleWidget::ImageLeft);
  
-@@ -54,15 +54,12 @@
+@@ -54,15 +54,16 @@
      about->setOpenExternalLinks(true);
      about->setTextInteractionFlags(KQt::TextBrowserInteraction);
      about->setText(i18n("<html>"
@@ -27,16 +27,20 @@
 -        "contribute to KDE, including you.<br /><br />"
 -        "Visit <a href=\"%2\">%2</a> for "
 -        "more information about the KDE community and the software we produce.</html>",
-+        "<b>Kuaternity</b> is a KDE 4 desktop environment for X11, built against the isolated Kqt toolkit "
-+        "on modern Arch Linux. It keeps the classic Plasma desktop, window manager and applications "
-+        "usable without pulling in a second Qt ABI.<br /><br />"
-+        "Kuaternity is made possible by the <a href=\"%1\">Free Software</a> work of the worldwide "
-+        "KDE community, whose libraries and applications form its foundation.<br /><br />"
-+        "Visit <a href=\"%2\">%2</a> to learn more about that community and its software.</html>",
++        "<b>Kuaternity</b> is a solo, non-profit project that preserves the KDE 4 desktop "
++        "experience on modern Arch Linux and X11. It is built against the isolated Kqt "
++        "toolkit, so Plasma, KWin and the KDE 4 applications can run next to a system "
++        "Qt 5 or Qt 6 install.<br /><br />"
++        "Kuaternity does not accept donations. It is made possible by the "
++        "<a href=\"%1\">Free Software</a> work of the worldwide KDE community, whose "
++        "libraries and applications form its foundation. If you want to contribute or "
++        "support this kind of software, please join and help KDE instead.<br /><br />"
++        "Visit <a href=\"%2\">%2</a> to learn more about the KDE community and the "
++        "software it produces.</html>",
          KQLatin1String("http://www.gnu.org/philosophy/free-sw.html"),
          KQLatin1String("http://www.kde.org/")));
  
-@@ -73,10 +70,10 @@
+@@ -73,10 +74,10 @@
      report->setOpenExternalLinks(true);
      report->setTextInteractionFlags(KQt::TextBrowserInteraction);
      report->setText(i18n("<html>"
@@ -49,7 +53,57 @@
          "<a href=\"%1\">%1</a> or "
          "use the \"Report Bug...\" dialog from the \"Help\" menu to report bugs.<br /><br />"
          "If you have a suggestion for improvement then you are welcome to use "
-@@ -131,10 +128,10 @@
+@@ -91,10 +92,13 @@
+     join->setOpenExternalLinks(true);
+     join->setTextInteractionFlags(KQt::TextBrowserInteraction);
+     join->setText(i18n("<html>"
+-        "You do not have to be a software developer to be a member of the "
+-        "KDE team. You can join the national teams that translate "
+-        "program interfaces. You can provide graphics, themes, sounds, and "
+-        "improved documentation. You decide!"
++        "Kuaternity is a solo, non-profit project and does not accept donations."
++        "<br /><br />"
++        "Every application in this desktop is a KDE application, so the best "
++        "way to help Kuaternity is to help KDE itself. You do not have to be "
++        "a software developer to do that. You can join the national teams that "
++        "translate program interfaces. You can provide graphics, themes, "
++        "sounds, and improved documentation. You decide!"
+         "<br /><br />"
+         "Visit "
+         "<a href=\"%1\">%1</a> "
+@@ -113,28 +117,31 @@
+     support->setOpenExternalLinks(true);
+     support->setTextInteractionFlags(KQt::TextBrowserInteraction);
+     support->setText(i18n("<html>"
+-        "KDE software is and will always be available free of charge, however creating it is not free.<br /><br />"
+-        "To support development the KDE community has formed the KDE e.V., a non-profit organization "
+-        "legally founded in Germany. KDE e.V. represents the KDE community in legal and financial matters. "
+-        "See <a href=\"%1\">%1</a>"
+-        " for information on KDE e.V.<br /><br />"
++        "Kuaternity is a solo, non-profit project and does not accept donations. "
++        "There is nothing to pay for here, and Kuaternity has no donation page."
++        "<br /><br />"
++        "If you would like to support open-source desktop software, please join and "
++        "help KDE instead. KDE software is and will always be available free of "
++        "charge, however creating it is not free. To support development the KDE "
++        "community has formed the KDE e.V., a non-profit organization legally "
++        "founded in Germany. KDE e.V. represents the KDE community in legal and "
++        "financial matters. See <a href=\"%1\">%1</a> for information on KDE e.V."
++        "<br /><br />"
+         "KDE benefits from many kinds of contributions, including financial. "
+-        "We use the funds to reimburse members and others for expenses "
+-        "they incur when contributing. Further funds are used for legal "
+-        "support and organizing conferences and meetings. <br /> <br />"
+-        "We would like to encourage you to support our efforts with a "
+-        "financial donation, using one of the ways described at "
++        "The funds reimburse members and others for expenses they incur when "
++        "contributing, and they pay for legal support and community events. "
++        "Anything you can give goes to KDE, using one of the ways described at "
+         "<a href=\"%2\">%2</a>."
+-        "<br /><br />Thank you very much in advance for your support.</html>",
++        "<br /><br />Thank you very much in advance for supporting KDE.</html>",
+         KQLatin1String("http://ev.kde.org/"),
+         KQLatin1String("http://www.kde.org/community/donations/")) + "<br /><br />"); // FIXME: ugly <br /> at the end...
  
      KQTabWidget *tabWidget = new KQTabWidget;
      tabWidget->setUsesScrollButtons(false);
