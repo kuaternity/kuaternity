@@ -19,7 +19,7 @@
           <p>Classic KDE SC 4.14 &amp; Plasma 4.11 Preserved for Modern Linux</p>
         </td>
         <td id="banner-status-cell">
-          <a href="roadmap.html">Release 4.14-K1.0 - Prefix: /opt/kuaternity</a>
+          <a href="roadmap.html">Release 4.14-K1.0 &amp; K1.0_i686 - Prefix: /opt/kuaternity</a>
         </td>
       </tr>
     </table>
@@ -56,7 +56,7 @@
         </div>
 
         <div class="sidebar-meta">
-          <strong>Target:</strong> x86-64-v2<br>
+          <strong>Targets:</strong> x86-64-v2 / i686 (SSE3)<br>
           <strong>Display:</strong> Native X11<br>
           <strong>License:</strong> GPLv2 / LGPLv2.1
         </div>
@@ -66,9 +66,10 @@
         <div id="content-inner">
           <h2 class="first">Development Roadmap</h2>
           <p>
-            All four stages of the <strong>4.14-K1.0</strong> bring-up are complete. Hardware KWin OpenGL compositing,
-            PipeWire audio, Oxygen 4.6 theming, External Toolkits (GTK2/3/4 and Qt 5/6) configuration, and the full
-            23-package KDE 4 application suite (including Okular) are built and verified on bare metal.
+            Both the 64-bit <strong>4.14-K1.0</strong> (<code>x86-64-v2</code>) and 32-bit <strong>K1.0_i686</strong>
+            (<code>pentium4</code> / SSE3 minimum) 23-package releases are complete, bringing hardware KWin OpenGL
+            compositing, PipeWire audio, Oxygen 4.6 theming, External Toolkits (GTK2/3/4 and Qt 5/6) configuration, and the full
+            KDE 4 application suite to modern 64-bit and legacy 32-bit hardware.
           </p>
 
           <table class="data-table">
@@ -81,7 +82,7 @@
             </thead>
             <tbody>
               <tr id="pre-release" class="group-row">
-                <td colspan="3">4.14-K0 Bring-Up to 4.14-K1.0</td>
+                <td colspan="3">4.14-K0 Bring-Up to 4.14-K1.0 &amp; K1.0_i686</td>
               </tr>
               <tr class="row-done">
                 <td><strong>4.14-K0.1</strong><br>Foundation &amp; Toolchain</td>
@@ -117,7 +118,7 @@
                 <td><span class="pill pill-done">Done</span></td>
               </tr>
               <tr class="row-done">
-                <td><strong>4.14-K1.0</strong><br>First Complete Release</td>
+                <td><strong>4.14-K1.0</strong><br>First Complete Release (64-bit)</td>
                 <td>
                   <ul class="clean-list">
                     <li>Complete 23-package Arch Linux binary repository (<code>x86-64-v2</code>)</li>
@@ -127,15 +128,24 @@
                 </td>
                 <td><span class="pill pill-done">Done</span></td>
               </tr>
+              <tr class="row-done">
+                <td><strong>K1.0_i686</strong><br>32-Bit SSE3 &amp; Pure OpenGL 1.2 Edition</td>
+                <td>
+                  <ul class="clean-list">
+                    <li>Full 23-package Arch Linux 32 (<code>pentium4</code>, SSE3 minimum) parity for Intel Atom N270 / ASUS Eee PC 900A</li>
+                    <li>KWin locked to pure OpenGL 1.2 fixed-function compositing (GL 2.0 GLSL and 3.1 disabled) with power-of-two texture safety for Intel GMA 950</li>
+                  </ul>
+                </td>
+                <td><span class="pill pill-done">Done</span></td>
+              </tr>
             </tbody>
           </table>
 
           <h2 id="future-ideas">Possible Future Ideas (Post-1.0)</h2>
           <p>
-            The items below are longer-term directions to explore after <code>4.14-K1.0</code>:
+            The items below are longer-term directions to explore after <code>4.14-K1.0</code> and <code>K1.0_i686</code>:
           </p>
           <ul class="clean-list">
-            <li><strong>32-Bit <code>i686</code> &amp; Fixed-Function OpenGL 1.2 Edition:</strong> Port the full stack to Arch Linux 32 for legacy hardware such as the ASUS Eee PC 900A (Atom N270 + Intel GMA 950) using KWin's hardware OpenGL 1.2 fixed-function compositor.</li>
             <li><strong>Pure C++ Desktop Widgets:</strong> Replace remaining QML 1 applets, screen locker, and window switcher with native C++ widgets to lower idle RAM usage.</li>
             <li><strong>Optional Modern Web Engine for Konqueror:</strong> Offer an optional add-on KPart (such as a thin WebKitGTK wrapper) alongside built-in KHTML.</li>
             <li><strong>Better HiDPI Scaling:</strong> Improve high-resolution display scaling across Oxygen widgets, window decorations, and Plasma themes.</li>

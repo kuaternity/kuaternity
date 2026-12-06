@@ -19,7 +19,7 @@
           <p>Classic KDE SC 4.14 &amp; Plasma 4.11 Preserved for Modern Linux</p>
         </td>
         <td id="banner-status-cell">
-          <a href="roadmap.html">Release 4.14-K1.0 - Prefix: /opt/kuaternity</a>
+          <a href="roadmap.html">Release 4.14-K1.0 &amp; K1.0_i686 - Prefix: /opt/kuaternity</a>
         </td>
       </tr>
     </table>
@@ -56,7 +56,7 @@
         </div>
 
         <div class="sidebar-meta">
-          <strong>Target:</strong> x86-64-v2<br>
+          <strong>Targets:</strong> x86-64-v2 / i686 (SSE3)<br>
           <strong>Display:</strong> Native X11<br>
           <strong>License:</strong> GPLv2 / LGPLv2.1
         </div>
@@ -75,8 +75,8 @@
           <ul class="clean-list">
             <li>Keep the traditional Plasma 4 panel, task manager, system tray, and widget workflow intact.</li>
             <li>Retain the native C++ Oxygen widget style, window decorations, classic Oxygen 4.6 icons, and GTK2/GTK3/GTK4 plus Qt 5/Qt 6 theme integration.</li>
-            <li>Support hardware KWin OpenGL compositing (OpenGL 3.1, 2.0, and 1.2 fixed-function) alongside software XRender fallback.</li>
-            <li>Run lean on <code>x86-64-v2</code> hardware (~400 MB idle RAM) while scaling smoothly on modern GPUs.</li>
+            <li>Support hardware KWin OpenGL compositing (OpenGL 3.1, 2.0, and 1.2 fixed-function on 64-bit; pure OpenGL 1.2 fixed-function on 32-bit <code>K1.0_i686</code>) alongside software XRender fallback.</li>
+            <li>Run lean on both <code>x86-64-v2</code> (~400 MB idle RAM) and 32-bit SSE3 hardware such as the ASUS Eee PC 900A (Atom N270 + Intel GMA 950).</li>
             <li>Compile cleanly with modern GCC 16, CMake 4, <code>mold</code>, and OpenSSL 4.1.</li>
             <li>Stay completely isolated inside <code>/opt/kuaternity</code> alongside host Plasma 6.</li>
           </ul>
@@ -85,7 +85,7 @@
           <ul class="clean-list">
             <li>Classic Plasma 4.11 desktop shell, KRunner launcher, System Settings, and 70 <code>kdeplasma-addons</code> applets &amp; runners.</li>
             <li>Core KDE 4 applications: Dolphin 4 (with embedded Konsole drawer), Konsole, Kate, Ark, Gwenview, Okular (14 document formats including PDF via Poppler), KMix, NetworkManager applet, Konqueror (KHTML), KFind, and KDialog.</li>
-            <li>Hardware-accelerated KWin OpenGL compositing defaulting to the Raster Qt graphics system (with Native retained as Deprecated).</li>
+            <li>Hardware-accelerated KWin OpenGL compositing defaulting to the Raster Qt graphics system (with Native retained as Deprecated), plus pure OpenGL 1.2 fixed-function locking on 32-bit <code>K1.0_i686</code>.</li>
             <li>System Settings External Toolkits module to configure themes and color schemes for GTK2, GTK3, GTK4, Qt 5, and Qt 6 applications.</li>
             <li>Full KDE 4 system notifications and audio via <code>knotify4</code> and <code>phonon-backend-gstreamer</code> (routed to PipeWire).</li>
             <li>Isolated <strong>Kqt 4.8.7</strong> toolkit (<code>KQ*</code> symbols, <code>kqmake</code>, <code>kmoc</code>) with zero Qt 5 or Qt 6 symbol collisions.</li>
@@ -143,7 +143,7 @@
               <tr>
                 <td><strong>kuaternity-kde-workspace &amp; wallpapers</strong></td>
                 <td>4.11.22 / 4.14.3</td>
-                <td>KWin X11 compositor (GL 3.1/2.0/1.2 + XRender), Plasma Desktop, KRunner, Oxygen C++ style, System Settings, Air wallpapers</td>
+                <td>KWin X11 compositor (GL 3.1/2.0/1.2 on 64-bit; pure GL 1.2 on 32-bit + XRender), Plasma Desktop, KRunner, Oxygen C++ style, System Settings, Air wallpapers</td>
               </tr>
               <tr>
                 <td><strong>kuaternity-kde-baseapps &amp; Apps</strong></td>

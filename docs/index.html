@@ -19,7 +19,7 @@
           <p>Classic KDE SC 4.14 &amp; Plasma 4.11 Preserved for Modern Linux</p>
         </td>
         <td id="banner-status-cell">
-          <a href="roadmap.html">Release 4.14-K1.0 - Prefix: /opt/kuaternity</a>
+          <a href="roadmap.html">Release 4.14-K1.0 &amp; K1.0_i686 - Prefix: /opt/kuaternity</a>
         </td>
       </tr>
     </table>
@@ -56,7 +56,7 @@
         </div>
 
         <div class="sidebar-meta">
-          <strong>Target:</strong> x86-64-v2<br>
+          <strong>Targets:</strong> x86-64-v2 / i686 (SSE3)<br>
           <strong>Display:</strong> Native X11<br>
           <strong>License:</strong> GPLv2 / LGPLv2.1
         </div>
@@ -82,9 +82,18 @@
           <h2 id="news">Current Status</h2>
 
           <div class="news-item">
+            <p><strong>32-Bit <code>K1.0_i686</code> Released (SSE3 Minimum &amp; Pure OpenGL 1.2)</strong> <span class="news-badge">Done</span></p>
+            <p>
+              <strong>K1.0_i686</strong> brings full 23-package parity to 32-bit Arch Linux 32 (<code>pentium4</code>, SSE3 minimum
+              for Intel Atom N270 / Eee PC 900A class hardware). KWin is locked to pure <strong>OpenGL 1.2 fixed-function</strong>
+              compositing (dropping OpenGL 2.0 GLSL and 3.1 paths) with power-of-two texture enforcement for Intel GMA 950 graphics.
+            </p>
+          </div>
+
+          <div class="news-item">
             <p><strong>Kuaternity 4.14-K1.0 Released (23 Isolated Packages)</strong> <span class="news-badge">Done</span></p>
             <p>
-              <strong>4.14-K1.0</strong> is now complete for <code>x86-64-v2</code> Arch Linux. Hardware-accelerated KWin
+              <strong>4.14-K1.0</strong> is complete for <code>x86-64-v2</code> Arch Linux. Hardware-accelerated KWin
               OpenGL compositing (3.1, 2.0, and 1.2 fixed-function with Raster selected by default), PipeWire audio via
               <code>phonon-backend-gstreamer</code>, <strong>Okular</strong> (14 formats including PDF via <code>poppler-qt4</code>),
               <strong>KMix</strong>, <strong>NetworkManager</strong> applet, <strong>Kate</strong>, <strong>Konsole</strong>,
@@ -94,37 +103,36 @@
           </div>
 
           <div class="news-item">
-            <p><strong>Plasma 4.11 Desktop &amp; QML1 Panel Restored</strong> <span class="news-badge">Done</span></p>
-            <p>
-              Core platform packages (<code>kqt</code> 4.8.7, <code>automoc4</code>, <code>phonon</code>, <code>kdelibs</code>,
-              <code>kactivities</code>, <code>kde-runtime</code>, <code>kde-workspace</code>, and <code>kde-baseapps</code>)
-              boot cleanly into Plasma Desktop with working QML1 applets and isolated D-Bus/XDG autostart handling.
-            </p>
-          </div>
-
-          <div class="news-item">
             <p><strong>Kqt 4.8.7 Symbol &amp; Toolchain Isolation</strong> <span class="news-badge">Done</span></p>
             <p>
               Kqt 4.8.7 renames public Qt classes and build tools (<code>Q</code> -&gt; <code>KQ</code>, <code>kqmake</code>,
-              <code>kmoc</code>) and ports networking, containers, and QML1 list properties to GCC 16 and OpenSSL 4.1 inside an
-              <code>x86-64-v2</code> Arch container.
+              <code>kmoc</code>) and ports networking, containers, and QML1 list properties to GCC 16 and OpenSSL 4.1 across both
+              <code>x86-64-v2</code> and 32-bit <code>pentium4</code> builds.
             </p>
           </div>
 
           <h2 id="install">Downloads &amp; Arch Linux Packages</h2>
           <p>
-            Prebuilt <strong>4.14-K1.0</strong> Arch Linux packages (<code>x86-64-v2</code>) are available via GitHub Releases:
+            Prebuilt <strong>4.14-K1.0</strong> packages are available on GitHub Releases for both 64-bit (<code>x86-64-v2</code>)
+            and 32-bit (<code>pentium4</code> / SSE3 minimum):
           </p>
           <ul class="clean-list">
-            <li><strong>Full Package Bundle (<code>4.14-K1.0</code>):</strong> <a href="https://github.com/kuaternity/kuaternity/releases/tag/4.14-K1.0">Download <code>kuaternity-4.14-K1.0-x86_64.tar.zst</code> &amp; individual packages on GitHub Releases &gt;&gt;</a></li>
+            <li><strong>64-Bit Release (<code>4.14-K1.0</code>, <code>x86-64-v2</code>):</strong> <a href="https://github.com/kuaternity/kuaternity/releases/tag/4.14-K1.0">Download <code>kuaternity-4.14-K1.0-x86_64.tar.zst</code> &amp; individual packages &gt;&gt;</a></li>
+            <li><strong>32-Bit Release (<code>K1.0_i686</code>, <code>pentium4</code> / SSE3 min, pure GL 1.2):</strong> <a href="https://github.com/kuaternity/kuaternity/releases/tag/K1.0_i686">Download <code>kuaternity-4.14-K1.0-pentium4.tar.zst</code> &amp; individual packages &gt;&gt;</a></li>
             <li><strong>Build Scripts &amp; PKGBUILDs:</strong> <a href="https://github.com/kuaternity/kuaternity">View Source &amp; Build Instructions on GitHub &gt;&gt;</a></li>
           </ul>
           <p>Or install directly from the GitHub Release binary repository via <code>/etc/pacman.conf</code>:</p>
-          <pre class="code-block"><code>[kuaternity]
+          <pre class="code-block"><code># For 64-bit Arch Linux (x86-64-v2):
+[kuaternity]
 SigLevel = Optional TrustAll
 Server = https://github.com/kuaternity/kuaternity/releases/download/4.14-K1.0
 
-# Sync and install all 23 Kuaternity packages
+# For 32-bit Arch Linux 32 (pentium4, SSE3 minimum, GMA 950 OpenGL 1.2):
+# [kuaternity]
+# SigLevel = Optional TrustAll
+# Server = https://github.com/kuaternity/kuaternity/releases/download/K1.0_i686
+
+# Sync and install all 23 Kuaternity packages:
 sudo pacman -Sy $(pacman -Slq kuaternity)
 
 # Or install a minimal desktop + terminal/files only:

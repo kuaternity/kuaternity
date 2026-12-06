@@ -25,3 +25,4 @@ patches/aur-ref/
 release-pentium4/
 docker/Dockerfile.i686
 docker/makepkg.i686.conf
+release-x86_64/
