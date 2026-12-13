@@ -829,4 +829,21 @@ edit("cmake/modules/FindKDE4Internal.cmake",
      "   get_target_property(KDE4_MAKEKDEWIDGETS_EXECUTABLE    ${KDE4_TARGET_PREFIX}makekdewidgets      LOCATION_${_firstConfig})\n"
      "   endif(TARGET ${KDE4_TARGET_PREFIX}makekdewidgets)\n")
 
+# ---- I: persist window/dock layout across restarts -----------------------
+# KMainWindow::closeEvent only flushed auto-saved layout conditionally
+# (when the 500 ms settingsTimer happened to be armed), so a dock/panel
+# toggle made shortly before closing was lost: on next restart
+# applyMainWindowSettings()/restoreState() found no usable "State" entry and
+# the docks (Dolphin F4 terminal, F7 Folders panel) came back visible.  Flush
+# unconditionally whenever autosave is enabled so saveMainWindowSettings() +
+# sync() always reaches dolphinrc["MainWindow"] on close.
+edit("kdeui/widgets/kmainwindow.cpp",
+     "    if (d->settingsTimer && d->settingsTimer->isActive()) {\n"
+     "        d->settingsTimer->stop();\n"
+     "        saveAutoSaveSettings();\n"
+     "    }\n",
+     "    if (d->autoSaveSettings) {\n"
+     "        saveAutoSaveSettings();\n"
+     "    }\n")
+
 print("scratch modifications applied")

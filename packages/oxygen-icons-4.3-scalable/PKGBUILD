@@ -1,0 +1,42 @@
+# Maintainer: Kuaternity Build <builder@kuaternity.local>
+pkgname=kuaternity-oxygen-icons-4.3-scalable
+pkgver=4.3.5
+pkgrel=1
+pkgdesc="Kuaternity KDE 4.3.5 Oxygen scalable (SVG) icon theme"
+arch=('x86_64')
+url="https://download.kde.org/Attic/4.3.5/src/"
+license=('LGPL')
+depends=('kuaternity-oxygen-icons-4.3' 'gtk-update-icon-cache')
+source=()
+# The icon payload is derived at build time from the scalable/ directory of the
+# KDE 4.3.5 Oxygen suite extracted at /workspace/oxygen-icons-4.3.5/.
+options=(strip !libtool !staticlibs !debug)
+
+build() {
+  python3 "$startdir/build_oxygen_43_scalable.py" \
+    --out "$srcdir/oxygen-4.3-scalable" \
+    --source /workspace/oxygen-icons-4.3.5
+}
+
+package() {
+  install -dm755 "$pkgdir/opt/kuaternity/share/icons"
+  cp -a "$srcdir/oxygen-4.3-scalable" \
+    "$pkgdir/opt/kuaternity/share/icons/oxygen-4.3-scalable"
+  find "$pkgdir/opt/kuaternity/share/icons/oxygen-4.3-scalable" -type d -exec chmod 755 {} \;
+  find "$pkgdir/opt/kuaternity/share/icons/oxygen-4.3-scalable" -type f -exec chmod 644 {} \;
+
+  # Kuaternity: refresh the icon theme cache on install/upgrade (-f forces).
+  gtk-update-icon-cache -q -t -f \
+    "$pkgdir/opt/kuaternity/share/icons/oxygen-4.3-scalable" 2>/dev/null || true
+}
+
+# Kuaternity: refresh the icon theme cache on install/upgrade.
+post_install() {
+  gtk-update-icon-cache -q -t -f \
+    /opt/kuaternity/share/icons/oxygen-4.3-scalable 2>/dev/null || true
+}
+
+post_upgrade() {
+  gtk-update-icon-cache -q -t -f \
+    /opt/kuaternity/share/icons/oxygen-4.3-scalable 2>/dev/null || true
+}

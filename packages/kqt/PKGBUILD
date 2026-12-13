@@ -5,7 +5,7 @@
 # /opt/kuaternity only, so these are metadata-only names.
 pkgname=kuaternity-kqt
 pkgver=4.8.7
-pkgrel=9
+pkgrel=10
 pkgdesc="Isolated Kqt fork of Qt 4.8.7 for Kuaternity/KDE 4 (incl. QtScript + QtDeclarative QML1 for Plasma 4)"
 arch=('x86_64' 'pentium4' 'i686')
 url="https://download.qt.io/archive/qt/4.8/4.8.7/"
@@ -71,6 +71,17 @@ prepare() {
 
   msg2 "Applying deterministic Kqt rename"
   python3 "$startdir/../../scripts/rename_kqt.py" "$PWD"
+
+  # Regression guard: the Base64 alphabet (qbytearray.cpp toBase64) MUST stay
+  # a 64-character table.  rename_kqt.py protects its "QRSTUVWX" chunk, but if
+  # that ever regresses the table grows to 65 characters and every
+  # KQByteArray::toBase64() result is silently corrupted (KConfig State=
+  # blobs, toolbar/splitter layouts, SASL/HTTP auth).  error() in makepkg
+  # only prints, so exit explicitly.
+  if ! grep -q '"QRSTUVWX"' src/corelib/tools/qbytearray.cpp; then
+    error "Base64 alphabet was rewritten by rename_kqt.py - aborting"
+    exit 1
+  fi
 
   local patchfile
   for patchfile in "${_patch_files[@]}"; do

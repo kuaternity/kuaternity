@@ -317,6 +317,25 @@
  set_package_properties(Prison PROPERTIES DESCRIPTION "Prison library"
                         URL "http://projects.kde.org/prison"
                         TYPE OPTIONAL
+--- a/krunner/krunnerdialog.cpp
++++ b/krunner/krunnerdialog.cpp
+@@ -325,10 +325,13 @@
+ void KRunnerDialog::paintEvent(KQPaintEvent *e)
+ {
+     KQPainter p(this);
+-    p.setCompositionMode(KQPainter::CompositionMode_Source);
+     p.setClipRect(e->rect());
+-    //kDebug() << "clip rect set to: " << e->rect();
+-
++    // Always paint an opaque background so the dialog is never transparent
++    // or solid black when the Plasma theme frame is unavailable (e.g. a
++    // missing dialogs/krunner.svgz).  SourceOver lets the themed frame
++    // paint over the opaque base instead of overwriting it.
++    p.fillRect(e->rect(), Plasma::Theme::defaultTheme()->color(Plasma::Theme::BackgroundColor));
++    p.setCompositionMode(KQPainter::CompositionMode_SourceOver);
+     m_background->paintFrame(&p);
+ }
+ 
 --- a/ksmserver/autostart-shims/baloo_file.desktop
 +++ b/ksmserver/autostart-shims/baloo_file.desktop
 @@ -0,0 +1,14 @@

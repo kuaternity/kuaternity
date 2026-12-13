@@ -339,4 +339,141 @@ edit("dolphin/src/views/dolphinview.cpp",
      "            // where a shift-selection would have started.\n"
      "            selectionManager->beginAnchoredSelection(currentIndex);\n")
 
+
+
+# ---- 0003: persist Dolphin dock/panel visibility explicitly ---------------------
+# Symptom: closing dock panels in Dolphin (F4 terminal, F7 folders, F9 places,
+# F11 information) works during the session, but they reappear on next launch.
+#
+# Root cause: QMainWindow::saveState()/restoreState() is an opaque blob that
+# KMainWindow only flushes conditionally, so dock visibility is lost across
+# restarts and State= in dolphinrc["MainWindow"] stays frozen.
+#
+# Fix: persist explicit per-dock visibility booleans under a [PanelVisibility]
+# group in dolphinrc (~/.kde/share/config/dolphinrc), written on close and read
+# back at the end of the constructor.  This avoids the opaque saveState() blob
+# entirely and writes only to the user config dir, preserving /opt/kuaternity
+# ABI isolation.
+
+# Header: forward-declare DolphinDockWidget so we can hold member pointers.
+edit("dolphin/src/dolphinmainwindow.h",
+     "class DolphinTabWidget;\n",
+     "class DolphinTabWidget;\n"
+     "class DolphinDockWidget;\n")
+
+# Header: add member pointers for the four dock panels (nullptr-initialized).
+edit("dolphin/src/dolphinmainwindow.h",
+     "    // Members for the toolbar menu that is shown when the menubar is hidden:\n"
+     "    KQToolButton* m_controlButton;\n"
+     "    KQTimer* m_updateToolBarTimer;\n"
+     "\n"
+     "    KIO::Job* m_lastHandleUrlStatJob;\n"
+     "};\n",
+     "    // Members for the toolbar menu that is shown when the menubar is hidden:\n"
+     "    KQToolButton* m_controlButton;\n"
+     "    KQTimer* m_updateToolBarTimer;\n"
+     "\n"
+     "    // Dock panels whose visibility is persisted across sessions:\n"
+     "    DolphinDockWidget* m_informationDock;\n"
+     "    DolphinDockWidget* m_foldersDock;\n"
+     "    DolphinDockWidget* m_terminalDock;\n"
+     "    DolphinDockWidget* m_placesDock;\n"
+     "\n"
+     "    KIO::Job* m_lastHandleUrlStatJob;\n"
+     "};\n")
+
+# Cpp: include KSharedConfig for openConfig("dolphinrc").
+edit("dolphin/src/dolphinmainwindow.cpp",
+     "#include <KConfig>\n"
+     "#include <KDesktopFile>\n",
+     "#include <KConfig>\n"
+     "#include <KSharedConfig>\n"
+     "#include <KDesktopFile>\n")
+
+# Cpp: assign the dock locals to the new members in setupDockWidgets().
+edit("dolphin/src/dolphinmainwindow.cpp",
+     "    addDockWidget(KQt::RightDockWidgetArea, infoDock);\n"
+     "    connect(this, SIGNAL(urlChanged(KUrl)),\n"
+     "            infoPanel, SLOT(setUrl(KUrl)));\n",
+     "    addDockWidget(KQt::RightDockWidgetArea, infoDock);\n"
+     "    m_informationDock = infoDock;\n"
+     "    connect(this, SIGNAL(urlChanged(KUrl)),\n"
+     "            infoPanel, SLOT(setUrl(KUrl)));\n")
+edit("dolphin/src/dolphinmainwindow.cpp",
+     "    addDockWidget(KQt::LeftDockWidgetArea, foldersDock);\n",
+     "    addDockWidget(KQt::LeftDockWidgetArea, foldersDock);\n"
+     "    m_foldersDock = foldersDock;\n")
+edit("dolphin/src/dolphinmainwindow.cpp",
+     "    addDockWidget(KQt::BottomDockWidgetArea, terminalDock);\n"
+     "    connect(this, SIGNAL(urlChanged(KUrl)),\n"
+     "            terminalPanel, SLOT(setUrl(KUrl)));\n"
+     "#endif\n",
+     "    addDockWidget(KQt::BottomDockWidgetArea, terminalDock);\n"
+     "    m_terminalDock = terminalDock;\n"
+     "    connect(this, SIGNAL(urlChanged(KUrl)),\n"
+     "            terminalPanel, SLOT(setUrl(KUrl)));\n"
+     "#endif\n")
+edit("dolphin/src/dolphinmainwindow.cpp",
+     "    addDockWidget(KQt::LeftDockWidgetArea, placesDock);\n"
+     "    connect(placesPanel, SIGNAL(placeActivated(KUrl)),\n",
+     "    addDockWidget(KQt::LeftDockWidgetArea, placesDock);\n"
+     "    m_placesDock = placesDock;\n"
+     "    connect(placesPanel, SIGNAL(placeActivated(KUrl)),\n")
+
+# Cpp: write [PanelVisibility] on close.
+edit("dolphin/src/dolphinmainwindow.cpp",
+     "    GeneralSettings::setVersion(CurrentDolphinVersion);\n"
+     "    GeneralSettings::self()->writeConfig();\n"
+     "\n"
+     "    KXmlGuiWindow::closeEvent(event);\n"
+     "}\n",
+     "    GeneralSettings::setVersion(CurrentDolphinVersion);\n"
+     "    GeneralSettings::self()->writeConfig();\n"
+     "\n"
+     "    // Kuaternity: persist explicit dock-panel visibility so closed panels\n"
+     "    // (F4 terminal, F7 folders, F9 places, F11 information) stay closed\n"
+     "    // across restarts instead of being restored by the opaque\n"
+     "    // QMainWindow::saveState() blob.  Writes only to user config.\n"
+     "    KConfigGroup panelGroup(KSharedConfig::openConfig(\"dolphinrc\"), \"PanelVisibility\");\n"
+     "    panelGroup.writeEntry(\"PlacesVisible\", m_placesDock->isVisible());\n"
+     "    panelGroup.writeEntry(\"FoldersVisible\", m_foldersDock->isVisible());\n"
+     "    panelGroup.writeEntry(\"TerminalVisible\", m_terminalDock->isVisible());\n"
+     "    panelGroup.writeEntry(\"InformationVisible\", m_informationDock->isVisible());\n"
+     "    panelGroup.sync();\n"
+     "\n"
+     "    KXmlGuiWindow::closeEvent(event);\n"
+     "}\n")
+
+# Cpp: read [PanelVisibility] at the very end of the constructor.
+edit("dolphin/src/dolphinmainwindow.cpp",
+     "    if (!showMenu) {\n"
+     "        createControlButton();\n"
+     "    }\n"
+     "}\n",
+     "    if (!showMenu) {\n"
+     "        createControlButton();\n"
+     "    }\n"
+     "\n"
+     "    // Kuaternity: restore persisted dock-panel visibility.  Read after\n"
+     "    // setupDockWidgets() and setupGUI() so the docks exist; fall back to\n"
+     "    // the default-visible state when there is no saved preference.\n"
+     "    KConfigGroup panelGroup(KSharedConfig::openConfig(\"dolphinrc\"), \"PanelVisibility\");\n"
+     "    if (panelGroup.hasKey(\"PlacesVisible\")) {\n"
+     "        m_placesDock->setVisible(panelGroup.readEntry(\"PlacesVisible\", true));\n"
+     "        m_placesDock->toggleViewAction()->setChecked(m_placesDock->isVisible());\n"
+     "    }\n"
+     "    if (panelGroup.hasKey(\"FoldersVisible\")) {\n"
+     "        m_foldersDock->setVisible(panelGroup.readEntry(\"FoldersVisible\", true));\n"
+     "        m_foldersDock->toggleViewAction()->setChecked(m_foldersDock->isVisible());\n"
+     "    }\n"
+     "    if (panelGroup.hasKey(\"TerminalVisible\") && m_terminalDock) {\n"
+     "        m_terminalDock->setVisible(panelGroup.readEntry(\"TerminalVisible\", true));\n"
+     "        m_terminalDock->toggleViewAction()->setChecked(m_terminalDock->isVisible());\n"
+     "    }\n"
+     "    if (panelGroup.hasKey(\"InformationVisible\")) {\n"
+     "        m_informationDock->setVisible(panelGroup.readEntry(\"InformationVisible\", true));\n"
+     "        m_informationDock->toggleViewAction()->setChecked(m_informationDock->isVisible());\n"
+     "    }\n"
+     "}\n")
+
 print("dolphin/konqueror desktop precedence applied; KDE bug 352296 fixed")

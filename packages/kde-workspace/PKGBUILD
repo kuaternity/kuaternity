@@ -1,7 +1,7 @@
 # Maintainer: Kuaternity Build <builder@kuaternity.local>
 pkgname=kuaternity-kde-workspace
 pkgver=4.11.22
-pkgrel=10
+pkgrel=11
 pkgdesc="Kuaternity KDE 4 workspace (kwin, plasma-desktop, ksmserver, krunner, systemsettings, kcontrol) built against isolated Kqt (KQt4)"
 arch=('x86_64' 'pentium4' 'i686')
 url="https://download.kde.org/Attic/applications/15.08.0/src/"

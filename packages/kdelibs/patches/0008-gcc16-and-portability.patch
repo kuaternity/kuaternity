@@ -455,3 +455,15 @@
          if ( (*itEntry)->paramType()=="Enum" )
            cpp << (*itEntry)->paramName().replace( "$("+(*itEntry)->param()+')', "%1").arg((*itEntry)->paramValues()[i] );
          else
+--- a/kdeui/widgets/kmainwindow.cpp
++++ b/kdeui/widgets/kmainwindow.cpp
+@@ -582,8 +582,7 @@
+     K_D(KMainWindow);
+ 
+     // Save settings if auto-save is enabled, and settings have changed
+-    if (d->settingsTimer && d->settingsTimer->isActive()) {
+-        d->settingsTimer->stop();
++    if (d->autoSaveSettings) {
+         saveAutoSaveSettings();
+     }
+     if (d->sizeTimer && d->sizeTimer->isActive()) {

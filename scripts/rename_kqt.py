@@ -56,6 +56,17 @@ TYPEISH_RE = re.compile(
     r"(?:\s*(?:::<|>|,|&|\*)\s*[A-Za-z_][A-Za-z0-9_]*)*\s*&?\s*$"
 )
 DBUSISH_RE = re.compile(r"^(?:org\.|/|[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$)")
+# Qt's Base64 alphabet (qbytearray.cpp, toBase64()) is spelled as eight
+# eight-character literals.  "QRSTUVWX" looks exactly like a Qt type name to
+# TYPEISH_RE, and rewriting it to "KQRSTUVWX" grows the compiled table to 65
+# characters - index 63 then holds '+' and '/' is unreachable, so *every*
+# toBase64() result is silently corrupted (KConfig State= blobs, toolbar and
+# splitter layouts, SASL/HTTP auth, mail attachments, ...).  These chunks are
+# data, never type names.
+BASE64_ALPHABET_CHUNKS = frozenset({
+    "ABCDEFGH", "IJKLMNOP", "QRSTUVWX", "YZabcdef",
+    "ghijklmn", "opqrstuv", "wxyz0123", "456789+/",
+})
 # Concatenated C string tables (Qt's D-Bus error-name table in
 # dbus/qdbuserror.cpp) carry a trailing NUL escape:
 #     "com.trolltech.QtDBus.Error.InternalError\0"
@@ -145,6 +156,10 @@ def rename_string_literal(literal: str) -> str:
     # D-Bus names (interface names, error names, annotation keys) are protocol
     # constants and never rewritten, with or without trailing C escapes.
     if DBUSISH_RE.match(inner) or DBUSISH_RE.match(C_ESCAPE_TAIL_RE.sub("", inner)):
+        return literal
+    # Base64 alphabet table chunks (see BASE64_ALPHABET_CHUNKS):
+    # "QRSTUVWX" must stay verbatim or the table grows to 65 characters.
+    if inner in BASE64_ALPHABET_CHUNKS:
         return literal
     if (
         inner in TOOLS

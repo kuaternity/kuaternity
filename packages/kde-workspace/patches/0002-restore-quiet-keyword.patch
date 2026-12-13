@@ -122,7 +122,7 @@
  export KQT_PLUGIN_PATH
  
  # Activate the kde font directories.
-@@ -267,6 +292,77 @@
+@@ -267,6 +292,87 @@
      XDG_DATA_DIRS="@SHARE_INSTALL_PREFIX@:$XDG_DATA_DIRS"
  fi
  export XDG_DATA_DIRS
@@ -146,8 +146,18 @@
 +
 +# GTK3 modules are auto-loaded, but the theme and the icon theme still
 +# need an explicit hint; GTK_A11Y/GTK_CSD stay off for a Oxygen look.
-+export GTK_THEME=oxygen-gtk
-+export GTK2_THEME=oxygen-gtk
++# GTK3/GTK4 honor $GTK_THEME, which overrides the user's
++# ~/.config/gtk-3.0/4.0/settings.ini written by the External Toolkits KCM.
++# Only fall back to Oxygen when the user has not configured a theme yet.
++if test -z "$GTK_THEME" && test ! -f "$HOME/.config/gtk-3.0/settings.ini"; then
++    export GTK_THEME=oxygen-gtk
++fi
++# GTK2 reads $HOME/.gtkrc-2.0 (already appended last to GTK2_RC_FILES
++# above), so the KCM-written theme wins there too; keep the Oxygen default
++# only when no user rc exists.
++if test -z "$GTK2_THEME" && test ! -f "$HOME/.gtkrc-2.0"; then
++    export GTK2_THEME=oxygen-gtk
++fi
 +
 +# Kuaternity: THE critical bit for the engines.  GTK2 and GTK3 resolve a
 +# theming engine from <GTK_EXE_PREFIX>/lib/gtk-<major>/<binver>/{engines,

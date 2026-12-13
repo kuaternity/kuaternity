@@ -72,6 +72,7 @@ GROUPS = [
         "kinit/klauncher.cpp",
         "dnssd/servicemodel.cpp",
         "kdecore/kconfig_compiler/kconfig_compiler.cpp",
+        "kdeui/widgets/kmainwindow.cpp",
     ]),
     ("0009-dbus-annotations.patch", sorted(
         str(p.relative_to(BASE)) for p in BASE.rglob("*.xml")

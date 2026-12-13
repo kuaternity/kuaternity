@@ -1180,8 +1180,30 @@ edit("startkde.cmake",
      "\n"
      "# GTK3 modules are auto-loaded, but the theme and the icon theme still\n"
      "# need an explicit hint; GTK_A11Y/GTK_CSD stay off for a Oxygen look.\n"
-     "export GTK_THEME=oxygen-gtk\n"
-     "export GTK2_THEME=oxygen-gtk\n"
+
+     "# GTK3/GTK4 honor $GTK_THEME, which overrides the user's\n"
+
+     "# ~/.config/gtk-3.0/4.0/settings.ini written by the External Toolkits KCM.\n"
+
+     "# Only fall back to Oxygen when the user has not configured a theme yet.\n"
+
+     "if test -z \"$GTK_THEME\" && test ! -f \"$HOME/.config/gtk-3.0/settings.ini\"; then\n"
+
+     "    export GTK_THEME=oxygen-gtk\n"
+
+     "fi\n"
+
+     "# GTK2 reads $HOME/.gtkrc-2.0 (already appended last to GTK2_RC_FILES\n"
+
+     "# above), so the KCM-written theme wins there too; keep the Oxygen default\n"
+
+     "# only when no user rc exists.\n"
+
+     "if test -z \"$GTK2_THEME\" && test ! -f \"$HOME/.gtkrc-2.0\"; then\n"
+
+     "    export GTK2_THEME=oxygen-gtk\n"
+
+     "fi\n"
      "\n"
      "# Kuaternity: THE critical bit for the engines.  GTK2 and GTK3 resolve a\n"
      "# theming engine from <GTK_EXE_PREFIX>/lib/gtk-<major>/<binver>/{engines,\n"
@@ -1617,6 +1639,37 @@ edit("kwin/kcmkwin/kwincompositing/main.cpp",
      "    // chose anything.  Only an untouched kwinrc gets the default.\n"
      "    if (originalGraphicsSystem.isEmpty())\n"
      "        ui.graphicsSystem->setCurrentIndex(1);\n"
+     "}\n")
+
+# ---- O: KRunner dialog background - always opaque, never transparent/black --
+# KRunnerDialog sets WA_TranslucentBackground and a transparent palette, then
+# paintEvent() uses CompositionMode_Source to paint ONLY the Plasma FrameSvg.
+# When theming fails (e.g. the configured theme lacks dialogs/krunner.svgz, or
+# the air theme directory is absent altogether) paintFrame() paints nothing,
+# leaving the dialog transparent or solid black.  Fill an opaque theme color
+# first so the dialog always has a visible background; SourceOver lets the
+# themed frame paint over it when available.
+edit("krunner/krunnerdialog.cpp",
+     "void KRunnerDialog::paintEvent(KQPaintEvent *e)\n"
+     "{\n"
+     "    KQPainter p(this);\n"
+     "    p.setCompositionMode(KQPainter::CompositionMode_Source);\n"
+     "    p.setClipRect(e->rect());\n"
+     "    //kDebug() << \"clip rect set to: \" << e->rect();\n"
+     "\n"
+     "    m_background->paintFrame(&p);\n"
+     "}\n",
+     "void KRunnerDialog::paintEvent(KQPaintEvent *e)\n"
+     "{\n"
+     "    KQPainter p(this);\n"
+     "    p.setClipRect(e->rect());\n"
+     "    // Always paint an opaque background so the dialog is never transparent\n"
+     "    // or solid black when the Plasma theme frame is unavailable (e.g. a\n"
+     "    // missing dialogs/krunner.svgz).  SourceOver lets the themed frame\n"
+     "    // paint over the opaque base instead of overwriting it.\n"
+     "    p.fillRect(e->rect(), Plasma::Theme::defaultTheme()->color(Plasma::Theme::BackgroundColor));\n"
+     "    p.setCompositionMode(KQPainter::CompositionMode_SourceOver);\n"
+     "    m_background->paintFrame(&p);\n"
      "}\n")
 
 # ---- N: source the external-toolkits Qt 5 / Qt 6 env snippet --------------

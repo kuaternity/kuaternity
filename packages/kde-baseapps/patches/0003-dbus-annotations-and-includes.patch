@@ -21,6 +21,117 @@
 +OnlyShowIn=KDE;
  InitialPreference=10
 +X-KDE-StartupNotify=true
+--- a/dolphin/src/dolphinmainwindow.cpp
++++ b/dolphin/src/dolphinmainwindow.cpp
+@@ -51,6 +51,7 @@
+ #include <KActionCollection>
+ #include <KActionMenu>
+ #include <KConfig>
++#include <KSharedConfig>
+ #include <KDesktopFile>
+ #include <kdeversion.h>
+ #include <kdualaction.h>
+@@ -174,6 +175,27 @@
+     if (!showMenu) {
+         createControlButton();
+     }
++
++    // Kuaternity: restore persisted dock-panel visibility.  Read after
++    // setupDockWidgets() and setupGUI() so the docks exist; fall back to
++    // the default-visible state when there is no saved preference.
++    KConfigGroup panelGroup(KSharedConfig::openConfig("dolphinrc"), "PanelVisibility");
++    if (panelGroup.hasKey("PlacesVisible")) {
++        m_placesDock->setVisible(panelGroup.readEntry("PlacesVisible", true));
++        m_placesDock->toggleViewAction()->setChecked(m_placesDock->isVisible());
++    }
++    if (panelGroup.hasKey("FoldersVisible")) {
++        m_foldersDock->setVisible(panelGroup.readEntry("FoldersVisible", true));
++        m_foldersDock->toggleViewAction()->setChecked(m_foldersDock->isVisible());
++    }
++    if (panelGroup.hasKey("TerminalVisible") && m_terminalDock) {
++        m_terminalDock->setVisible(panelGroup.readEntry("TerminalVisible", true));
++        m_terminalDock->toggleViewAction()->setChecked(m_terminalDock->isVisible());
++    }
++    if (panelGroup.hasKey("InformationVisible")) {
++        m_informationDock->setVisible(panelGroup.readEntry("InformationVisible", true));
++        m_informationDock->toggleViewAction()->setChecked(m_informationDock->isVisible());
++    }
+ }
+ 
+ DolphinMainWindow::~DolphinMainWindow()
+@@ -417,6 +439,17 @@
+     GeneralSettings::setVersion(CurrentDolphinVersion);
+     GeneralSettings::self()->writeConfig();
+ 
++    // Kuaternity: persist explicit dock-panel visibility so closed panels
++    // (F4 terminal, F7 folders, F9 places, F11 information) stay closed
++    // across restarts instead of being restored by the opaque
++    // QMainWindow::saveState() blob.  Writes only to user config.
++    KConfigGroup panelGroup(KSharedConfig::openConfig("dolphinrc"), "PanelVisibility");
++    panelGroup.writeEntry("PlacesVisible", m_placesDock->isVisible());
++    panelGroup.writeEntry("FoldersVisible", m_foldersDock->isVisible());
++    panelGroup.writeEntry("TerminalVisible", m_terminalDock->isVisible());
++    panelGroup.writeEntry("InformationVisible", m_informationDock->isVisible());
++    panelGroup.sync();
++
+     KXmlGuiWindow::closeEvent(event);
+ }
+ 
+@@ -1187,6 +1220,7 @@
+     createPanelAction(KIcon("dialog-information"), KQt::Key_F11, infoAction, "show_information_panel");
+ 
+     addDockWidget(KQt::RightDockWidgetArea, infoDock);
++    m_informationDock = infoDock;
+     connect(this, SIGNAL(urlChanged(KUrl)),
+             infoPanel, SLOT(setUrl(KUrl)));
+     connect(this, SIGNAL(selectionChanged(KFileItemList)),
+@@ -1207,6 +1241,7 @@
+     createPanelAction(KIcon("folder"), KQt::Key_F7, foldersAction, "show_folders_panel");
+ 
+     addDockWidget(KQt::LeftDockWidgetArea, foldersDock);
++    m_foldersDock = foldersDock;
+     connect(this, SIGNAL(urlChanged(KUrl)),
+             foldersPanel, SLOT(setUrl(KUrl)));
+     connect(foldersPanel, SIGNAL(folderActivated(KUrl)),
+@@ -1235,6 +1270,7 @@
+     createPanelAction(KIcon("utilities-terminal"), KQt::Key_F4, terminalAction, "show_terminal_panel");
+ 
+     addDockWidget(KQt::BottomDockWidgetArea, terminalDock);
++    m_terminalDock = terminalDock;
+     connect(this, SIGNAL(urlChanged(KUrl)),
+             terminalPanel, SLOT(setUrl(KUrl)));
+ #endif
+@@ -1261,6 +1297,7 @@
+     createPanelAction(KIcon("bookmarks"), KQt::Key_F9, placesAction, "show_places_panel");
+ 
+     addDockWidget(KQt::LeftDockWidgetArea, placesDock);
++    m_placesDock = placesDock;
+     connect(placesPanel, SIGNAL(placeActivated(KUrl)),
+             this, SLOT(slotPlaceActivated(KUrl)));
+     connect(placesPanel, SIGNAL(placeMiddleClicked(KUrl)),
+--- a/dolphin/src/dolphinmainwindow.h
++++ b/dolphin/src/dolphinmainwindow.h
+@@ -41,6 +41,7 @@
+ class DolphinViewContainer;
+ class DolphinRemoteEncoding;
+ class DolphinTabWidget;
++class DolphinDockWidget;
+ class KAction;
+ class KFileItem;
+ class KFileItemList;
+@@ -508,6 +509,12 @@
+     KQToolButton* m_controlButton;
+     KQTimer* m_updateToolBarTimer;
+ 
++    // Dock panels whose visibility is persisted across sessions:
++    DolphinDockWidget* m_informationDock;
++    DolphinDockWidget* m_foldersDock;
++    DolphinDockWidget* m_terminalDock;
++    DolphinDockWidget* m_placesDock;
++
+     KIO::Job* m_lastHandleUrlStatJob;
+ };
+ 
 --- a/dolphin/src/kitemviews/kitemlistselectionmanager.cpp
 +++ b/dolphin/src/kitemviews/kitemlistselectionmanager.cpp
 @@ -205,6 +205,18 @@
@@ -228,4 +339,3 @@
  #include <KQDirIterator>
  #include <KQtCore/KQDir>
  #include <KQDBusArgument>
-
