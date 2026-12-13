@@ -27,3 +27,4 @@ docker/Dockerfile.i686
 docker/makepkg.i686.conf
 release-x86_64/
 oxygen-icons-4.3.5/
+release-4.14-K1.0.1-x86_64/
