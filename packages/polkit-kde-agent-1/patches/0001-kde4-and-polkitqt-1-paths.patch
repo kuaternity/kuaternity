@@ -1,0 +1,61 @@
+--- a/AuthDialog.cpp
++++ b/AuthDialog.cpp
+@@ -128,6 +128,10 @@
+         userCB->addItem("", KQVariant(identities[0].toString()));
+         userCB->setCurrentIndex(0);
+     }
++
++    // Center on the active screen (no-op when the window manager handles
++    // full placement, which KWin does).
++    KDialog::centerOnScreen(this);
+ }
+ 
+ AuthDialog::~AuthDialog()
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,3 +1,5 @@
++cmake_minimum_required(VERSION 3.10)
++
+ project(polkit-kde-agent-1)
+ 
+ set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules")
+@@ -26,14 +28,27 @@
+ kde4_add_executable(polkit-kde-authentication-agent-1 ${policykit_SRCS})
+ 
+ target_link_libraries(polkit-kde-authentication-agent-1
+-                                         ${KDE4_KDEUI_LIBS}
++                                         /opt/kuaternity/lib/libkdeui.so
++                                         /opt/kuaternity/lib/libkdecore.so
++                                         /opt/kuaternity/lib/libKQtGui.so
++                                         /opt/kuaternity/lib/libKQtCore.so
++                                         /opt/kuaternity/lib/libKQtDBus.so
+                                          ${POLKITQT-1_LIBRARIES}
+ )
+ 
+ configure_file(polkit-kde-authentication-agent-1.desktop.in ${CMAKE_BINARY_DIR}/polkit-kde-authentication-agent-1.desktop)
+ 
++# Kuaternity: klauncher's autostart resource scans $XDG_CONFIG_DIRS/autostart
++# *before* $KDEDIRS/share/autostart and dedupes by basename, so the
++# kde-workspace Hidden shim named polkit-kde-authentication-agent-1.desktop
++# (which hides the host Plasma 6 agent) also hides our share/autostart copy.
++# A distinct basename in the XDG autostart directory is enumerated and
++# launches the Kuaternity agent on a fresh KDE login.
++configure_file(polkit-kde-authentication-agent-1.desktop.in ${CMAKE_BINARY_DIR}/kuaternity-polkit-kde-authentication-agent-1.desktop)
++
+ install(TARGETS polkit-kde-authentication-agent-1 DESTINATION ${LIBEXEC_INSTALL_DIR})
+ 
+ install(FILES ${CMAKE_BINARY_DIR}/polkit-kde-authentication-agent-1.desktop DESTINATION ${KDE4_AUTOSTART_INSTALL_DIR})
++install(FILES ${CMAKE_BINARY_DIR}/kuaternity-polkit-kde-authentication-agent-1.desktop DESTINATION ${SYSCONF_INSTALL_DIR}/xdg/autostart)
+ 
+ install(FILES policykit1-kde.notifyrc DESTINATION ${DATA_INSTALL_DIR}/policykit1-kde)
+--- a/cmake/modules/FindPolkitQt-1.cmake
++++ b/cmake/modules/FindPolkitQt-1.cmake
+@@ -23,7 +23,7 @@
+ endif ( NOT PolkitQt-1_FIND_VERSION AND POLKITQT-1_MIN_VERSION )
+ 
+ set( _PolkitQt-1_FIND_QUIETLY  ${PolkitQt-1_FIND_QUIETLY} )
+-find_package( PolkitQt-1 ${PolkitQt-1_FIND_VERSION} KQUIET NO_MODULE PATHS ${LIB_INSTALL_DIR}/PolkitQt-1/cmake )
++find_package( PolkitQt-1 ${PolkitQt-1_FIND_VERSION} QUIET NO_MODULE PATHS ${LIB_INSTALL_DIR}/PolkitQt-1/cmake )
+ set( PolkitQt-1_FIND_QUIETLY ${_PolkitQt-1_FIND_QUIETLY} )
+ 
+ include( FindPackageHandleStandardArgs )

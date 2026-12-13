@@ -1,0 +1,58 @@
+# Maintainer: Kuaternity Build <builder@kuaternity.local>
+pkgname=kuaternity-polkit-kde-agent-1
+pkgver=0.99.0
+pkgrel=2
+pkgdesc="Kuaternity KDE 4 Polkit Authentication Agent (native KDE password dialog)"
+arch=('x86_64')
+url="https://github.com/KDE/polkit-kde-agent-1"
+license=('GPL')
+depends=('kuaternity-polkit-qt-1' 'kuaternity-kdelibs')
+makedepends=('cmake' 'python' 'pkgconf')
+options=(strip !libtool !staticlibs !debug)
+
+source=("polkit-kde-agent-1-0.99.0.tar.gz")
+sha256sums=('5d2f4ef5708c3a5f8bce4445761658e12e73ce8a34405a61953b652d54a4e905')
+
+_patch_files=(
+  0001-kde4-and-polkitqt-1-paths.patch
+)
+
+prepare() {
+  cd "$srcdir/polkit-kde-agent-1-v0.99.0"
+
+  msg2 "Applying deterministic Kqt rename"
+  python3 "$startdir/../../scripts/rename_kqt.py" "$PWD" || true
+  if grep -RnE '^#include <(Qt|Q)[A-Za-z0-9_]*>' --include='*.cpp' --include='*.h' .; then
+    error "Un-renamed Q*/Qt* headers remain in polkit-kde-agent-1 source"
+    exit 1
+  fi
+
+  local patchfile
+  for patchfile in "${_patch_files[@]}"; do
+    msg2 "Applying $patchfile"
+    patch -p1 --forward -i "$startdir/patches/$patchfile"
+  done
+}
+
+build() {
+  cd "$srcdir/polkit-kde-agent-1-v0.99.0"
+  mkdir -p build && cd build
+
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/opt/kuaternity \
+    -DCMAKE_PREFIX_PATH=/opt/kuaternity \
+    -DCMAKE_MODULE_PATH=/opt/kuaternity/share/apps/cmake/modules \
+    -DLIBEXEC_INSTALL_DIR=/opt/kuaternity/lib/kde4/libexec \
+    -DKDE4_AUTOSTART_INSTALL_DIR=/opt/kuaternity/share/autostart \
+    -DSYSCONF_INSTALL_DIR=/opt/kuaternity/etc \
+    -DDATA_INSTALL_DIR=/opt/kuaternity/share \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_CXX_FLAGS="-march=x86-64-v2 -O2 -std=gnu++17 -Wno-narrowing -Wno-register -Wno-deprecated-declarations"
+
+  make -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/polkit-kde-agent-1-v0.99.0/build"
+  make DESTDIR="$pkgdir" install
+}
